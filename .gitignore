@@ -1,0 +1,3 @@
+/data/capybara/
+/data/hydrochoerus_hydrochaeris/*
+!/data/hydrochoerus_hydrochaeris/external_eval.yaml
