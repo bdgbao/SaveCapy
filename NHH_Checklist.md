@@ -1,0 +1,106 @@
+# Checklist NHH — Capybara Detection
+
+**Hạn nộp: 18/12/2026.** NHH phụ trách lý thuyết, thiết kế đánh giá, phân tích và tài liệu; không chạy thực nghiệm.
+
+Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiêu chí 100 điểm (`[n đ]`).
+Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
+Đầu việc con và mốc "nên xong sớm" là đề xuất.
+
+## Tiến độ (cập nhật 28/11)
+Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
+
+| Mục | Xong | Còn lại | File |
+|---|---|---|---|
+| §1 Đề tài, bài toán | 5/6 | Ảnh thật có license | `docs/01_dong_co_bai_toan.md` |
+| §2 Phương pháp | 6/7 | Đối chiếu phiên bản BDGB | `docs/03_phuong_phap.md` |
+| §3 Dataset, độ đo | 1 mục tick | **BDGB sửa split bị rò rỉ cảnh**, quy tắc nhãn, độ đo | `docs/04_kiem_tra_dataset.md` |
+
+## Điểm theo trách nhiệm
+| Tiêu chí | Điểm | NHH | Mục |
+|---|---|---|---|
+| 1. Lý do, cơ sở | 5 | Chính | §1 |
+| 2.1 Phát biểu bài toán | 15 | Chính | §1 |
+| 2.2 Hình minh họa | 5 | Chính | §1 |
+| 3. Phương pháp | 30 | Chính | §2 |
+| 4.1 Mô tả dataset | 10 | Viết, BDGB cấp số liệu | §3 |
+| 4.2 Độ đo | 10 | Chính | §3 |
+| 4.3 Kết quả | 5 | Trình bày, BDGB chạy | §4 |
+| 4.4 Demo, thực nghiệm khác tài liệu | 5 | Trình bày, BDGB làm | §4 |
+| 5. Nhận xét, kết luận | 5 | Chính | §4 |
+| 6. Slide | 5 | Chính | §5 |
+| 7. Hỏi đáp | 5 | Cùng BDGB | §6 |
+
+NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1–4.2 (65 điểm).
+
+## 1. Đề tài và bài toán — hạn 28/11 [25 đ]
+- [x] [5 đ] Chọn **một** lý do chính (gợi ý: lọc/đếm ảnh camera bẫy); cảnh báo va chạm giao thông, xung đột người–động vật, nghiên cứu khoa học là phụ
+- [x] Tìm nguồn cho từng cơ sở thực tế (xe cán, ve và bệnh sốt đốm Brazil...); bỏ ý không có nguồn
+- [x] [15 đ] Input: ảnh tĩnh RGB. Output: danh sách (box, lớp capybara, confidence), có thể rỗng
+- [x] Định nghĩa dự đoán đúng (ngưỡng IoU), ràng buộc và thách thức: che khuất, đàn đông, con non, loài dễ nhầm, domain shift
+- [x] Phạm vi: một lớp, ảnh tĩnh; không video, tracking, thiết bị biên, đa loài, zero-shot
+- [ ] [5 đ] Hình input → output, có ảnh khó (đàn, che khuất); ghi nguồn và license — *mới có sơ đồ `docs/figures/input_output.svg`, **thiếu ảnh thật có license***
+
+**Xong khi:** người ngoài nhóm đọc là nói được input, output, giới hạn và lý do.
+
+## 2. Phương pháp — hạn 02/12 [30 đ]
+- [x] Tổng quan: one-stage (YOLO), two-stage (Faster R-CNN), transformer (DETR/RT-DETR), open-vocabulary (Grounding DINO, OWL-ViT) chỉ nhắc đến
+- [x] Vì sao chọn YOLOv8s và RT-DETR-L
+- [x] YOLOv8: sơ đồ pipeline, backbone–neck–head, anchor-free, gán nhãn, loss, NMS
+- [x] RT-DETR: sơ đồ pipeline, backbone, hybrid encoder, chọn query, decoder, bipartite matching, loss
+- [x] **Bảng khác biệt** (tiêu chí yêu cầu làm nổi bật): kiến trúc, matching, loss, NMS, chi phí; so với cả phương pháp khác
+- [x] Trích dẫn paper RT-DETR, tài liệu Ultralytics và paper các phương pháp được nhắc
+- [ ] Đối chiếu công thức loss với nguồn, đúng phiên bản BDGB dùng — *đã đối chiếu nhánh `main` 27/11; chờ BDGB báo phiên bản*
+
+**Xong khi:** giải thích được mỗi sơ đồ không cần đọc chữ; mỗi khẳng định có nguồn.
+
+## 3. Dataset và độ đo — hạn 04/12 [20 đ]
+### Quy tắc kiểm tra nhãn (nên gửi BDGB trước 30/11)
+- [ ] Cách vẽ box; vật bị che, bị cắt, quá nhỏ, đàn dính nhau
+- [ ] Trường hợp mơ hồ: tượng, tranh, thú bông, nutria, lợn
+- [ ] Ảnh âm; dedup, không để ảnh gần trùng giữa các split
+- [ ] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** (`Task.md` chưa ghi). Nếu không, nêu hạn chế chất lượng nhãn
+
+### [10 đ] Mô tả dataset (thống kê BDGB, 03/12)
+- [ ] Dựng sẵn mẫu bảng gửi BDGB
+- [x] Nguồn thực dùng (ứng viên: Roboflow Universe, Open Images, iNaturalist), license — *FCU Capybara v1 và Hydrochoerus hydrochaeris v1, đều CC BY 4.0*
+- [ ] Số ảnh, số box, kích thước box, split, điều kiện ảnh, ảnh mẫu
+- [ ] Các bước gộp, dedup, kiểm tra nhãn
+
+### [10 đ] Độ đo (nên chốt trước khi BDGB train)
+- [ ] IoU, Precision, Recall, mAP@0.5, mAP@0.5:0.95: công thức và ý nghĩa
+- [ ] Ngưỡng confidence chọn trên validation
+- [ ] Tốc độ: cùng phần cứng, image size, batch, precision; nêu có tính pre/post-processing và NMS
+- [ ] 25/50/100% dữ liệu train: tập con lồng nhau, cố định seed, giữ nguyên validation/test
+- [ ] Loại lỗi FP/FN và nhóm điều kiện ảnh để phân tích
+- [ ] Mẫu bảng kết quả để BDGB điền
+
+**Xong khi:** BDGB chạy được mà không phải tự quyết định thêm.
+
+## 4. Kết quả và kết luận — hạn 13/12 [15 đ]
+Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, cấu hình.
+- [ ] Kiểm tra cùng split, cùng quy trình; test không dùng để chỉnh mô hình
+- [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí
+- [ ] [5 đ] Trình bày thí nghiệm 25/50/100% như phần thực nghiệm riêng của nhóm; chừa chỗ cho demo (14/12)
+- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM)
+- [ ] Chỉ kết luận trong phạm vi đã đo; không nói đã vượt zero-shot hay tổng quát hóa cross-dataset nếu không có thí nghiệm
+
+**Xong khi:** mỗi nhận xét chỉ được về một bảng, biểu đồ hoặc ảnh.
+
+## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
+- [ ] Dựng khung báo cáo, slide theo đúng thứ tự tiêu chí 1 → 5; điền dần
+- [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
+- [ ] Slide đầy đủ, dễ hiểu, **có số trang**
+- [ ] Trích dẫn, chú thích hình và bảng
+- [ ] Tự chấm theo bảng tiêu chí
+- [ ] Gửi BDGB kiểm tra số liệu và mô tả cài đặt (BDGB hạn 16/12)
+
+## 6. Rà soát, hỏi đáp — hạn 17/12 [5 đ, cùng BDGB]
+- [ ] Sửa theo góp ý, rà soát chéo
+- [ ] Chạy thử demo
+- [ ] Soạn câu hỏi: vì sao hai mô hình này, NMS vs matching, ý nghĩa mAP, chống rò rỉ dữ liệu
+- [ ] Nắm phần của BDGB (cài đặt, cấu hình, demo)
+
+## 7. Nộp bài — hạn 18/12 (cùng BDGB)
+- [ ] Chốt phiên bản
+- [ ] Đủ báo cáo, slide, mã nguồn, README, demo
+- [ ] Nộp và mở thử file đã nộp
