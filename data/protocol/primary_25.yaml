@@ -1,0 +1,4 @@
+train: train25.txt
+val: valid.txt
+test: test.txt
+names: [capybara]
