@@ -1,6 +1,6 @@
 # Phương pháp: YOLOv8s và RT-DETR-L
 
-Chi tiết cài đặt đối chiếu với mã Ultralytics nhánh `main` ngày 27/11/2026. **Cần đối chiếu lại với phiên bản BDGB cài.**
+Chi tiết cài đặt đối chiếu với mã Ultralytics 8.4.226, đúng phiên bản BDGB đã chạy (tag `v8.4.226`, commit `af210dc`; báo cáo T001, 09/12/2026).
 
 ## 1. Tổng quan
 
@@ -43,7 +43,7 @@ $$
 t = s^{\alpha} \cdot u^{\beta}, \qquad \alpha = 0.5,\ \beta = 6.0
 $$
 
-Chỉ xét điểm nằm trong box thật; lấy top-k theo $t$ (k = `tal_topk`, *cần kiểm tra giá trị ở bản BDGB dùng*). Điểm được gán cho nhiều box thì giữ box có overlap lớn nhất. Nhãn mềm:
+Điểm ứng viên là điểm tham chiếu nằm trong box thật; khi chọn ứng viên, cạnh box nhỏ hơn 16 px (stride của P4, tính trên ảnh đầu vào) được nới thành 16 px quanh tâm. Lấy top-k theo $t$ với $k = 10$. Điểm được gán cho nhiều box thì giữ box có overlap lớn nhất. Nhãn mềm:
 
 $$
 \hat{t} = \frac{t}{\max t} \cdot \max u
@@ -86,7 +86,7 @@ $$
 DFL được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia $T$.
 
 ### 2.5 Hậu xử lý
-Lọc theo confidence rồi NMS. Cấu hình mặc định: NMS IoU 0,7; confidence 0,25 khi dự đoán, 0,001 khi validate; tối đa 300 box.
+Lọc theo confidence rồi NMS. Mặc định của Ultralytics 8.4.226: NMS IoU 0,7 khi validate và 0,5 khi predict; confidence 0,001 khi validate và 0,25 khi predict; tối đa 300 box.
 
 ## 3. RT-DETR-L
 
@@ -150,7 +150,7 @@ $$
 
 L1 và GIoU chỉ tính trên cặp đã ghép, chia cho số box thật. Tổng loss còn gồm cùng các thành phần trên cho output encoder, các lớp decoder trung gian (auxiliary) và nhánh denoising.
 
-> **Khác biệt paper – thư viện:** paper ghi $\alpha = 0.75$, $\gamma = 2.0$ cho loss phân loại; Ultralytics dùng mặc định $\alpha = 0.25$, $\gamma = 1.5$. Báo cáo phải ghi theo bản BDGB thực chạy.
+> **Khác biệt paper – thư viện:** paper ghi $\alpha = 0.75$, $\gamma = 2.0$ cho loss phân loại (chưa đối chiếu trực tiếp với paper); Ultralytics 8.4.226 truyền $\alpha = 0.25$, $\gamma = 1.5$ vào VFL (`use_vfl=True`). Chi phí ghép cặp Hungarian dùng $\gamma = 2.0$, nên không viết chung một $\gamma$.
 
 ## 4. Khác biệt chính
 

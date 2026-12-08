@@ -6,14 +6,14 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 28/11)
+## Tiến độ (cập nhật 09/12)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
 |---|---|---|---|
 | §1 Đề tài, bài toán | 5/6 | Ảnh thật có license | `docs/01_dong_co_bai_toan.md` |
-| §2 Phương pháp | 6/7 | Đối chiếu phiên bản BDGB | `docs/03_phuong_phap.md` |
-| §3 Dataset, độ đo | 1 mục tick | **BDGB sửa split bị rò rỉ cảnh**, quy tắc nhãn, độ đo | `docs/04_kiem_tra_dataset.md` |
+| §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
+| §3 Dataset, độ đo | 7/14 | Quy tắc nhãn (che khuất, mơ hồ, tập test sạch), ngưỡng confidence trên validation, thiết kế đo tốc độ lại, số liệu box/điều kiện ảnh | `docs/05_dataset_va_do_do.md` |
 
 ## Điểm theo trách nhiệm
 | Tiêu chí | Điểm | NHH | Mục |
@@ -49,7 +49,7 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 - [x] RT-DETR: sơ đồ pipeline, backbone, hybrid encoder, chọn query, decoder, bipartite matching, loss
 - [x] **Bảng khác biệt** (tiêu chí yêu cầu làm nổi bật): kiến trúc, matching, loss, NMS, chi phí; so với cả phương pháp khác
 - [x] Trích dẫn paper RT-DETR, tài liệu Ultralytics và paper các phương pháp được nhắc
-- [ ] Đối chiếu công thức loss với nguồn, đúng phiên bản BDGB dùng — *đã đối chiếu nhánh `main` 27/11; chờ BDGB báo phiên bản*
+- [x] Đối chiếu công thức loss với nguồn, đúng phiên bản BDGB dùng — *Ultralytics 8.4.226 (T001, `reports/T001-report.md`); đã sửa `docs/03` mục TAL (topk=10, nới box <16 px) và NMS IoU (val 0,7, predict 0,5); α, γ "theo paper" chưa đối chiếu paper*
 
 **Xong khi:** giải thích được mỗi sơ đồ không cần đọc chữ; mỗi khẳng định có nguồn.
 
@@ -61,18 +61,18 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 - [ ] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** (`Task.md` chưa ghi). Nếu không, nêu hạn chế chất lượng nhãn
 
 ### [10 đ] Mô tả dataset (thống kê BDGB, 03/12)
-- [ ] Dựng sẵn mẫu bảng gửi BDGB
+- [x] Dựng sẵn mẫu bảng gửi BDGB — *BDGB đã cấp số liệu; thống kê ở `docs/05` §1.3*
 - [x] Nguồn thực dùng (ứng viên: Roboflow Universe, Open Images, iNaturalist), license — *FCU Capybara v1 và Hydrochoerus hydrochaeris v1, đều CC BY 4.0*
 - [ ] Số ảnh, số box, kích thước box, split, điều kiện ảnh, ảnh mẫu
-- [ ] Các bước gộp, dedup, kiểm tra nhãn
+- [x] Các bước gộp, dedup, kiểm tra nhãn — *`docs/05` §1.2, §1.5; còn thiếu quy tắc che khuất/mơ hồ*
 
 ### [10 đ] Độ đo (nên chốt trước khi BDGB train)
-- [ ] IoU, Precision, Recall, mAP@0.5, mAP@0.5:0.95: công thức và ý nghĩa
+- [x] IoU, Precision, Recall, mAP@0.5, mAP@0.5:0.95: công thức và ý nghĩa — *`docs/05` §2.1–2.2*
 - [ ] Ngưỡng confidence chọn trên validation
 - [ ] Tốc độ: cùng phần cứng, image size, batch, precision; nêu có tính pre/post-processing và NMS
-- [ ] 25/50/100% dữ liệu train: tập con lồng nhau, cố định seed, giữ nguyên validation/test
-- [ ] Loại lỗi FP/FN và nhóm điều kiện ảnh để phân tích
-- [ ] Mẫu bảng kết quả để BDGB điền
+- [x] 25/50/100% dữ liệu train: tập con lồng nhau, cố định seed, giữ nguyên validation/test — *`docs/05` §2.4, khớp `data/protocol`*
+- [x] Loại lỗi FP/FN và nhóm điều kiện ảnh để phân tích — *`docs/05` §2.5*
+- [x] Mẫu bảng kết quả để BDGB điền — *`docs/05` §2.6*
 
 **Xong khi:** BDGB chạy được mà không phải tự quyết định thêm.
 
