@@ -2,6 +2,8 @@
 
 Sáu lượt tinh chỉnh độc lập dùng seed 42. Mỗi checkpoint được chọn bằng tập xác thực nội bộ, sau đó đánh giá trên 134 ảnh kiểm thử và 912 ảnh ngoài.
 
+Bảng dưới đây lưu phép đo ban đầu. P/R dùng ngưỡng F1 của từng tập đánh giá và tốc độ lấy từ một lượt chạy. Xem [kết quả kiểm tra lại](recheck/RESULTS.md) để lấy P/R tại ngưỡng validation, phân bố độ trễ và đối chứng learning rate.
+
 | Mô hình | Train | Tập đánh giá | Precision | Recall | mAP50 | mAP50–95 | Suy luận (ms/ảnh) |
 |---|---:|---|---:|---:|---:|---:|---:|
 | YOLOv8 | 25% | capybara | 0.887 | 0.721 | 0.806 | 0.485 | 32.64 |

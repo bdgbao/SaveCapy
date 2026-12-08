@@ -47,7 +47,7 @@ def main():
         counts = {"correct": 0, "error": 0}
         records = []
         for path in images:
-            result = model.predict(path, imgsz=256, conf=0.25, verbose=False, device=0)[0]
+            result = model.predict(path, imgsz=256, conf=0.25, iou=0.70, verbose=False, device=0)[0]
             image = Image.open(path).convert("RGB")
             reference = ground_truth(Path(path), *image.size)
             indices = result.boxes.conf.argsort(descending=True)

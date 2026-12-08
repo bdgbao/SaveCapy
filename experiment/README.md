@@ -57,3 +57,17 @@ experiment/.venv/Scripts/python.exe -m pip install -r experiment/YOLOv8/requirem
 ```
 
 Kết quả tổng hợp nằm trong [RESULTS.md](RESULTS.md). Mã `examples.py` dùng checkpoint mức 100% để chọn ví dụ từ tập kiểm thử theo thứ tự danh sách ảnh, tối đa ba ảnh dự đoán đúng hoàn toàn và ba ảnh có lỗi cho mỗi mô hình. Khi minh họa, ngưỡng tin cậy là 0,25 và ngưỡng IoU ghép dự đoán với nhãn là 0,5. Bên trái là nhãn thật, bên phải là dự đoán. Màu xanh lá chỉ cặp ghép đúng, màu cam chỉ đối tượng bị bỏ sót và màu đỏ chỉ dự đoán thừa. Tên ảnh nguồn và các số TP, FP, FN được ghi trong `runs/examples_100/index.json`.
+
+## Chạy lại các phép kiểm tra
+
+Từ thư mục gốc, chạy lần lượt trong PowerShell. Chờ từng lệnh hoàn thành để các tác vụ không tranh GPU.
+
+```powershell
+experiment/.venv/Scripts/python.exe experiment/check_bias.py
+experiment/.venv/Scripts/python.exe experiment/ranked_samples.py
+experiment/.venv/Scripts/python.exe experiment/examples.py
+experiment/.venv/Scripts/python.exe experiment/recheck.py
+experiment/.venv/Scripts/python.exe experiment/report_recheck.py
+```
+
+Hai lượt đối chứng dùng trọng số COCO ban đầu, chỉ đổi learning rate khởi động của bias. Ảnh minh họa dùng tham số IoU 0,70 cho NMS của YOLOv8s. Bảng [kiểm tra lại](recheck/RESULTS.md) dùng sáu checkpoint gốc cho P/R và tốc độ. Trong thư mục `recheck`, `fixed_pr.csv` chứa ngưỡng và số đếm trên từng tập, `latency_raw.csv` chứa từng lần đo, `latency.csv` chứa các phân vị theo giai đoạn.

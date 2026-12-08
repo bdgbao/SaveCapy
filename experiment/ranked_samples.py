@@ -62,7 +62,7 @@ if __name__ == '__main__':
     for name,cls in [('YOLOv8',YOLO),('RT-DETR',RTDETR)]:
         for pct in (25,50,100):
             model=cls(str(root/'experiment'/name/'runs'/f'train_{pct}'/'weights'/'best.pt'))
-            rows=[score(model.predict(path,conf=.25,imgsz=256,device=0,verbose=False)[0]) for path in images]
+            rows=[score(model.predict(path,conf=.25,iou=.70,imgsz=256,device=0,verbose=False)[0]) for path in images]
             rows.sort(key=lambda r:(-r['f1'],-r['mean_iou'],r['fp']+r['fn'],r['image']))
             assert len(rows)==134 and len({r['image'] for r in rows})==134
             base=out/f'{name}_{pct}'
