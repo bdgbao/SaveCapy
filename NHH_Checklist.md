@@ -6,7 +6,7 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12, 23:50)
+## Tiến độ (cập nhật 10/12, 00:10)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
@@ -91,15 +91,15 @@ Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, c�
 - [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex` (27 trang Beamer) và `report/report.tex` (17 trang); còn chờ mục Demo của BDGB*
 - [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12) — *README và mã demo đã có (`6281d38`); BDGB điền mục Demo và bàn giao checkpoint*
 - [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (27 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 17 trang: `report/report.tex`, chờ mục Demo*
-- [ ] Trích dẫn, chú thích hình và bảng — *slide và báo cáo đã có 16 tài liệu và chú thích; cần rà lại lần cuối*
-- [ ] Tự chấm theo bảng tiêu chí
+- [x] Trích dẫn, chú thích hình và bảng — *đã rà 10/12: không còn tham chiếu lỗi; 16 tài liệu đều được trích; báo cáo có 4 hình (thêm 2 sơ đồ pipeline) và 12 bảng đều có chú thích*
+- [x] Tự chấm theo bảng tiêu chí — *`docs/07_tu_cham_va_hoi_dap.md` §1; chỗ yếu chính: mục Demo chờ BDGB*
 - [ ] Gửi BDGB kiểm tra số liệu và mô tả cài đặt (BDGB hạn 16/12)
 
 ## 6. Rà soát, hỏi đáp — hạn 17/12 [5 đ, cùng BDGB]
 - [ ] Sửa theo góp ý, rà soát chéo
 - [ ] Chạy thử demo
-- [ ] Soạn câu hỏi: vì sao hai mô hình này, NMS vs matching, ý nghĩa mAP, chống rò rỉ dữ liệu
-- [ ] Nắm phần của BDGB (cài đặt, cấu hình, demo)
+- [x] Soạn câu hỏi: vì sao hai mô hình này, NMS vs matching, ý nghĩa mAP, chống rò rỉ dữ liệu — *`docs/07` §2 (13 câu); còn luyện cùng BDGB*
+- [ ] Nắm phần của BDGB (cài đặt, cấu hình, demo) — *danh sách cần đọc: `docs/07` §3*
 
 ## 7. Nộp bài — hạn 18/12 (cùng BDGB)
 - [ ] Chốt phiên bản
