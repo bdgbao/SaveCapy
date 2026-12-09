@@ -1,5 +1,7 @@
 # Thực nghiệm YOLOv8s và RT-DETR-L
 
+**RT-DETR-L** · Xem [kết quả huấn luyện lại cả ba mức với warmup_bias_lr=0.0001](RT-DETR/corrected/RESULTS.md) để lấy số liệu test mới. Các số RT-DETR-L bên dưới thuộc lượt gốc.
+
 Chạy các lệnh PowerShell từ thư mục gốc SaveCapy. Mỗi kiến trúc có một thư mục riêng chứa mã khởi chạy, cấu hình, trọng số đầu vào và các lần chạy. Mã dùng chung nằm trong `common.py`. Hai mô hình cùng nhận nhãn lớp 0 là capybara.
 
 ## Chuẩn bị

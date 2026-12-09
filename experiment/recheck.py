@@ -21,7 +21,7 @@ def load(spec):
     return cls(str(root / "experiment" / name / "runs" / f"train_{pct}/weights/best.pt"))
 
 
-def save(filename, rows):
+def save(filename, rows, out=out):
     with (out / filename).open("w", newline="", encoding="utf8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0])
         writer.writeheader()
@@ -66,11 +66,12 @@ def evaluate():
         save("fixed_pr.csv", rows)
 
 
-def benchmark():
+def benchmark(models=models, load=load, out=out):
     batch = [cv2.imread(images[i]) for i in np.linspace(0, len(images)-1, 40, dtype=int)]
     raw, summary = [], []
     for rep in range(5):
-        for spec in models[rep:] + models[:rep]:
+        offset = rep % len(models)
+        for spec in models[offset:] + models[:offset]:
             model = load(spec)
             for frame in batch[:12]:
                 model.predict(frame, conf=.001, **settings)
@@ -82,7 +83,7 @@ def benchmark():
                 raw.append(dict(model=spec[0], percent=spec[1], repeat=rep+1, image=idx,
                                 wall=(time.perf_counter()-start)*1000, **result.speed))
             del model
-        save("latency_raw.csv", raw)
+        save("latency_raw.csv", raw, out)
     for name, pct, _ in models:
         selected = [r for r in raw if (r["model"], r["percent"]) == (name,pct)]
         for stage in ("preprocess","inference","postprocess","wall"):
@@ -90,7 +91,7 @@ def benchmark():
             summary.append(dict(model=name, percent=pct, stage=stage, samples=len(values),
                                 median_ms=np.median(values), p25_ms=np.percentile(values,25),
                                 p75_ms=np.percentile(values,75), p95_ms=np.percentile(values,95)))
-    save("latency.csv", summary)
+    save("latency.csv", summary, out)
 
 
 if __name__ == "__main__":

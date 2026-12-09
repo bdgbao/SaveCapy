@@ -1,5 +1,7 @@
 # Kết quả thực nghiệm phát hiện capybara
 
+**RT-DETR-L** · Xem [kết quả huấn luyện lại cả ba mức với warmup_bias_lr=0.0001](RT-DETR/corrected/RESULTS.md) để lấy số liệu test mới. Các số RT-DETR-L bên dưới thuộc lượt gốc.
+
 Sáu lượt tinh chỉnh độc lập dùng seed 42. Mỗi checkpoint được chọn bằng tập xác thực nội bộ, sau đó đánh giá trên 134 ảnh kiểm thử và 912 ảnh ngoài.
 
 Bảng dưới đây lưu phép đo ban đầu. P/R dùng ngưỡng F1 của từng tập đánh giá và tốc độ lấy từ một lượt chạy. Xem [kết quả kiểm tra lại](recheck/RESULTS.md) để lấy P/R tại ngưỡng validation, phân bố độ trễ và đối chứng learning rate.
