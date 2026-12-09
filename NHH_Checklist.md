@@ -88,7 +88,7 @@ Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, c�
 **Xong khi:** mỗi nhận xét chỉ được về một bảng, biểu đồ hoặc ảnh.
 
 ## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
-- [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex`, 24 trang LaTeX Beamer; báo cáo viết chưa làm*
+- [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex` (26 trang Beamer) và `report/report.tex` (16 trang); còn chờ mục Demo của BDGB*
 - [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
 - [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (26 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 16 trang: `report/report.tex`, chờ mục Demo*
 - [ ] Trích dẫn, chú thích hình và bảng — *slide và báo cáo đã có 16 tài liệu và chú thích; cần rà lại lần cuối*
