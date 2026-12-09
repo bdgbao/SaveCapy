@@ -134,7 +134,7 @@ Nguồn: `experiment/repeat/capybara_box_errors.csv` do BDGB xuất (commit `25e
 - **Khác biệt giữa hai mô hình ở lượt 2:** RT-DETR-L có ít FN hơn ở cả ba mức dữ liệu (46/48/41 so với 56/66/71), phần lớn ở nhóm box 2–10% (18 so với 36 ở 100%) và ảnh đông. Kiểu lỗi cũng khác: FN của YOLOv8s ở 50% và 100% chủ yếu là "không có dự đoán nào gần" (40/66 và 43/71), còn FN của RT-DETR-L ở 100% chủ yếu là dự đoán có nhưng lệch vị trí (30/41). Điều này phù hợp với mAP@0.5:0.95 cao hơn của RT-DETR-L trên bộ ngoài, nhưng chỉ là một quan sát từ một lượt chạy.
 - **FP không có chiều nhất quán.** RT-DETR-L ít FP hơn ở 25% (39 so với 51) nhưng nhiều hơn ở 50% và 100% (28 so với 20; 33 so với 19). Ở 100%, FP của RT-DETR-L tập trung vào vài ảnh (ảnh 321 một mình có 6 FP) và đa số lệch vị trí (22/33); diện tích trung vị của FP là 8,1% ảnh (RT-DETR-L) và 16,2% ảnh (YOLOv8s).
 - **Lưu ý khi so FN/FP giữa hai mô hình:** mỗi mô hình có ngưỡng F1-max riêng, và đổi ngưỡng làm FN và FP đổi chiều ngược nhau, nên số FN/FP là kết quả của cặp (mô hình, ngưỡng), không phải của riêng kiến trúc. Chỉ một lượt chạy cho mỗi cấu hình, và dao động giữa hai lượt (mục 3) chưa được áp dụng cho các số đếm này.
-- **15 ảnh có ít nhất một FN ở cả sáu cấu hình:** 57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589. Đây là danh sách ưu tiên để rà soát nhãn và ảnh (BDGB đã được nhờ).
+- **15 ảnh có ít nhất một FN ở cả sáu cấu hình:** 57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589. BDGB rà thêm và xác nhận 19 ảnh bị FP hoặc FN ở cả sáu cấu hình (`experiment/repeat/review/README.md`). **Giữ nguyên tập test 134 ảnh, không chỉnh nhãn hay lọc ảnh để nâng điểm:** ảnh mô hình làm kém là phần khó thật của tập test (vật nhỏ, đàn đông, che khuất, phản chiếu), và loại chúng sẽ làm đổi độ khó của phép đo. Hai ca 16 và 632 được báo cáo như mơ hồ về phạm vi khung, không phải lý do để sửa số.
 
 ### 5.2 Quan sát định tính trên ảnh đúng/sai (lượt 2, 100% dữ liệu)
 
@@ -168,6 +168,6 @@ Nguồn: `repeat/YOLOv8_100.jpg`, `repeat/RT-DETR_100.jpg` (5 ảnh tốt nhất
 ## 8. Việc còn thiếu
 
 1. ~~BDGB xuất danh sách lỗi theo từng box, lượt 2~~ — đã có (`25ebf8a`).
-2. BDGB rà soát 15 ảnh có FN ở mọi cấu hình (danh sách ở mục 5.1) và phạm vi khung ở ảnh 16, 632; quyết định có làm tập test gán nhãn lại độc lập hay không (đã nhắn BDGB).
+2. ~~Rà 15 ảnh sai và quyết định tập test sạch~~ — đã xong (09/12): giữ tập test 134 ảnh. Nếu muốn bản hiệu đính, phải rà độc lập toàn bộ 134 ảnh và báo song song hai phiên bản; chưa làm.
 3. (Tùy chọn) ba lượt YOLOv8s với `warmup_bias_lr` = 1e-4 để đối chứng.
-4. Demo, README và mô tả cài đặt/cấu hình (BDGB, hạn 14/12); thí nghiệm bổ sung cho mục 4.4.
+4. Demo: BDGB đã có mã và README (`6281d38`); còn bàn giao checkpoint (nặng, không nằm trong git), mô tả cài đặt/cấu hình và ảnh chụp màn hình cho báo cáo (BDGB điền); thí nghiệm bổ sung cho mục 4.4.

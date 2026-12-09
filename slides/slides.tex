@@ -465,7 +465,7 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \vspace{0.5em}
 \begin{itemize}\setlength\itemsep{0.3em}
   \item FN của YOLOv8s chủ yếu là \textbf{không có dự đoán gần}; FN của RT-DETR-L ở 100\% chủ yếu là \textbf{dự đoán lệch vị trí} (30/41). Phù hợp với mAP50--95 cao hơn của RT-DETR-L trên bộ ngoài; một lượt chạy, mỗi mô hình một ngưỡng riêng.
-  \item \textbf{15 ảnh} có FN ở cả 6 cấu hình (57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589): ưu tiên rà nhãn.
+  \item \textbf{15 ảnh} có FN ở cả 6 cấu hình (57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589): BDGB rà 19 ảnh sai ở cả 6 cấu hình; \textbf{giữ nguyên test 134 ảnh}, không lọc hay chỉnh nhãn để nâng điểm (ảnh khó là phần khó thật của test).
 \end{itemize}
 \end{frame}
 

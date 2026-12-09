@@ -6,15 +6,15 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12, 23:59)
+## Tiến độ (cập nhật 09/12, 23:50)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
 |---|---|---|---|
 | §1 Đề tài, bài toán | 6/6 | Xong | `docs/01_dong_co_bai_toan.md` |
 | §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
-| §3 Dataset, độ đo | 11/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup; chốt tập test sạch (cần BDGB) | `docs/05_dataset_va_do_do.md` |
-| §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Rà 15 ảnh có FN ở mọi cấu hình và phạm vi khung ảnh 16/632 (BDGB, đã nhắn); quyết định tập test sạch; demo (BDGB, 14/12). Đã có: lượt 2 chính thức, danh sách lỗi theo box (`25ebf8a`), phân tích đã vào `docs/06` §5 | `docs/06_ket_qua_va_phan_tich.md` |
+| §3 Dataset, độ đo | 12/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup (nhóm ảnh gốc không trùng giữa train/valid/test: đã kiểm id; chưa có ảnh âm). Tập test sạch: quyết định giữ nguyên 134 ảnh | `docs/05_dataset_va_do_do.md` |
+| §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Demo: BDGB đã có mã và README (`6281d38`), còn bàn giao checkpoint, mô tả cài đặt và ảnh chụp màn hình (BDGB điền). Đã có: lượt 2 chính thức, danh sách lỗi theo box, quyết định giữ test 134 ảnh, phân tích đã vào `docs/06` §5 | `docs/06_ket_qua_va_phan_tich.md` |
 
 ## Điểm theo trách nhiệm
 | Tiêu chí | Điểm | NHH | Mục |
@@ -59,7 +59,7 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 - [x] Cách vẽ box; vật bị che, bị cắt, quá nhỏ, đàn dính nhau — *`docs/05` §1.6: thói quen quan sát bằng mắt (khoảng 20 ảnh), chưa phải quy tắc chính thức*
 - [ ] Trường hợp mơ hồ: tượng, tranh, thú bông, nutria, lợn
 - [ ] Ảnh âm; dedup, không để ảnh gần trùng giữa các split
-- [ ] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** (`Task.md` chưa ghi). Nếu không, nêu hạn chế chất lượng nhãn
+- [x] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** — *quyết định 09/12: giữ tập test 134 ảnh, không lọc hay chỉnh nhãn để nâng điểm (ảnh khó là phần khó thật của test); nêu hạn chế chất lượng nhãn; `experiment/repeat/review/README.md`*
 
 ### [10 đ] Mô tả dataset (thống kê BDGB, 03/12)
 - [x] Dựng sẵn mẫu bảng gửi BDGB — *BDGB đã cấp số liệu; thống kê ở `docs/05` §1.3*
@@ -89,7 +89,7 @@ Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, c�
 
 ## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
 - [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex` (27 trang Beamer) và `report/report.tex` (17 trang); còn chờ mục Demo của BDGB*
-- [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
+- [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12) — *README và mã demo đã có (`6281d38`); BDGB điền mục Demo và bàn giao checkpoint*
 - [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (27 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 17 trang: `report/report.tex`, chờ mục Demo*
 - [ ] Trích dẫn, chú thích hình và bảng — *slide và báo cáo đã có 16 tài liệu và chú thích; cần rà lại lần cuối*
 - [ ] Tự chấm theo bảng tiêu chí
