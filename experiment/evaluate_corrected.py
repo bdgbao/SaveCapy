@@ -15,13 +15,14 @@ protocol = root / "data/protocol"
 external = root / "data/hydrochoerus_hydrochaeris"
 
 
-def evaluate(pct):
+def evaluate(pct, runs=runs, model_class=RTDETR, bias_lr=.0001):
+    folder = runs.parents[1]
     train = runs / f"train_{pct}"
     weights = train / "weights/best.pt"
     args = yaml.safe_load((train / "args.yaml").read_text(encoding="utf8"))
     dataset = protocol / f"primary_{pct}.yaml"
     config = json.loads((folder / "config.json").read_text(encoding="utf-8-sig"))
-    expected = dict(config["train"], warmup_bias_lr=.0001, device=str(config["train"]["device"]), data=str(dataset))
+    expected = dict(config["train"], warmup_bias_lr=bias_lr, device=str(config["train"]["device"]), data=str(dataset))
     for key, value in expected.items():
         if args[key] != value:
             raise ValueError((key, args[key], value))
@@ -29,7 +30,7 @@ def evaluate(pct):
         history = list(csv.DictReader(stream))
     assert [int(r["epoch"]) for r in history] == list(range(1, 11))
     digest = hashlib.sha256(weights.read_bytes()).hexdigest()
-    model = RTDETR(str(weights))
+    model = model_class(str(weights))
     valid = [(protocol / line).resolve() for line in (protocol / "valid.txt").read_text().splitlines()]
     outside = sorted((external / "train/images").glob("*.jpg"))
     assert (len(valid), len(images), len(outside)) == (134, 134, 912)
@@ -51,7 +52,7 @@ def evaluate(pct):
         keep = conf >= threshold
         tp = int(hit[keep].sum())
         predicted = int(keep.sum())
-        metrics = RTDETR(str(weights)).val(data=str(spec), split=split, imgsz=256, batch=1,
+        metrics = model_class(str(weights)).val(data=str(spec), split=split, imgsz=256, batch=1,
             device=0, workers=0, conf=.001, iou=.7, max_det=300, plots=False,
             project=str(runs), name=f"{name}_{pct}", exist_ok=True)
         assert int(metrics.nt_per_class.sum()) == boxes
