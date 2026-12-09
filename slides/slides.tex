@@ -1,9 +1,15 @@
 % Slide CS231: Capybara Detection (YOLOv8s vs RT-DETR-L). Biên dịch: xelatex slides.tex (2 lần)
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage{fontspec}
+\IfFileExists{../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf}{
+\setmainfont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]{DejaVuSans}
+\setsansfont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]{DejaVuSans}
+\setmonofont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]{DejaVuSansMono}
+}{
 \setmainfont{DejaVu Sans}
 \setsansfont{DejaVu Sans}
 \setmonofont{DejaVu Sans Mono}
+}
 \usepackage{amsmath,booktabs,graphicx,tikz,array,hyperref}
 \usetikzlibrary{arrows.meta,positioning}
 \usetheme{default}
@@ -465,7 +471,7 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \vspace{0.5em}
 \begin{itemize}\setlength\itemsep{0.3em}
   \item FN của YOLOv8s chủ yếu là \textbf{không có dự đoán gần}; FN của RT-DETR-L ở 100\% chủ yếu là \textbf{dự đoán lệch vị trí} (30/41). Phù hợp với mAP50--95 cao hơn của RT-DETR-L trên bộ ngoài; một lượt chạy, mỗi mô hình một ngưỡng riêng.
-  \item \textbf{15 ảnh} có FN ở cả 6 cấu hình (57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589): BDGB rà 19 ảnh sai ở cả 6 cấu hình; \textbf{giữ nguyên test 134 ảnh}, không lọc hay chỉnh nhãn để nâng điểm (ảnh khó là phần khó thật của test).
+  \item \textbf{15 ảnh} có FN ở cả 6 cấu hình (57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589): BDGB rà 19 ảnh sai ở cả 6 cấu hình; \textbf{giữ nguyên test 134 ảnh}, bảng dùng nhãn gốc, sau lượt 2 nhãn ảnh 16 được mở rộng (tối đa 1 khung trên 265; chưa đánh giá lại).
 \end{itemize}
 \end{frame}
 
@@ -475,10 +481,47 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \begin{itemize}\setlength\itemsep{0.35em}
   \item \textbf{Ảnh tốt:} cả hai khớp sát (IoU 0,96--0,98) trên ảnh một capybara lớn, rõ.
   \item \textbf{Ảnh 321, 304:} vật nhỏ, xa, trên mặt nước; cả hai bỏ sót gần hết (321: 7/7). YOLOv8s không dự đoán gì gần; RT-DETR-L có 6 FP lệch vị trí ở ảnh 321.
-  \item \textbf{Ảnh 16 và 632: suýt đạt IoU 0,5} (0,42--0,50), bị tính một FP và một FN. Ảnh 16: nhãn chỉ bao đầu và thân trước, dự đoán bao cả thân. Ảnh 632: con vật có bóng phản chiếu trên nước, nhãn chỉ bao con thật, YOLOv8s (100\%) bao cả bóng. Là mơ hồ phạm vi khung, \textbf{không phải lật ảnh hay lệch nhãn}.
+  \item \textbf{Ảnh 16 và 632: suýt đạt IoU 0,5} (0,425--0,498), bị tính một FP và một FN. Ảnh 16: nhãn chỉ bao đầu và thân trước, dự đoán bao cả thân. Ảnh 632: con vật có bóng phản chiếu trên nước, nhãn chỉ bao con thật, YOLOv8s (100\%) bao cả bóng. Là mơ hồ phạm vi khung, \textbf{không phải lật ảnh hay lệch nhãn}.
   \item \textbf{Ảnh 258:} bốn capybara, ba con nhỏ che nhau; bỏ sót 1--2 con nhỏ trong nhóm che khuất. Không thấy dấu hiệu lật ảnh.
   \item \textbf{Dự đoán thừa trên gà, vịt (ảnh 539, 567):} ở ngưỡng cố định chỉ còn 1--2 FP hoặc không lỗi, nên \textbf{không kết luận} mô hình nào sinh nhiều FP hơn.
 \end{itemize}
+\end{frame}
+
+\begin{frame}{Demo trên ảnh tĩnh · Một lớp capybara}
+\centering
+\includegraphics[width=.47\linewidth]{../experiment/repeat/demo_632_yolo.png}\hfill
+\includegraphics[width=.47\linewidth]{../experiment/repeat/demo_632_rtdetr.png}
+
+\small
+Ảnh 632, train 100\%. YOLOv8s bao cả bóng (trái), RT-DETR-L khớp nhãn (phải).
+
+\scriptsize
+Trung vị 5 lần sau khi nạp trên RTX 5050 Laptop, gồm cập nhật giao diện: 165 ms và 238 ms.
+\end{frame}
+
+\begin{frame}{Demo · Cài đặt và thao tác}
+\small
+Python 3.12 với Tkinter, PyTorch 2.11.0, torchvision 0.26.0 (CUDA 12.8 hoặc CPU), Ultralytics 8.4.226, Pillow 13.0.0.
+
+\medskip
+Giải nén \texttt{SaveCapy-checkpoints.zip} vào gốc repo. Demo kiểm tra SHA-256 theo \texttt{experiment/repeat/metrics.csv}.
+
+\medskip
+{\scriptsize\texttt{experiment/.venv/Scripts/python.exe experiment/demo.py}}
+
+\medskip
+Chọn ảnh $\to$ chọn mô hình $\to$ chọn mức train $\to$ Dự đoán $\to$ Lưu PNG.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Ngưỡng từ validation & 25\% & 50\% & 100\%\\
+\midrule
+YOLOv8s & 0,3513 & 0,4555 & 0,6025\\
+RT-DETR-L & 0,5742 & 0,6591 & 0,6316\\
+\bottomrule
+\end{tabular}
+\end{center}
+\footnotesize Chỉ dùng ảnh tĩnh, chưa hỗ trợ video.
 \end{frame}
 
 \begin{frame}{Hạn chế}
@@ -508,14 +551,6 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 
 %% ---------------- 5. DEMO, TÀI LIỆU ----------------
 \section{Demo}
-
-\begin{frame}{Demo}
-\centering
-\vspace{2em}
-\begin{alertblock}{Chờ BDGB}
-Demo chọn mô hình và dự đoán trên ảnh, cùng README hướng dẫn cài đặt và chạy lại, thuộc phần BDGB (hạn 14/12). Slide này sẽ được bổ sung ảnh chụp màn hình và đường dẫn mã nguồn sau khi nhận.
-\end{alertblock}
-\end{frame}
 
 \begin{frame}{Tài liệu tham khảo}
 \tiny

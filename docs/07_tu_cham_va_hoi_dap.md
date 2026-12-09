@@ -38,7 +38,7 @@ Mỗi ý trả lời đều phải bám số liệu trong `docs/06`; không nói
 
 **Hai mô hình sai ở đâu?** Bỏ sót chủ yếu khung nhỏ (dưới 2% diện tích ảnh: YOLOv8s sót 19/20, RT-DETR-L 13/20 ở 100%) và ảnh đông (từ 4 con trở lên: 41/88 và 25/88). Kích thước và mật độ chồng nhau nên chưa tách được. RT-DETR-L ít FN hơn ở cả ba mức; FN của YOLOv8s chủ yếu là không có dự đoán gần, của RT-DETR-L chủ yếu là lệch vị trí.
 
-**Vì sao không sửa nhãn hay bỏ ảnh khó khỏi test?** Ảnh khó là phần khó thật của bài toán; loại chúng làm đổi độ khó của phép đo. Hai ca 16 và 632 mơ hồ về phạm vi khung (thân sau; bóng phản chiếu), được báo cáo như hạn chế. Nếu cần bản hiệu đính phải rà độc lập toàn bộ 134 ảnh và báo cáo song song hai phiên bản.
+**Vì sao không bỏ ảnh khó khỏi test? Nhãn có bị sửa không?** Ảnh khó là phần khó thật của bài toán; loại chúng làm đổi độ khó của phép đo, nên giữ đủ 134 ảnh. Có một nhãn được sửa: ảnh 16 mở rộng sang phần thân sau, sau lượt 2 và sau khi đã thấy lỗi. Các bảng dùng nhãn trước sửa, chưa đánh giá lại; ảnh hưởng tối đa một khung trên 265, nhỏ hơn dao động giữa hai lượt chạy. Ca 632 (bóng phản chiếu) không sửa và được báo cáo như hạn chế mơ hồ phạm vi khung. Nếu cần bản hiệu đính phải rà độc lập toàn bộ 134 ảnh và báo cáo song song hai phiên bản.
 
 **Cấu hình hai mô hình có công bằng không?** Cùng dữ liệu, 10 epoch, ảnh 256, batch 8, AdamW, lr0 1e-4, seed 42, FP32. Điểm không đối xứng: `warmup_bias_lr` của RT-DETR-L hạ xuống 1e-4 vì mặc định 0,1 làm huấn luyện sụp ở 25% và 50% dữ liệu; YOLOv8s giữ 0,1 và chưa có lượt đối chứng. Nêu rõ đây là hạn chế.
 

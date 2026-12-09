@@ -13,7 +13,7 @@ Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 |---|---|---|---|
 | §1 Đề tài, bài toán | 6/6 | Xong | `docs/01_dong_co_bai_toan.md` |
 | §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
-| §3 Dataset, độ đo | 12/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup (nhóm ảnh gốc không trùng giữa train/valid/test: đã kiểm id; chưa có ảnh âm). Tập test sạch: quyết định giữ nguyên 134 ảnh | `docs/05_dataset_va_do_do.md` |
+| §3 Dataset, độ đo | 12/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup (nhóm ảnh gốc không trùng giữa train/valid/test: đã kiểm id; chưa có ảnh âm). Tập test sạch: giữ đủ 134 ảnh (nhãn ảnh 16 đã sửa sau lượt 2, bảng dùng nhãn cũ) | `docs/05_dataset_va_do_do.md` |
 | §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Demo: BDGB đã có mã và README (`6281d38`), còn bàn giao checkpoint, mô tả cài đặt và ảnh chụp màn hình (BDGB điền). Đã có: lượt 2 chính thức, danh sách lỗi theo box, quyết định giữ test 134 ảnh, phân tích đã vào `docs/06` §5 | `docs/06_ket_qua_va_phan_tich.md` |
 
 ## Điểm theo trách nhiệm
@@ -59,7 +59,7 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 - [x] Cách vẽ box; vật bị che, bị cắt, quá nhỏ, đàn dính nhau — *`docs/05` §1.6: thói quen quan sát bằng mắt (khoảng 20 ảnh), chưa phải quy tắc chính thức*
 - [ ] Trường hợp mơ hồ: tượng, tranh, thú bông, nutria, lợn
 - [ ] Ảnh âm; dedup, không để ảnh gần trùng giữa các split
-- [x] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** — *quyết định 09/12: giữ tập test 134 ảnh, không lọc hay chỉnh nhãn để nâng điểm (ảnh khó là phần khó thật của test); nêu hạn chế chất lượng nhãn; `experiment/repeat/review/README.md`*
+- [x] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** — *quyết định 09/12: giữ đủ tập test 134 ảnh, không lọc ảnh khó (ảnh khó là phần khó thật của test); riêng nhãn ảnh 16 được mở rộng sau lượt 2, bảng dùng nhãn cũ, ảnh hưởng tối đa 1 khung/265; nêu hạn chế chất lượng nhãn; `experiment/repeat/review/README.md`*
 
 ### [10 đ] Mô tả dataset (thống kê BDGB, 03/12)
 - [x] Dựng sẵn mẫu bảng gửi BDGB — *BDGB đã cấp số liệu; thống kê ở `docs/05` §1.3*

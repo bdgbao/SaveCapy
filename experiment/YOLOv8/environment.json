@@ -1,0 +1,6 @@
+{
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.226",
+  "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "cuda": "12.8"
+}
