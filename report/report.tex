@@ -4,7 +4,8 @@
 \setsansfont{DejaVu Sans}
 \setmonofont{DejaVu Sans Mono}[Scale=0.85]
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,array,hyperref,float,caption,setspace,enumitem}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,hyperref,float,caption,setspace,enumitem,tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \graphicspath{{./}{../docs/figures/}}
 \hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=blue}
 \captionsetup{font=small,labelfont=bf}
@@ -76,6 +77,21 @@ Chi tiết cài đặt dưới đây đối chiếu với mã Ultralytics 8.4.22
 \subsection{YOLOv8s}
 \textbf{Pipeline.} Ảnh qua backbone (Conv, khối C2f, kết thúc bằng SPPF), neck hợp nhất đặc trưng hai chiều ở các tỉ lệ P3--P5, head tách rời nhánh khung và nhánh phân loại, sau đó giải mã khung rồi lọc ngưỡng và NMS \cite{jocher2023,ultradocs}.
 
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=5mm, every node/.style={draw,rounded corners,font=\small,minimum height=9mm,align=center}, >=Stealth]
+\node (a) {Ảnh};
+\node[right=of a] (b) {Backbone\\Conv, C2f, SPPF};
+\node[right=of b] (c) {Neck\\hai chiều P3--P5};
+\node[right=of c] (d) {Head tách rời\\khung và lớp};
+\node[right=of d] (e) {Giải mã khung};
+\node[right=of e] (f) {Lọc ngưỡng\\+ NMS};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[->] (\x)--(\y);
+\end{tikzpicture}}
+\caption{Pipeline của YOLOv8s (theo tài liệu Ultralytics \cite{jocher2023}).}\label{fig:yolo}
+\end{figure}
+
 \textbf{Kiến trúc.} Backbone dùng các lớp Conv giảm mẫu xen kẽ khối C2f; bản \texttt{s} có hệ số độ sâu 0,33 và độ rộng 0,50. Neck upsample và nối đặc trưng từ trên xuống, sau đó giảm mẫu và nối từ dưới lên. Head không dùng anchor, dự đoán ở stride 8, 16, 32. Mỗi khoảng cách từ điểm tham chiếu tới một cạnh của khung là kỳ vọng của phân phối rời rạc (mặc định 16 bin):
 $$
 \hat{d} = \sum_{i=0}^{15} i \cdot P(i).
@@ -113,6 +129,21 @@ $$
 
 \subsection{RT-DETR-L}
 \textbf{Pipeline.} Ảnh qua backbone HGNetv2 (đặc trưng S3, S4, S5), hybrid encoder (AIFI trên S5 và CCFF hợp nhất đa tỉ lệ), chọn 300 query, decoder Transformer 6 lớp, và cho ra tập khung cùng lớp, không cần NMS \cite{zhao2024,rtdetrcode}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=5mm, every node/.style={draw,rounded corners,font=\small,minimum height=9mm,align=center}, >=Stealth]
+\node (a) {Ảnh};
+\node[right=of a] (b) {Backbone HGNetv2\\S3, S4, S5};
+\node[right=of b] (c) {Hybrid encoder\\AIFI (S5) + CCFF};
+\node[right=of c] (d) {Chọn 300\\query};
+\node[right=of d] (e) {Decoder\\6 lớp};
+\node[right=of e] (f) {Tập khung + lớp\\không NMS};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[->] (\x)--(\y);
+\end{tikzpicture}}
+\caption{Pipeline của RT-DETR-L (theo bài báo RT-DETR \cite{zhao2024}).}\label{fig:rtdetr}
+\end{figure}
 
 \textbf{Kiến trúc.} AIFI là self-attention trong cùng một tỉ lệ, chỉ áp dụng cho S5 để giảm chi phí:
 $$
