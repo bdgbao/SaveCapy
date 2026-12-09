@@ -1,0 +1,49 @@
+# SaveCapy · Phát hiện capybara trên ảnh
+
+[Thực nghiệm chính thức](experiment/repeat/RESULTS.md) · [Rà nhãn và đối chiếu sáu cấu hình](experiment/repeat/review/README.md) · [Dữ liệu](data/DATASET_SUMMARY.md)
+
+## Chạy demo trên máy đã có môi trường
+
+Từ thư mục gốc trong PowerShell, chạy
+
+```powershell
+experiment/.venv/Scripts/python.exe experiment/demo.py
+```
+
+Chọn **Chọn ảnh** (JPG, PNG, WebP hoặc BMP), chọn YOLOv8s hoặc RT-DETR-L và mức dữ liệu train 25%, 50% hoặc 100%. Nhấn **Dự đoán**. Khung hiển thị lớp và confidence. Dòng dưới ảnh cho biết số khung cùng ngưỡng áp dụng. Chọn **Lưu PNG** để lưu ảnh có khung. Đổi cấu hình sẽ đưa ảnh về bản gốc để dự đoán lại.
+
+Thử #632 bằng lệnh sau để tìm ảnh gốc sau khi giải nén dữ liệu. So sánh hai mô hình 100% ở mép nước. Một khung có thể bao cả bóng phản chiếu.
+
+```powershell
+Get-ChildItem data/capybara/train/images/632_jpg*.jpg
+```
+
+## Cài đặt demo trên Windows
+
+Cài Python 3.12 x64 có Tcl/Tk. Chạy từ thư mục gốc. Lệnh cuối cài các thư viện cho CPU hoặc GPU tùy bản PyTorch đã chọn.
+
+```powershell
+py -3.12 -m venv experiment/.venv
+experiment/.venv/Scripts/python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+experiment/.venv/Scripts/python.exe -m pip install ultralytics==8.4.226 pillow==13.0.0
+```
+
+Máy chỉ dùng CPU có thể thay cu128 bằng cpu trong lệnh cài PyTorch. Demo tự chọn CUDA 0 khi có, nếu không sẽ dùng CPU. Nếu thiếu tkinter, bật Tcl/Tk trong bộ cài Python.
+
+### Chuyển checkpoint sang máy demo
+
+Git bỏ qua thư mục runs. Sao chép best.pt từ máy huấn luyện theo đúng đường dẫn dưới đây cho từng cấu hình cần trình diễn. Thay N bằng 25, 50 hoặc 100.
+
+- `experiment/YOLOv8/runs/repeat/train_N/weights/best.pt`
+- `experiment/RT-DETR/runs/repeat/train_N/weights/best.pt`
+
+Dùng kèm [metrics.csv](experiment/repeat/metrics.csv) của cùng lượt. Demo kiểm tra SHA-256 trước khi nạp và lấy ngưỡng tối ưu F1 từ validation. Nếu báo sai mã băm, kiểm tra lại phiên bản file và đúng mức train. Dự đoán dùng imgsz 256, confidence đầu vào 0.001, tối đa 300 khung và NMS IoU 0.70 cho YOLO. Demo chỉ cần ảnh đầu vào và checkpoint tương ứng.
+
+## Chạy lại thí nghiệm
+
+Xem [chuẩn bị dữ liệu và môi trường](experiment/README.md) và [thứ tự train, đánh giá, lập báo cáo](experiment/repeat/RESULTS.md). Cần hai trọng số COCO ban đầu trong experiment/YOLOv8/weights/yolov8s.pt và experiment/RT-DETR/weights/rtdetr-l.pt. Dùng thư mục train đích mới và giữ riêng bản kết quả cũ. Sau khi đánh giá, chạy hai lệnh sau để tái tạo bảng lỗi và các ảnh rà nhãn trên GPU.
+
+```powershell
+experiment/.venv/Scripts/python.exe experiment/export_repeat_errors.py
+experiment/.venv/Scripts/python.exe experiment/review_boxes.py
+```
