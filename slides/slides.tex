@@ -39,7 +39,7 @@
   \item Demo và tài liệu tham khảo
 \end{enumerate}
 \vspace{1em}
-{\footnotesize Mọi số liệu thực nghiệm do BDGB chạy (nhánh \texttt{experiments\_and\_results}, commit \texttt{c3ef26e}); NHH kiểm tra lại phép tính từ CSV, \textbf{chưa chạy lại huấn luyện}.}
+{\footnotesize Mọi số liệu thực nghiệm do BDGB chạy (nhánh \texttt{experiments\_and\_results}, commit \texttt{3594d53}); NHH kiểm tra lại phép tính từ CSV, \textbf{chưa chạy lại huấn luyện}.}
 \end{frame}
 
 %% ---------------- 1. ĐỀ TÀI ----------------
@@ -317,59 +317,75 @@ Khung $<2\%$ diện tích ảnh & 8,8\% & 17,6\% & 7,5\% \\
 \small
 \begin{itemize}\setlength\itemsep{0.4em}
   \item Cùng dữ liệu: 3 mức huấn luyện (778 / 1.556 / 3.111 ảnh), 134 ảnh validation, 134 ảnh test (265 box), 912 ảnh ngoài (1.061 box); test không dùng để chỉnh mô hình.
-  \item Cùng cấu hình: 10 epoch, ảnh 256, batch 8, AdamW, $\mathrm{lr}_0=10^{-4}$, 1 epoch khởi động, seed 42, FP32.
+  \item Cùng cấu hình: 10 epoch, ảnh 256, batch 8, AdamW, $\mathrm{lr}_0=10^{-4}$, 1 epoch khởi động, seed 42, FP32, mỗi mức khởi tạo lại từ trọng số COCO.
+  \item \textbf{Hai lượt chạy cùng cấu hình.} Lượt 2 (chính): cả hai mô hình huấn luyện lại cùng phiên, có SHA-256 checkpoint và ảnh đúng/sai mới. Lượt 1 giữ lại để đo dao động giữa hai lần chạy.
   \item \textbf{Khác biệt đã biết:} \texttt{warmup\_bias\_lr}.
   \begin{itemize}
     \item RT-DETR-L ở giá trị mặc định 0,1 bị sụp ở 25\% và 50\% (mAP50--95 validation $\approx$ 0,03--0,05); hạ xuống $10^{-4}$ thì $\approx$ 0,47--0,48.
     \item YOLOv8s giữ 0,1 và học bình thường; \textbf{chưa có đối chứng} YOLOv8s với $10^{-4}$.
   \end{itemize}
-  \item Mỗi cấu hình chạy một lần (một seed).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Kết quả trên tập kiểm thử (134 ảnh, 265 box)}
+\begin{frame}{Kết quả trên tập kiểm thử (lượt 2; 134 ảnh, 265 box)}
 \scriptsize
 \centering
-\begin{tabular}{@{}llrrrcccrr@{}}
+\begin{tabular}{@{}llrrrccrr@{}}
 \toprule
-Mô hình & Train & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & & mAP50 & mAP50--95 \\
+Mô hình & Train & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
 \midrule
-YOLOv8s & 25\% & 196 & 43 & 69 & 0,820 [0,766; 0,864] & 0,740 [0,684; 0,789] & & 0,806 & 0,485 \\
-YOLOv8s & 50\% & 187 & 23 & 78 & 0,890 [0,841; 0,926] & 0,706 [0,648; 0,757] & & 0,840 & 0,491 \\
-YOLOv8s & 100\% & 207 & 24 & 58 & 0,896 [0,850; 0,929] & 0,781 [0,728; 0,827] & & 0,862 & 0,525 \\
+YOLOv8s & 25\% & 209 & 51 & 56 & 0,804 [0,751; 0,848] & 0,789 [0,736; 0,834] & 0,824 & 0,482 \\
+YOLOv8s & 50\% & 199 & 20 & 66 & 0,909 [0,863; 0,940] & 0,751 [0,696; 0,799] & 0,827 & 0,492 \\
+YOLOv8s & 100\% & 194 & 19 & 71 & 0,911 [0,865; 0,942] & 0,732 [0,676; 0,782] & 0,859 & 0,527 \\
 \midrule
-RT-DETR-L & 25\% & 214 & 28 & 51 & 0,884 [0,838; 0,919] & 0,808 [0,756; 0,850] & & 0,861 & 0,486 \\
-RT-DETR-L & 50\% & 210 & 28 & 55 & 0,882 [0,835; 0,917] & 0,792 [0,740; 0,837] & & 0,844 & 0,505 \\
-RT-DETR-L & 100\% & 227 & 40 & 38 & 0,850 [0,802; 0,888] & 0,857 [0,809; 0,894] & & 0,864 & 0,530 \\
+RT-DETR-L & 25\% & 219 & 39 & 46 & 0,849 [0,800; 0,887] & 0,826 [0,776; 0,867] & 0,852 & 0,488 \\
+RT-DETR-L & 50\% & 217 & 28 & 48 & 0,886 [0,840; 0,920] & 0,819 [0,768; 0,861] & 0,862 & 0,514 \\
+RT-DETR-L & 100\% & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797; 0,884] & 0,866 & 0,528 \\
 \bottomrule
 \end{tabular}
 
 \vspace{0.6em}
 \begin{flushleft}\footnotesize
-\textbf{Nhận xét:} mAP hai mô hình ngang nhau trên test (mAP50 ở 100\%: 0,862 so với 0,864; mAP50--95 chênh tối đa 0,014). Khoảng tin cậy của P và R chồng nhau ở hầu hết các cặp; chỉ Recall ở 100\% (0,781 so với 0,857) gần tách nhau, vẫn chỉ dựa trên 265 box. Ngưỡng của hai mô hình không cùng thang, nên đánh đổi P/R không phải bằng chứng mô hình nào ``nhạy'' hơn.
+\textbf{Nhận xét:} mAP hai mô hình ngang nhau trên test ở 100\% (mAP50 0,859 so với 0,866; mAP50--95 0,527 so với 0,528). Ở 25\% và 50\%, RT-DETR-L nhỉnh hơn về mAP50 nhưng chênh lệch cùng cỡ dao động giữa hai lần chạy (slide sau). Recall của RT-DETR-L cao hơn ở cả ba mức; Precision thay đổi theo mức. Ngưỡng hai mô hình không cùng thang, nên đây không phải bằng chứng mô hình nào ``nhạy'' hơn.
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Kết quả trên bộ ngoài (912 ảnh, 1.061 box) và so sánh mAP}
+\begin{frame}{Bộ ngoài (912 ảnh, 1.061 box) và so sánh mAP giữa hai lượt}
 \centering
 \includegraphics[width=\textwidth]{chart_map.png}
 
-\vspace{0.3em}
+\vspace{0.2em}
 \begin{flushleft}\footnotesize
 \begin{itemize}\setlength\itemsep{0.2em}
-  \item Trên bộ ngoài, RT-DETR-L có mAP50--95 cao hơn ở cả ba mức (0,748 / 0,754 / 0,762 so với 0,687 / 0,698 / 0,732), còn mAP50 gần bằng nhau (chênh $<0{,}015$): gợi ý định vị khung chính xác hơn. Bộ ngoài có khung lớn hơn (trung vị 19,9\% so với 12,0\% diện tích ảnh); chưa kiểm tra lợi thế có phụ thuộc kích thước khung hay không.
-  \item Từ 25\% lên 100\%: YOLOv8s tăng mAP50 0,806$\to$0,862; RT-DETR-L đi ngang (0,861, 0,844, 0,864). Mức 50\% và 100\% có thêm 470 ảnh trạm bẫy nên không chỉ khác về số lượng.
+  \item Trên bộ ngoài, RT-DETR-L có mAP50--95 cao hơn ở cả ba mức, \textbf{ở cả hai lượt}: lượt 2 là 0,732 / 0,751 / 0,751 so với 0,671 / 0,696 / 0,726. Chênh lệch (0,025--0,061) lớn hơn dao động giữa hai lượt của từng mô hình (tối đa 0,016); mAP50 gần bằng nhau. Gợi ý RT-DETR-L định vị khung chính xác hơn; bộ ngoài có khung lớn hơn (trung vị 19,9\% so với 12,0\% diện tích ảnh), chưa kiểm tra lợi thế có phụ thuộc kích thước khung.
+  \item Tăng dữ liệu 25\%$\to$100\%: mAP50--95 test tăng khoảng 0,04 ở cả hai mô hình. Mức 50\% và 100\% có thêm 470 ảnh trạm bẫy nên không chỉ khác về số lượng.
 \end{itemize}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Chất lượng và chi phí}
+\begin{frame}{Độ dao động giữa hai lần chạy cùng cấu hình}
 \small
-\begin{tabular}{@{}p{3.6cm}p{4.2cm}p{5cm}@{}}
+\begin{itemize}\setlength\itemsep{0.5em}
+  \item Hai lượt cùng seed 42, cùng cấu hình, \texttt{deterministic=false}; huấn luyện lại từ đầu.
+  \item \textbf{Test:} mAP50 lệch tới 0,019 (trung bình 0,011); mAP50--95 lệch tới 0,009.
+  \item \textbf{Bộ ngoài:} mAP50 lệch tới 0,016; mAP50--95 lệch tới 0,016.
+  \item Thứ tự ``mô hình nào hơn'' ở mAP50 test của mức 25\% và 50\% đổi chiều giữa hai lượt (YOLOv8s 25\%: 0,806 $\to$ 0,824; RT-DETR-L 50\%: 0,844 $\to$ 0,862).
+\end{itemize}
+\vspace{0.4em}
+\begin{alertblock}{Hệ quả}
+Chênh lệch dưới khoảng 0,02 giữa hai mô hình trên test không phân biệt được với nhiễu giữa các lần chạy. Chỉ có hai lần chạy mỗi cấu hình nên chưa ước lượng được độ lệch chuẩn chắc chắn.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Chất lượng và chi phí (lượt 2)}
+\small
+\begin{tabular}{@{}p{5.2cm}p{3.6cm}p{3.6cm}@{}}
 \toprule
  & YOLOv8s & RT-DETR-L \\
 \midrule
-Thời gian tổng (trung vị, đo xen kẽ cùng phiên, 40 ảnh) & $\approx 8{,}7$ ms & $\approx 27{,}5$ ms (checkpoint gốc), chậm $\approx 3\times$ \\
+Suy luận, trung vị (ms) & 6,0 & 20,8 \\
+Tổng gồm tiền/hậu xử lý, trung vị (ms) & 7,6 & 21,8 \\
+Huấn luyện 10 epoch, 100\% dữ liệu & 235 s & 1.304 s \\
 Tham số / GFLOPs (640, theo tài liệu) & 11,2 M / 28,6 & 32 M / 110 \\
 \bottomrule
 \end{tabular}
@@ -377,15 +393,16 @@ Tham số / GFLOPs (640, theo tài liệu) & 11,2 M / 28,6 & 32 M / 110 \\
 \vspace{0.8em}
 \footnotesize
 \begin{itemize}\setlength\itemsep{0.3em}
-  \item Tỉ lệ $\approx 3\times$ không đổi theo mức dữ liệu. RT-DETR-L \emph{đã sửa} chưa được đo xen kẽ cùng YOLOv8s (phiên khác cho $\approx 128$ ms); tỉ lệ suy ra từ checkpoint gốc cùng kiến trúc.
-  \item Số ms tuyệt đối chỉ có nghĩa trong một phiên (GPU laptop; nguyên nhân là giả thuyết chưa kiểm chứng).
+  \item Đo xoay thứ tự trong \textbf{cùng một phiên} (40 ảnh, 5 lượt, 1.200 mẫu, batch 1, đồng bộ CUDA): RT-DETR-L chậm khoảng 3,5 lần khi suy luận, 2,9 lần tổng thể, 5,6 lần khi huấn luyện.
+  \item Hậu xử lý YOLOv8s (có NMS, $\approx$ 0,95 ms) lớn hơn RT-DETR-L ($\approx$ 0,33 ms) nhưng không bù được chênh lệch suy luận.
+  \item Số ms tuyệt đối chỉ có nghĩa trong phiên đo (GPU laptop); chỉ dùng tỉ lệ.
   \item \textbf{Kết hợp:} RT-DETR-L không vượt trội về mAP trên test nhưng chậm và lớn khoảng 3 lần; lợi thế chỉ thấy ở mAP50--95 trên bộ ngoài.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Phân tích lỗi (YOLOv8s, 100\% dữ liệu, ngưỡng 0,25)}
+\begin{frame}{Phân tích lỗi: xu hướng định lượng (YOLOv8s, lượt 1, 100\%)}
 \small
-TP = 225, FP = 52, FN = 40; 94/134 ảnh không lỗi, 33 ảnh có FP, 22 ảnh có FN.
+Ngưỡng 0,25: TP = 225, FP = 52, FN = 40; 94/134 ảnh không lỗi, 33 ảnh có FP, 22 ảnh có FN.
 
 \vspace{0.4em}
 \begin{columns}[T]
@@ -420,30 +437,41 @@ $\ge 4$ & 88 & 22 & 25\% \\
 \footnotesize
 \begin{itemize}\setlength\itemsep{0.25em}
   \item Bỏ sót tập trung ở \textbf{vật thể nhỏ} và \textbf{ảnh đông}; hai yếu tố chồng lên nhau nên chưa tách được ảnh hưởng riêng.
-  \item 52 FP có diện tích trung vị $\approx 10{,}6\%$ ảnh (phần lớn không phải khung nhỏ vụn); chưa phân loại được định vị sai, nhãn bị bỏ sót hay vật dễ nhầm.
-  \item \textbf{Chưa có} phân tích lỗi cho RT-DETR-L đã sửa: ảnh đúng/sai hiện có sinh từ checkpoint cũ, chờ BDGB sinh lại.
+  \item Số liệu theo box chỉ có cho YOLOv8s ở lượt 1; chưa có tương đương cho RT-DETR-L và lượt 2 (repo chỉ có ảnh đúng/sai, chờ BDGB xuất danh sách lỗi).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Phân tích lỗi: quan sát trên ảnh đúng/sai (lượt 2, 100\%)}
+\footnotesize
+\textbf{Chỉ 10 ảnh mỗi mô hình (5 tốt, 5 kém nhất theo F1), không đại diện cho toàn bộ test.}
+\begin{itemize}\setlength\itemsep{0.35em}
+  \item \textbf{Ảnh tốt:} cả hai khớp sát (IoU 0,96--0,98) trên ảnh một capybara lớn, rõ.
+  \item \textbf{Ảnh kém chung:} ảnh 321 (nhiều capybara nhỏ, xa, trên mặt nước): cả hai bỏ sót 7/7; ảnh 304 (nhóm nhỏ trong nước): bỏ sót gần hết. Khớp với kết quả định lượng: vật nhỏ và đàn đông là điểm yếu.
+  \item \textbf{Nghi nhãn lệch:} ảnh 16 (cả hai mô hình) và ảnh 632 (YOLOv8s): khung dự đoán nằm trên con vật nhưng IoU với nhãn bằng 0, bị tính vừa FP vừa FN. Chưa kết luận do nhãn hay do ảnh; cần BDGB đối chiếu ảnh gốc.
+  \item \textbf{RT-DETR-L có nhiều FP trên vật không phải capybara hơn trong mẫu:} ảnh 539 (gà, vịt): 7 FP; ảnh 567 (nền nhiễu): 8 FP dù khung capybara đúng. YOLOv8s tối đa 6 FP trong 5 ảnh kém. Chỉ là gợi ý, chưa so sánh định lượng được.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Hạn chế}
 \small
-\begin{itemize}\setlength\itemsep{0.35em}
-  \item \textbf{Mẫu nhỏ, một seed:} test 134 ảnh (265 box); chênh vài điểm phần trăm chưa đủ kết luận.
+\begin{itemize}\setlength\itemsep{0.3em}
+  \item \textbf{Mẫu nhỏ, hai lần chạy:} test 134 ảnh (265 box); mAP50 lệch tới 0,019 giữa hai lần; chênh dưới $\approx 0{,}02$ không kết luận được.
   \item \textbf{Huấn luyện ngắn} (10 epoch): kết quả áp dụng cho cấu hình và ngân sách này.
   \item \textbf{Cấu hình không đối xứng:} chỉ RT-DETR-L đổi \texttt{warmup\_bias\_lr}.
-  \item \textbf{Tốc độ chỉ có nghĩa tương đối} (GPU laptop).
+  \item \textbf{Tốc độ chỉ có nghĩa tương đối} (GPU laptop; dùng tỉ lệ cùng phiên).
   \item Không có ảnh nền; mọi ảnh ngoài đều có capybara.
-  \item Nhãn chưa được gán lại độc lập; chất lượng nhãn giới hạn mọi con số.
+  \item Nhãn chưa được gán lại độc lập; có dấu hiệu nhãn lệch ở vài ảnh (chưa xác nhận).
   \item Chỉ một bộ ngoài: không kết luận về video, loài khác, camera khác.
+  \item Phân tích lỗi chưa đồng đều: định lượng chỉ cho YOLOv8s (lượt 1).
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Kết luận trong phạm vi đã đo}
 \small
 \begin{itemize}\setlength\itemsep{0.4em}
-  \item Với dữ liệu, cấu hình và ngân sách này, \textbf{YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử}; RT-DETR-L có mAP50--95 cao hơn trên bộ ngoài. YOLOv8s nhanh hơn và nhỏ hơn khoảng 3 lần.
-  \item Lỗi bỏ sót của YOLOv8s tập trung ở vật thể nhỏ và ảnh đông.
-  \item \textbf{Không kết luận được:} mô hình nào chính xác hơn (chênh lệch trong vùng nhiễu); ảnh hưởng của \texttt{warmup\_bias\_lr} lên YOLOv8s; hành vi khi huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tổng quát sang video hoặc miền khác.
+  \item Với dữ liệu, cấu hình và ngân sách này, \textbf{YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử}; RT-DETR-L có mAP50--95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt). YOLOv8s suy luận nhanh hơn khoảng 3 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
+  \item Bỏ sót tập trung ở vật thể nhỏ và ảnh đông.
+  \item \textbf{Không kết luận được:} mô hình nào vượt trội về mAP trên test (trong vùng nhiễu giữa các lần chạy); ảnh hưởng của \texttt{warmup\_bias\_lr} lên YOLOv8s; huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tổng quát sang video hoặc miền khác; mô hình nào sinh nhiều dự đoán thừa hơn.
 \end{itemize}
 \vspace{0.4em}
 \textbf{Hướng phát triển:} video và đếm đàn; thêm ảnh nền; tập kiểm thử gán nhãn lại độc lập; nhiều seed, huấn luyện lâu hơn; đối chứng \texttt{warmup\_bias\_lr} cho YOLOv8s; xuất ONNX; mở rộng đa loài.

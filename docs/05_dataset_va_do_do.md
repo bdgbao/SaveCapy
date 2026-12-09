@@ -1,6 +1,6 @@
 # Dataset và độ đo
 
-Nguồn số liệu: `data/DATASET_SUMMARY.md`, `data/protocol/` (nhánh `main` @ `dfadf0f`, tự kiểm tra lại từ các danh sách ảnh ngày 08/12) và `experiment/` (nhánh `experiments_and_results` @ `c3ef26e`, chưa merge). Kết quả và phân tích: xem `docs/06_ket_qua_va_phan_tich.md`. Mã đối chiếu: Ultralytics 8.4.226. Số liệu nào chưa được kiểm tra lại độc lập thì ghi rõ.
+Nguồn số liệu: `data/DATASET_SUMMARY.md`, `data/protocol/` (nhánh `main` @ `dfadf0f`, tự kiểm tra lại từ các danh sách ảnh ngày 08/12) và `experiment/` (nhánh `experiments_and_results` @ `3594d53`, chưa merge). Kết quả và phân tích: xem `docs/06_ket_qua_va_phan_tich.md`. Mã đối chiếu: Ultralytics 8.4.226. Số liệu nào chưa được kiểm tra lại độc lập thì ghi rõ.
 
 ## 1. Mô tả dataset (tiêu chí 4.1)
 
@@ -138,7 +138,9 @@ Ultralytics tách thời gian mỗi ảnh thành tiền xử lý, suy luận và
 
 Cách đo đã dùng (`experiment/recheck/`): 40 ảnh cách đều, đọc sẵn vào RAM, khởi động 12 ảnh, 5 lượt xoay thứ tự mô hình, batch 1, FP32, ảnh 256; mỗi phân vị gồm 200 quan sát. Kết quả: khoảng **8,7 ms (YOLOv8s)** và **27,5 ms (RT-DETR-L gốc)**, tức chậm khoảng 3 lần.
 
-**Giới hạn:** phép đo RT-DETR-L đã sửa ở phiên khác cho khoảng 128 ms cho cùng kiến trúc. Trong một phiên, độ dao động hẹp, nên chênh lệch nằm giữa các phiên; giải thích khả dĩ là GPU laptop không giữ trạng thái ổn định xuyên suốt (giả thuyết, chưa kiểm chứng). Quy tắc: chỉ so sánh số đo cùng phiên và xen kẽ, báo tỉ lệ thay vì số ms tuyệt đối.
+**Cập nhật 09/12 (lượt 2, `experiment/repeat/`):** cả hai mô hình được đo xoay thứ tự trong cùng một phiên (1.200 mẫu), cho tỉ lệ suy luận khoảng 3,5 lần và tổng khoảng 2,9 lần; xem `docs/06` mục 4. Phần dưới mô tả lượt 1.
+
+**Giới hạn (lượt 1):** phép đo RT-DETR-L đã sửa ở phiên khác cho khoảng 128 ms cho cùng kiến trúc. Trong một phiên, độ dao động hẹp, nên chênh lệch nằm giữa các phiên; giải thích khả dĩ là GPU laptop không giữ trạng thái ổn định xuyên suốt (giả thuyết, chưa kiểm chứng). Quy tắc: chỉ so sánh số đo cùng phiên và xen kẽ, báo tỉ lệ thay vì số ms tuyệt đối.
 
 ### 2.4 Khảo sát 25% / 50% / 100% dữ liệu huấn luyện
 

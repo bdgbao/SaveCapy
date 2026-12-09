@@ -6,7 +6,7 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12, 18:30)
+## Tiến độ (cập nhật 09/12, 23:00)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
@@ -14,7 +14,7 @@ Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 | §1 Đề tài, bài toán | 6/6 | Xong | `docs/01_dong_co_bai_toan.md` |
 | §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
 | §3 Dataset, độ đo | 11/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup; chốt tập test sạch (cần BDGB) | `docs/05_dataset_va_do_do.md` |
-| §4 Kết quả, kết luận | 1/5 (nháp 2 mục) | Ảnh đúng/sai RT-DETR-L đã sửa (BDGB), demo (BDGB, 14/12), đo tốc độ cùng phiên | `docs/06_ket_qua_va_phan_tich.md` |
+| §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Xác nhận lượt 2 là chính thức, danh sách lỗi theo box cả hai mô hình (BDGB), đối chiếu nhãn ảnh 16/632/258, demo (BDGB, 14/12) | `docs/06_ket_qua_va_phan_tich.md` |
 
 ## Điểm theo trách nhiệm
 | Tiêu chí | Điểm | NHH | Mục |
@@ -80,9 +80,9 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 ## 4. Kết quả và kết luận — hạn 13/12 [15 đ]
 Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, cấu hình.
 - [x] Kiểm tra cùng split, cùng quy trình; test không dùng để chỉnh mô hình — *đã kiểm tra; ghi chú: chỉ RT-DETR-L hạ `warmup_bias_lr`, YOLOv8s chưa đối chứng*
-- [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí — *bản nháp: `docs/06` §2–3*
+- [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí — *bản nháp theo lượt 2: `docs/06` §2–4*
 - [ ] [5 đ] Trình bày thí nghiệm 25/50/100% như phần thực nghiệm riêng của nhóm; chừa chỗ cho demo (14/12)
-- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM) — *nháp: `docs/06` §4–6; còn thiếu ảnh đúng/sai RT-DETR-L đã sửa (BDGB)*
+- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM) — *nháp: `docs/06` §5–7; đã xem 20 ảnh đúng/sai lượt 2; định lượng chỉ có YOLOv8s lượt 1, cần danh sách lỗi theo box (BDGB)*
 - [ ] Chỉ kết luận trong phạm vi đã đo; không nói đã vượt zero-shot hay tổng quát hóa cross-dataset nếu không có thí nghiệm
 
 **Xong khi:** mỗi nhận xét chỉ được về một bảng, biểu đồ hoặc ảnh.
