@@ -6,14 +6,15 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12)
+## Tiến độ (cập nhật 09/12, 18:30)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
 |---|---|---|---|
-| §1 Đề tài, bài toán | 5/6 | Ảnh thật có license | `docs/01_dong_co_bai_toan.md` |
+| §1 Đề tài, bài toán | 6/6 | Xong | `docs/01_dong_co_bai_toan.md` |
 | §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
-| §3 Dataset, độ đo | 7/14 | Quy tắc nhãn (che khuất, mơ hồ, tập test sạch), ngưỡng confidence trên validation, thiết kế đo tốc độ lại, số liệu box/điều kiện ảnh | `docs/05_dataset_va_do_do.md` |
+| §3 Dataset, độ đo | 11/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup; chốt tập test sạch (cần BDGB) | `docs/05_dataset_va_do_do.md` |
+| §4 Kết quả, kết luận | 1/5 (nháp 2 mục) | Ảnh đúng/sai RT-DETR-L đã sửa (BDGB), demo (BDGB, 14/12), đo tốc độ cùng phiên | `docs/06_ket_qua_va_phan_tich.md` |
 
 ## Điểm theo trách nhiệm
 | Tiêu chí | Điểm | NHH | Mục |
@@ -38,7 +39,7 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 - [x] [15 đ] Input: ảnh tĩnh RGB. Output: danh sách (box, lớp capybara, confidence), có thể rỗng
 - [x] Định nghĩa dự đoán đúng (ngưỡng IoU), ràng buộc và thách thức: che khuất, đàn đông, con non, loài dễ nhầm, domain shift
 - [x] Phạm vi: một lớp, ảnh tĩnh; không video, tracking, thiết bị biên, đa loài, zero-shot
-- [ ] [5 đ] Hình input → output, có ảnh khó (đàn, che khuất); ghi nguồn và license — *mới có sơ đồ `docs/figures/input_output.svg`, **thiếu ảnh thật có license***
+- [x] [5 đ] Hình input → output, có ảnh khó (đàn, che khuất); ghi nguồn và license — *`docs/figures/input_output_real.png` (FCU Capybara v1, CC BY 4.0; bản quyền ảnh gốc chưa kiểm chứng, đã ghi trong chú thích)*
 
 **Xong khi:** người ngoài nhóm đọc là nói được input, output, giới hạn và lý do.
 
@@ -55,7 +56,7 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 
 ## 3. Dataset và độ đo — hạn 04/12 [20 đ]
 ### Quy tắc kiểm tra nhãn (nên gửi BDGB trước 30/11)
-- [ ] Cách vẽ box; vật bị che, bị cắt, quá nhỏ, đàn dính nhau
+- [x] Cách vẽ box; vật bị che, bị cắt, quá nhỏ, đàn dính nhau — *`docs/05` §1.6: thói quen quan sát bằng mắt (khoảng 20 ảnh), chưa phải quy tắc chính thức*
 - [ ] Trường hợp mơ hồ: tượng, tranh, thú bông, nutria, lợn
 - [ ] Ảnh âm; dedup, không để ảnh gần trùng giữa các split
 - [ ] **Chốt với BDGB: có tự gán nhãn tập test sạch (100–200 ảnh) không, ai gán** (`Task.md` chưa ghi). Nếu không, nêu hạn chế chất lượng nhãn
@@ -63,13 +64,13 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 ### [10 đ] Mô tả dataset (thống kê BDGB, 03/12)
 - [x] Dựng sẵn mẫu bảng gửi BDGB — *BDGB đã cấp số liệu; thống kê ở `docs/05` §1.3*
 - [x] Nguồn thực dùng (ứng viên: Roboflow Universe, Open Images, iNaturalist), license — *FCU Capybara v1 và Hydrochoerus hydrochaeris v1, đều CC BY 4.0*
-- [ ] Số ảnh, số box, kích thước box, split, điều kiện ảnh, ảnh mẫu
-- [x] Các bước gộp, dedup, kiểm tra nhãn — *`docs/05` §1.2, §1.5; còn thiếu quy tắc che khuất/mơ hồ*
+- [x] Số ảnh, số box, kích thước box, split, điều kiện ảnh, ảnh mẫu — *`docs/05` §1.3, §1.6; ảnh mẫu: `docs/01` Hình 2; chưa có thống kê ngày/đêm, nước/cỏ*
+- [x] Các bước gộp, dedup, kiểm tra nhãn — *`docs/05` §1.2, §1.5; che khuất: §1.6; chưa kiểm đối tượng dễ nhầm*
 
 ### [10 đ] Độ đo (nên chốt trước khi BDGB train)
 - [x] IoU, Precision, Recall, mAP@0.5, mAP@0.5:0.95: công thức và ý nghĩa — *`docs/05` §2.1–2.2*
-- [ ] Ngưỡng confidence chọn trên validation
-- [ ] Tốc độ: cùng phần cứng, image size, batch, precision; nêu có tính pre/post-processing và NMS
+- [x] Ngưỡng confidence chọn trên validation — *BDGB đã tính lại (c3ef26e); `docs/05` §2.2*
+- [x] Tốc độ: cùng phần cứng, image size, batch, precision; nêu có tính pre/post-processing và NMS — *cách đo ở `docs/05` §2.3; số tốc độ chỉ có nghĩa tương đối (GPU laptop)*
 - [x] 25/50/100% dữ liệu train: tập con lồng nhau, cố định seed, giữ nguyên validation/test — *`docs/05` §2.4, khớp `data/protocol`*
 - [x] Loại lỗi FP/FN và nhóm điều kiện ảnh để phân tích — *`docs/05` §2.5*
 - [x] Mẫu bảng kết quả để BDGB điền — *`docs/05` §2.6*
@@ -78,19 +79,19 @@ NHH viết chính các mục tổng 85 điểm; ưu tiên mục 3, 2.1 và 4.1�
 
 ## 4. Kết quả và kết luận — hạn 13/12 [15 đ]
 Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, cấu hình.
-- [ ] Kiểm tra cùng split, cùng quy trình; test không dùng để chỉnh mô hình
-- [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí
+- [x] Kiểm tra cùng split, cùng quy trình; test không dùng để chỉnh mô hình — *đã kiểm tra; ghi chú: chỉ RT-DETR-L hạ `warmup_bias_lr`, YOLOv8s chưa đối chứng*
+- [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí — *bản nháp: `docs/06` §2–3*
 - [ ] [5 đ] Trình bày thí nghiệm 25/50/100% như phần thực nghiệm riêng của nhóm; chừa chỗ cho demo (14/12)
-- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM)
+- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM) — *nháp: `docs/06` §4–6; còn thiếu ảnh đúng/sai RT-DETR-L đã sửa (BDGB)*
 - [ ] Chỉ kết luận trong phạm vi đã đo; không nói đã vượt zero-shot hay tổng quát hóa cross-dataset nếu không có thí nghiệm
 
 **Xong khi:** mỗi nhận xét chỉ được về một bảng, biểu đồ hoặc ảnh.
 
 ## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
-- [ ] Dựng khung báo cáo, slide theo đúng thứ tự tiêu chí 1 → 5; điền dần
+- [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex`, 24 trang LaTeX Beamer; báo cáo viết chưa làm*
 - [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
-- [ ] Slide đầy đủ, dễ hiểu, **có số trang**
-- [ ] Trích dẫn, chú thích hình và bảng
+- [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang; còn thiếu slide demo và ảnh đúng/sai (chờ BDGB)*
+- [ ] Trích dẫn, chú thích hình và bảng — *slide đã có danh sách 16 tài liệu; báo cáo chưa*
 - [ ] Tự chấm theo bảng tiêu chí
 - [ ] Gửi BDGB kiểm tra số liệu và mô tả cài đặt (BDGB hạn 16/12)
 
