@@ -6,7 +6,7 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12, 23:00)
+## Tiến độ (cập nhật 09/12, 23:30)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
@@ -90,8 +90,8 @@ Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, c�
 ## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
 - [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex`, 24 trang LaTeX Beamer; báo cáo viết chưa làm*
 - [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
-- [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang; còn thiếu slide demo và ảnh đúng/sai (chờ BDGB)*
-- [ ] Trích dẫn, chú thích hình và bảng — *slide đã có danh sách 16 tài liệu; báo cáo chưa*
+- [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (26 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 16 trang: `report/report.tex`, chờ mục Demo*
+- [ ] Trích dẫn, chú thích hình và bảng — *slide và báo cáo đã có 16 tài liệu và chú thích; cần rà lại lần cuối*
 - [ ] Tự chấm theo bảng tiêu chí
 - [ ] Gửi BDGB kiểm tra số liệu và mô tả cài đặt (BDGB hạn 16/12)
 
