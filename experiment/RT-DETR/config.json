@@ -1,0 +1,19 @@
+{
+  "weights": "rtdetr-l.pt",
+  "train": {
+    "deterministic": false,
+    "lr0": 0.0001,
+    "close_mosaic": 0,
+    "workers": 0,
+    "warmup_epochs": 1,
+    "plots": true,
+    "batch": 8,
+    "epochs": 10,
+    "seed": 42,
+    "imgsz": 256,
+    "device": 0,
+    "optimizer": "AdamW",
+    "amp": false
+  },
+  "architecture": "RT-DETR-L"
+}

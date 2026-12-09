@@ -1,8 +1,14 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
+\IfFileExists{../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf}{
+\setmainfont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]{DejaVuSerif}
+\setsansfont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]{DejaVuSans}
+\setmonofont[Path=../experiment/.venv/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/,Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique,Scale=0.85]{DejaVuSansMono}
+}{
 \setmainfont{DejaVu Serif}
 \setsansfont{DejaVu Sans}
 \setmonofont{DejaVu Sans Mono}[Scale=0.85]
+}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,array,hyperref,float,caption,setspace,enumitem,tikz}
 \usetikzlibrary{positioning,arrows.meta}
@@ -490,20 +496,49 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \item \emph{Khác biệt giữa hai mô hình.} RT-DETR-L có ít FN hơn ở cả ba mức dữ liệu (46/48/41 so với 56/66/71), chủ yếu ở nhóm khung 2--10\% và ảnh đông. FN của YOLOv8s ở 50\% và 100\% chủ yếu là không có dự đoán nào gần (40/66 và 43/71), còn FN của RT-DETR-L ở 100\% chủ yếu là dự đoán có nhưng lệch vị trí (30/41). Điều này phù hợp với mAP@0.5:0.95 cao hơn của RT-DETR-L trên bộ ngoài, nhưng chỉ là quan sát từ một lượt chạy.
 \item \emph{FP không có chiều nhất quán.} RT-DETR-L ít FP hơn ở 25\% (39 so với 51) nhưng nhiều hơn ở 50\% và 100\% (28 so với 20; 33 so với 19); ở 100\% FP của RT-DETR-L tập trung vào vài ảnh (ảnh 321 có 6 FP) và đa số lệch vị trí (22/33).
 \item \emph{Lưu ý.} Mỗi mô hình có ngưỡng F1-max riêng và đổi ngưỡng làm FN, FP đổi chiều ngược nhau, nên các số đếm là kết quả của cặp (mô hình, ngưỡng). Mỗi cấu hình chỉ có một lượt chạy cho phân tích này.
-\item \emph{15 ảnh có ít nhất một FN ở cả sáu cấu hình:} 57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589; BDGB rà thêm và xác nhận 19 ảnh sai ở cả sáu cấu hình. Chúng tôi giữ nguyên tập kiểm thử 134 ảnh và không chỉnh nhãn hay lọc ảnh để nâng điểm: ảnh mô hình làm kém là phần khó thật của tập kiểm thử, và loại chúng sẽ làm đổi độ khó của phép đo.
+\item \emph{15 ảnh có ít nhất một FN ở cả sáu cấu hình:} 57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589; BDGB rà thêm và xác nhận 19 ảnh sai ở cả sáu cấu hình. Lượt 2 dùng đủ 134 ảnh và nhãn gốc. Nhãn ảnh 16 được mở rộng sau lượt 2 (khung ban đầu bỏ phần thân sau); các bảng vẫn phản ánh nhãn trước hiệu đính, chưa đánh giá lại. Việc đổi nhãn ảnh hưởng tối đa một khung trên 265, nhỏ hơn nhiều so với dao động giữa hai lượt chạy, nên không đổi kết luận. Nhóm giữ lại ảnh khó vì ảnh mô hình làm kém là phần khó thật của tập kiểm thử, và loại chúng sẽ làm đổi độ khó của phép đo.
 \end{itemize}
 
 \textbf{Quan sát định tính (lượt 2, 100\% dữ liệu).} Đã xem 5 ảnh tốt nhất và 5 ảnh kém nhất theo F1 của mỗi mô hình (confidence 0,25) và các ảnh so sánh nhãn với dự đoán của ảnh 16, 258, 632; đây là một số ảnh chọn theo mức tốt/kém, không đại diện cho toàn bộ tập kiểm thử.
 \begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
 \item Ảnh tốt: cả hai khớp rất sát (IoU 0,96--0,98) trên ảnh một capybara lớn, rõ nét, dù là ảnh màu hay xám.
 \item Ảnh kém chung: ảnh 321 (nhiều capybara nhỏ, ở xa, trên mặt nước, ảnh xám) bị sót 7/7 khung ở cả hai mô hình; YOLOv8s không có dự đoán nào chồng lên khung thật, RT-DETR-L có 6 FP lệch vị trí (IoU lớn nhất 0,43). Ảnh 304 (nhóm nhỏ trong nước) bị sót gần hết ở cả hai mô hình.
-\item Ảnh 16 và 632 là trường hợp suýt đạt ngưỡng IoU: ở 100\% IoU của cặp FP/FN là 0,50 (YOLOv8s) và 0,42 (RT-DETR-L) ở ảnh 16, 0,49 (YOLOv8s) ở ảnh 632. Ở ảnh 16, khung nhãn chỉ bao đầu và thân trước, còn dự đoán bao cả thân; ở ảnh 632 con vật có bóng phản chiếu trên mặt nước, nhãn chỉ bao con thật còn dự đoán của YOLOv8s ở 100\% bao cả bóng. Đây là mơ hồ về phạm vi khung, không phải ảnh bị lật hay khung bị dịch.
+\item Ảnh 16 và 632 là trường hợp suýt đạt ngưỡng IoU: ở 100\% IoU của cặp FP/FN là 0,498 (YOLOv8s) và 0,425 (RT-DETR-L) ở ảnh 16, 0,491 (YOLOv8s) ở ảnh 632. Ở ảnh 16, khung nhãn chỉ bao đầu và thân trước, còn dự đoán bao cả thân; ở ảnh 632 con vật có bóng phản chiếu trên mặt nước, nhãn chỉ bao con thật còn dự đoán của YOLOv8s ở 100\% bao cả bóng. Đây là mơ hồ về phạm vi khung, không phải ảnh bị lật hay khung bị dịch.
 \item Ảnh 258 (bốn capybara, ba con nhỏ che nhau): YOLOv8s ở 50\% sót 2 con, cả hai mô hình ở 100\% sót 1 con nhỏ trong nhóm che khuất. Không thấy dấu hiệu lật ảnh; lỗi do che khuất và mật độ.
 \item Ở ngưỡng F1-max cố định, ảnh 539 (gà, vịt cạnh capybara) chỉ có 2 FP (RT-DETR-L) và 1 FP (YOLOv8s), ảnh 567 không có lỗi; do đó chúng tôi không kết luận được mô hình nào sinh nhiều dự đoán thừa hơn trên vật không phải capybara.
 \end{itemize}
 
 \subsection{Demo}
-Phần demo (chọn mô hình và dự đoán trên ảnh), cùng hướng dẫn cài đặt và chạy lại, do BDGB thực hiện. \textbf{[Chờ BDGB điền: mã demo và README đã có trong kho mã; cần mô tả cài đặt, cấu hình, cách bàn giao checkpoint và ảnh chụp màn hình.]}
+Ứng dụng Tkinter phát hiện một lớp capybara trên ảnh tĩnh, chưa hỗ trợ video. Cài Python 3.12 có Tcl/Tk, PyTorch 2.11.0 và torchvision 0.26.0 (CUDA 12.8 hoặc CPU), Ultralytics 8.4.226 và Pillow 13.0.0 theo README. Máy thử dùng NVIDIA GeForce RTX 5050 Laptop GPU.
+
+\textbf{Bàn giao.} Giải nén \texttt{SaveCapy-checkpoints.zip} nộp kèm vào thư mục gốc của mã nguồn. Sáu tệp nằm theo mẫu dưới đây, với $N$ bằng 25, 50 hoặc 100.
+\begin{center}
+\texttt{experiment/<model>/runs/repeat/train\_N/weights/best.pt}
+\end{center}
+Ứng dụng đối chiếu SHA-256 với \texttt{experiment/repeat/metrics.csv} trước khi nạp. Ngưỡng hiển thị dưới ảnh là ngưỡng tối đa F1 trên validation của từng checkpoint. Số trên mỗi khung là confidence của dự đoán.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Thư mục mô hình & Byte mỗi tệp & 25\% & 50\% & 100\%\\
+\midrule
+\texttt{YOLOv8} & 22\,468\,330 & 0,3513 & 0,4555 & 0,6025\\
+\texttt{RT-DETR} & 66\,149\,117 & 0,5742 & 0,6591 & 0,6316\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Chạy từ thư mục gốc trong PowerShell}
+\begin{verbatim}
+experiment/.venv/Scripts/python.exe experiment/demo.py
+\end{verbatim}
+Nhấn \emph{Chọn ảnh}, chọn mô hình và mức train 25/50/100\%, nhấn \emph{Dự đoán}, sau đó \emph{Lưu PNG}. Với ảnh 632 và mức 100\%, trung vị 5 lần từ khi nhấn nút đến khi giao diện hiển thị kết quả là 165 ms cho YOLOv8s và 238 ms cho RT-DETR-L sau khi nạp mô hình. Phép đo gồm cả vẽ khung và cập nhật cửa sổ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.32\linewidth]{../experiment/repeat/demo_632_yolo.png}\hfill
+\includegraphics[width=.32\linewidth]{../experiment/repeat/demo_632_rtdetr.png}\hfill
+\includegraphics[width=.32\linewidth]{../experiment/repeat/demo_426_rtdetr.png}
+\caption{Demo ở mức 100\%. Trên ảnh 632, YOLOv8s bao cả bóng (trái), RT-DETR-L khớp nhãn ở IoU tối thiểu 0,5 (giữa). Bên phải là RT-DETR-L trên đàn capybara ở ảnh 426.}
+\end{figure}
 
 %% ================= 5 =================
 \section{Nhận xét, hạn chế và kết luận}
