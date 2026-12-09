@@ -6,7 +6,7 @@ Nguồn: `Task.md` (phân công, deadline), brainstorm (nội dung), bảng tiê
 Phạm vi theo `Task.md`: YOLOv8s và RT-DETR-L, **không** có baseline zero-shot (khác brainstorm).
 Đầu việc con và mốc "nên xong sớm" là đề xuất.
 
-## Tiến độ (cập nhật 09/12, 23:30)
+## Tiến độ (cập nhật 09/12, 23:59)
 Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 
 | Mục | Xong | Còn lại | File |
@@ -14,7 +14,7 @@ Quy tắc: xong đầu việc nào thì cập nhật file này ngay.
 | §1 Đề tài, bài toán | 6/6 | Xong | `docs/01_dong_co_bai_toan.md` |
 | §2 Phương pháp | 7/7 | Xong (T001 ACCEPTED) | `docs/03_phuong_phap.md` |
 | §3 Dataset, độ đo | 11/14 | Đối tượng dễ nhầm (tượng, tranh, nutria, lợn) chưa quét; ảnh âm/dedup; chốt tập test sạch (cần BDGB) | `docs/05_dataset_va_do_do.md` |
-| §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Xác nhận lượt 2 là chính thức, danh sách lỗi theo box cả hai mô hình (BDGB), đối chiếu nhãn ảnh 16/632/258, demo (BDGB, 14/12) | `docs/06_ket_qua_va_phan_tich.md` |
+| §4 Kết quả, kết luận | 1/5 (nháp 4 mục) | Rà 15 ảnh có FN ở mọi cấu hình và phạm vi khung ảnh 16/632 (BDGB, đã nhắn); quyết định tập test sạch; demo (BDGB, 14/12). Đã có: lượt 2 chính thức, danh sách lỗi theo box (`25ebf8a`), phân tích đã vào `docs/06` §5 | `docs/06_ket_qua_va_phan_tich.md` |
 
 ## Điểm theo trách nhiệm
 | Tiêu chí | Điểm | NHH | Mục |
@@ -82,15 +82,15 @@ Nhận từ BDGB (11/12): bảng số liệu, biểu đồ, ảnh đúng/sai, c�
 - [x] Kiểm tra cùng split, cùng quy trình; test không dùng để chỉnh mô hình — *đã kiểm tra; ghi chú: chỉ RT-DETR-L hạ `warmup_bias_lr`, YOLOv8s chưa đối chứng*
 - [ ] [5 đ] Bảng kết quả hai mô hình, so sánh chất lượng–chi phí — *bản nháp theo lượt 2: `docs/06` §2–4*
 - [ ] [5 đ] Trình bày thí nghiệm 25/50/100% như phần thực nghiệm riêng của nhóm; chừa chỗ cho demo (14/12)
-- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM) — *nháp: `docs/06` §5–7; đã xem 20 ảnh đúng/sai lượt 2; định lượng chỉ có YOLOv8s lượt 1, cần danh sách lỗi theo box (BDGB)*
+- [ ] [5 đ] Phân tích FP/FN theo loại, kèm ảnh; nhận xét, hạn chế, kết luận, hướng phát triển (video, đếm đàn, đa loài, ONNX, SAM) — *nháp: `docs/06` §5–7; phân tích theo box lượt 2 cho cả hai mô hình (`capybara_box_errors.csv`), ảnh 16/632/258 đã xem; còn chờ BDGB rà 15 ảnh sai ở mọi cấu hình trước khi coi là xong*
 - [ ] Chỉ kết luận trong phạm vi đã đo; không nói đã vượt zero-shot hay tổng quát hóa cross-dataset nếu không có thí nghiệm
 
 **Xong khi:** mỗi nhận xét chỉ được về một bảng, biểu đồ hoặc ảnh.
 
 ## 5. Báo cáo và slide — hạn 15/12 [5 đ cho slide]
-- [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex` (26 trang Beamer) và `report/report.tex` (16 trang); còn chờ mục Demo của BDGB*
+- [x] Dựng khung slide theo thứ tự tiêu chí 1 → 5 — *`slides/slides.tex` (27 trang Beamer) và `report/report.tex` (17 trang); còn chờ mục Demo của BDGB*
 - [ ] Nhận mô tả cài đặt, cấu hình, README demo từ BDGB (14/12)
-- [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (26 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 16 trang: `report/report.tex`, chờ mục Demo*
+- [ ] Slide đầy đủ, dễ hiểu, **có số trang** — *đã có số trang (27 trang); còn thiếu slide demo (chờ BDGB); báo cáo LaTeX 17 trang: `report/report.tex`, chờ mục Demo*
 - [ ] Trích dẫn, chú thích hình và bảng — *slide và báo cáo đã có 16 tài liệu và chú thích; cần rà lại lần cuối*
 - [ ] Tự chấm theo bảng tiêu chí
 - [ ] Gửi BDGB kiểm tra số liệu và mô tả cài đặt (BDGB hạn 16/12)

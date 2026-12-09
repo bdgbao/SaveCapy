@@ -400,55 +400,84 @@ Tham số / GFLOPs (640, theo tài liệu) & 11,2 M / 28,6 & 32 M / 110 \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Phân tích lỗi: xu hướng định lượng (YOLOv8s, lượt 1, 100\%)}
-\small
-Ngưỡng 0,25: TP = 225, FP = 52, FN = 40; 94/134 ảnh không lỗi, 33 ảnh có FP, 22 ảnh có FN.
+\begin{frame}{Phân tích lỗi theo từng box (lượt 2, cả hai mô hình)}
+\footnotesize
+Nguồn: \texttt{capybara\_box\_errors.csv} (BDGB); khớp \texttt{metrics.csv} ở cả 6 cấu hình. Ngưỡng F1-max; 134 ảnh, 265 box.
 
-\vspace{0.4em}
+\vspace{0.3em}
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \centering
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-Diện tích box thật & Box & Sót & Tỉ lệ \\
+Mô hình & Train & FP & FN & Ảnh lỗi \\
 \midrule
-$<2\%$ & 20 & 14 & 70\% \\
-2--10\% & 80 & 17 & 21\% \\
-10--30\% & 88 & 8 & 9\% \\
-$>30\%$ & 77 & 1 & 1\% \\
+YOLOv8s & 25\% & 51 & 56 & 49 \\
+YOLOv8s & 50\% & 20 & 66 & 45 \\
+YOLOv8s & 100\% & 19 & 71 & 43 \\
+RT-DETR-L & 25\% & 39 & 46 & 40 \\
+RT-DETR-L & 50\% & 28 & 48 & 41 \\
+RT-DETR-L & 100\% & 33 & 41 & 34 \\
 \bottomrule
 \end{tabular}
 \end{column}
-\begin{column}{0.48\textwidth}
+\begin{column}{0.52\textwidth}
 \centering
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Số capybara / ảnh & Box & Sót & Tỉ lệ \\
+\multicolumn{4}{c}{FN ở 100\% dữ liệu} \\
+Nhóm & Box & YOLOv8s & RT-DETR-L \\
 \midrule
-1 & 75 & 2 & 3\% \\
-2--3 & 102 & 16 & 16\% \\
-$\ge 4$ & 88 & 22 & 25\% \\
+Diện tích $<2\%$ & 20 & 19 & 13 \\
+2--10\% & 80 & 36 & 18 \\
+10--30\% & 88 & 14 & 10 \\
+$>30\%$ & 77 & 2 & 0 \\
+\midrule
+1 capybara / ảnh & 75 & 5 & 1 \\
+2--3 / ảnh & 102 & 25 & 15 \\
+$\ge 4$ / ảnh & 88 & 41 & 25 \\
 \bottomrule
 \end{tabular}
 \end{column}
 \end{columns}
 
-\vspace{0.6em}
-\footnotesize
+\vspace{0.5em}
 \begin{itemize}\setlength\itemsep{0.25em}
-  \item Bỏ sót tập trung ở \textbf{vật thể nhỏ} và \textbf{ảnh đông}; hai yếu tố chồng lên nhau nên chưa tách được ảnh hưởng riêng.
-  \item Số liệu theo box chỉ có cho YOLOv8s ở lượt 1; chưa có tương đương cho RT-DETR-L và lượt 2 (repo chỉ có ảnh đúng/sai, chờ BDGB xuất danh sách lỗi).
+  \item Cả hai mô hình bỏ sót chủ yếu \textbf{box nhỏ} và \textbf{ảnh đông}; hai yếu tố chồng lên nhau nên chưa tách được.
+  \item RT-DETR-L có ít FN hơn ở cả 3 mức dữ liệu; FP không có chiều nhất quán (ít hơn ở 25\%, nhiều hơn ở 50\% và 100\%).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Phân tích lỗi: quan sát trên ảnh đúng/sai (lượt 2, 100\%)}
+\begin{frame}{Phân tích lỗi: loại lỗi và ảnh khó}
 \footnotesize
-\textbf{Chỉ 10 ảnh mỗi mô hình (5 tốt, 5 kém nhất theo F1), không đại diện cho toàn bộ test.}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{FN (IoU lớn nhất với dự đoán)} & \multicolumn{3}{c}{FP (IoU lớn nhất với box thật)} \\
+Cấu hình & $<0{,}1$ & 0,1--0,5 & $\ge 0{,}5$ & $<0{,}1$ & 0,1--0,5 & $\ge 0{,}5$ \\
+\midrule
+YOLOv8s 50\% & 40 & 24 & 2 & 10 & 8 & 2 \\
+YOLOv8s 100\% & 43 & 26 & 2 & 7 & 11 & 1 \\
+RT-DETR-L 50\% & 18 & 27 & 3 & 10 & 17 & 1 \\
+RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+\begin{itemize}\setlength\itemsep{0.3em}
+  \item FN của YOLOv8s chủ yếu là \textbf{không có dự đoán gần}; FN của RT-DETR-L ở 100\% chủ yếu là \textbf{dự đoán lệch vị trí} (30/41). Phù hợp với mAP50--95 cao hơn của RT-DETR-L trên bộ ngoài; một lượt chạy, mỗi mô hình một ngưỡng riêng.
+  \item \textbf{15 ảnh} có FN ở cả 6 cấu hình (57, 66, 69, 212, 301, 304, 321, 391, 393, 402, 426, 499, 529, 547, 589): ưu tiên rà nhãn.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Phân tích lỗi: quan sát trên ảnh (lượt 2, 100\%)}
+\footnotesize
+\textbf{Chỉ một số ảnh chọn theo mức tốt/kém, không đại diện cho toàn bộ test.}
 \begin{itemize}\setlength\itemsep{0.35em}
   \item \textbf{Ảnh tốt:} cả hai khớp sát (IoU 0,96--0,98) trên ảnh một capybara lớn, rõ.
-  \item \textbf{Ảnh kém chung:} ảnh 321 (nhiều capybara nhỏ, xa, trên mặt nước): cả hai bỏ sót 7/7; ảnh 304 (nhóm nhỏ trong nước): bỏ sót gần hết. Khớp với kết quả định lượng: vật nhỏ và đàn đông là điểm yếu.
-  \item \textbf{Nghi nhãn lệch:} ảnh 16 (cả hai mô hình) và ảnh 632 (YOLOv8s): khung dự đoán nằm trên con vật nhưng IoU với nhãn bằng 0, bị tính vừa FP vừa FN. Chưa kết luận do nhãn hay do ảnh; cần BDGB đối chiếu ảnh gốc.
-  \item \textbf{RT-DETR-L có nhiều FP trên vật không phải capybara hơn trong mẫu:} ảnh 539 (gà, vịt): 7 FP; ảnh 567 (nền nhiễu): 8 FP dù khung capybara đúng. YOLOv8s tối đa 6 FP trong 5 ảnh kém. Chỉ là gợi ý, chưa so sánh định lượng được.
+  \item \textbf{Ảnh 321, 304:} vật nhỏ, xa, trên mặt nước; cả hai bỏ sót gần hết (321: 7/7). YOLOv8s không dự đoán gì gần; RT-DETR-L có 6 FP lệch vị trí ở ảnh 321.
+  \item \textbf{Ảnh 16 và 632: suýt đạt IoU 0,5} (0,42--0,50), bị tính một FP và một FN. Ảnh 16: nhãn chỉ bao đầu và thân trước, dự đoán bao cả thân. Ảnh 632: con vật có bóng phản chiếu trên nước, nhãn chỉ bao con thật, YOLOv8s (100\%) bao cả bóng. Là mơ hồ phạm vi khung, \textbf{không phải lật ảnh hay lệch nhãn}.
+  \item \textbf{Ảnh 258:} bốn capybara, ba con nhỏ che nhau; bỏ sót 1--2 con nhỏ trong nhóm che khuất. Không thấy dấu hiệu lật ảnh.
+  \item \textbf{Dự đoán thừa trên gà, vịt (ảnh 539, 567):} ở ngưỡng cố định chỉ còn 1--2 FP hoặc không lỗi, nên \textbf{không kết luận} mô hình nào sinh nhiều FP hơn.
 \end{itemize}
 \end{frame}
 
@@ -460,9 +489,9 @@ $\ge 4$ & 88 & 22 & 25\% \\
   \item \textbf{Cấu hình không đối xứng:} chỉ RT-DETR-L đổi \texttt{warmup\_bias\_lr}.
   \item \textbf{Tốc độ chỉ có nghĩa tương đối} (GPU laptop; dùng tỉ lệ cùng phiên).
   \item Không có ảnh nền; mọi ảnh ngoài đều có capybara.
-  \item Nhãn chưa được gán lại độc lập; có dấu hiệu nhãn lệch ở vài ảnh (chưa xác nhận).
+  \item Nhãn chưa được gán lại độc lập; phạm vi khung không nhất quán ở vài ảnh (ảnh 16, 632).
   \item Chỉ một bộ ngoài: không kết luận về video, loài khác, camera khác.
-  \item Phân tích lỗi chưa đồng đều: định lượng chỉ cho YOLOv8s (lượt 1).
+  \item Phân tích lỗi theo box chỉ một lượt chạy, ngưỡng F1-max riêng cho từng mô hình.
 \end{itemize}
 \end{frame}
 
@@ -470,8 +499,8 @@ $\ge 4$ & 88 & 22 & 25\% \\
 \small
 \begin{itemize}\setlength\itemsep{0.4em}
   \item Với dữ liệu, cấu hình và ngân sách này, \textbf{YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử}; RT-DETR-L có mAP50--95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt). YOLOv8s suy luận nhanh hơn khoảng 3 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
-  \item Bỏ sót tập trung ở vật thể nhỏ và ảnh đông.
-  \item \textbf{Không kết luận được:} mô hình nào vượt trội về mAP trên test (trong vùng nhiễu giữa các lần chạy); ảnh hưởng của \texttt{warmup\_bias\_lr} lên YOLOv8s; huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tổng quát sang video hoặc miền khác; mô hình nào sinh nhiều dự đoán thừa hơn.
+  \item Bỏ sót tập trung ở vật thể nhỏ và ảnh đông (cả hai mô hình); RT-DETR-L ít FN hơn ở cả 3 mức dữ liệu (một lượt chạy).
+  \item \textbf{Không kết luận được:} mô hình nào vượt trội về mAP trên test (trong vùng nhiễu giữa các lần chạy); ảnh hưởng của \texttt{warmup\_bias\_lr} lên YOLOv8s; huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tổng quát sang video hoặc miền khác; mô hình nào sinh nhiều FP hơn (không nhất quán giữa các mức).
 \end{itemize}
 \vspace{0.4em}
 \textbf{Hướng phát triển:} video và đếm đàn; thêm ảnh nền; tập kiểm thử gán nhãn lại độc lập; nhiều seed, huấn luyện lâu hơn; đối chứng \texttt{warmup\_bias\_lr} cho YOLOv8s; xuất ONNX; mở rộng đa loài.
