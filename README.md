@@ -15,7 +15,7 @@ Chọn **Chọn ảnh** (JPG, PNG, WebP hoặc BMP), chọn YOLOv8s hoặc RT-DE
 Thử #632 bằng lệnh sau để tìm ảnh gốc sau khi giải nén dữ liệu. So sánh hai mô hình 100% ở mép nước. Một khung có thể bao cả bóng phản chiếu.
 
 ```powershell
-Get-ChildItem data/capybara/train/images/632_jpg*.jpg
+Get-Item data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg
 ```
 
 ## Cài đặt demo trên Windows
@@ -31,6 +31,8 @@ experiment/.venv/Scripts/python.exe -m pip install ultralytics==8.4.226 pillow==
 Máy chỉ dùng CPU có thể thay cu128 bằng cpu trong lệnh cài PyTorch. Demo tự chọn CUDA 0 khi có, nếu không sẽ dùng CPU. Nếu thiếu tkinter, bật Tcl/Tk trong bộ cài Python.
 
 ### Chuyển checkpoint sang máy demo
+
+Nhận `SaveCapy-checkpoints.zip` cùng bài nộp. Giải nén vào thư mục gốc. Gói có sáu checkpoint, metrics.csv, mã demo và hai ảnh mẫu. Nếu chỉ nhận được bản Git, yêu cầu nhóm gửi kèm ZIP này. Với máy mới, giải nén ZIP vào thư mục trống, cài môi trường như trên và chọn `samples/632.jpg` hoặc `samples/426.jpg` để thử.
 
 Git bỏ qua thư mục runs. Sao chép best.pt từ máy huấn luyện theo đúng đường dẫn dưới đây cho từng cấu hình cần trình diễn. Thay N bằng 25, 50 hoặc 100.
 
