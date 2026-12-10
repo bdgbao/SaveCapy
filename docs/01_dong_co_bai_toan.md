@@ -58,9 +58,11 @@ Các dự đoán được ghép theo thứ tự độ tin cậy giảm dần, m�
 ## 4. Hình minh họa
 ![Đầu vào và đầu ra của bài toán](figures/input_output.svg)
 
-*Sơ đồ tự vẽ.*
+*Hình 1. Sơ đồ tự vẽ.*
 
-*Còn thiếu: ảnh thật có ca khó (đàn, che khuất) với license cho phép sử dụng.*
+![Đầu vào và đầu ra trên ảnh thật](figures/input_output_real.png)
+
+*Hình 2. Hai ảnh thật từ tập test: đàn thưa có con non bị che một phần (hàng trên) và đàn dày đặc, che khuất nhiều, ảnh xám (hàng dưới). Khung đỏ là nhãn chuẩn của tập dữ liệu, dùng để minh họa đầu ra, không phải dự đoán của mô hình. Nguồn: FCU Capybara v1, Roboflow Universe (fcu-4rtty/capybara-laaqx), giấy phép CC BY 4.0. Lưu ý: giấy phép CC BY là của bản xuất dữ liệu trên Roboflow; bản quyền các ảnh gốc phía sau chưa được kiểm chứng. Ảnh đã bị kéo giãn về 256×256.*
 
 ## Tài liệu tham khảo
 1. M. S. Norouzzadeh et al., "Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning," *PNAS* 115(25), 2018. https://doi.org/10.1073/pnas.1719367115
