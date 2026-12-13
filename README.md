@@ -43,6 +43,10 @@ Dùng kèm [metrics.csv](experiment/repeat/metrics.csv) của cùng lượt. Dem
 
 ## Chạy lại thí nghiệm
 
+Báo cáo và slide dùng lượt 2, seed 42, 10 epoch, AdamW, lr0 = 0.0001. Giá trị warmup_bias_lr là 0.1 cho YOLOv8s và 0.0001 cho RT-DETR-L. Độ trễ suy luận trung vị gộp ba mức lần lượt là 6,0 và 20,8 ms/ảnh. Toàn lệnh predict mất 7,6 và 21,8 ms/ảnh. Demo còn tính thời gian cập nhật giao diện.
+
+**Phiên bản nhãn** — Ảnh #16 được mở rộng khung sau lượt 2. Để đối chiếu với số liệu đã công bố, dùng data/capybara.zip tại [commit 3594d53](https://github.com/bdgbao/SaveCapy/blob/3594d53/data/capybara.zip) trong một bản sao riêng của dự án. Giải nén bản này trước khi đánh giá. Dùng nhãn hiện tại có thể làm thay đổi số đếm và khiến bước kiểm tra lỗi theo ảnh không khớp.
+
 Xem [chuẩn bị dữ liệu và môi trường](experiment/README.md) và [thứ tự train, đánh giá, lập báo cáo](experiment/repeat/RESULTS.md). Cần hai trọng số COCO ban đầu trong experiment/YOLOv8/weights/yolov8s.pt và experiment/RT-DETR/weights/rtdetr-l.pt. Dùng thư mục train đích mới và giữ riêng bản kết quả cũ. Sau khi đánh giá, chạy hai lệnh sau để tái tạo bảng lỗi và các ảnh rà nhãn trên GPU.
 
 ```powershell
