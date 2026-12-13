@@ -75,7 +75,7 @@ Hai lượt cùng seed 42, cùng cấu hình, `deterministic=false`; mỗi mô h
 | RT-DETR-L | 100% | 0,953 | 0,948 | -0,004 | 0,762 | 0,751 | -0,011 |
 
 - Trên test, mAP50 lệch giữa hai lượt tới 0,019 (trung bình 0,011); mAP50–95 lệch tới 0,009. Trên bộ ngoài, mAP50 lệch tới 0,016 và mAP50–95 tới 0,016.
-- **Hệ quả:** chênh lệch dưới khoảng 0,02 giữa hai mô hình trên test không phân biệt được với nhiễu giữa các lần chạy. Thứ tự "mô hình nào hơn" ở mAP50 của mức 25% và 50% đổi chiều giữa hai lượt.
+- **Hệ quả:** chênh lệch dưới khoảng 0,02 giữa hai mô hình trên test không phân biệt được với nhiễu giữa các lần chạy. Ở cả hai lượt, RT-DETR-L có mAP50 cao hơn YOLOv8s tại 25% và 50%.
 - Đây chỉ là hai lần chạy mỗi cấu hình; không đủ để ước lượng độ lệch chuẩn chắc chắn.
 
 ## 4. Chất lượng và chi phí
@@ -160,7 +160,7 @@ Nguồn: `repeat/YOLOv8_100.jpg`, `repeat/RT-DETR_100.jpg` (5 ảnh tốt nhất
 
 ## 7. Kết luận trong phạm vi đã đo
 
-- Với tập dữ liệu, cấu hình và ngân sách huấn luyện này, **YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử**, và RT-DETR-L cho mAP50–95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt chạy). YOLOv8s suy luận nhanh hơn khoảng 3 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
+- Với tập dữ liệu, cấu hình và ngân sách huấn luyện này, **YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử**, và RT-DETR-L cho mAP50–95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt chạy). YOLOv8s suy luận nhanh hơn khoảng 3,5 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
 - Lỗi bỏ sót tập trung ở vật thể nhỏ và ảnh đông ở cả hai mô hình (lượt 2, từng box). RT-DETR-L có ít FN hơn ở cả ba mức dữ liệu, kiểu lỗi chủ yếu là lệch vị trí, còn YOLOv8s chủ yếu là không có dự đoán gần; đây là kết quả của một lượt chạy.
 - **Không kết luận được:** mô hình nào vượt trội về mAP trên test (chênh lệch trong vùng nhiễu giữa các lần chạy); ảnh hưởng của learning rate khởi động lên YOLOv8s; hành vi khi huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tính tổng quát sang video hoặc miền khác; mô hình nào sinh nhiều FP hơn (không có chiều nhất quán giữa các mức dữ liệu).
 - Hướng phát triển: video và đếm đàn, thêm ảnh nền, tập kiểm thử gán nhãn lại độc lập, nhiều seed và huấn luyện lâu hơn, đối chứng `warmup_bias_lr` cho YOLOv8s, xuất ONNX.

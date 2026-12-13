@@ -27,7 +27,7 @@
 
 \title{Phát hiện capybara trong ảnh:\\so sánh YOLOv8s và RT-DETR-L}
 \subtitle{CS231 --- Nhập môn Thị giác máy tính, UIT}
-\author{Nguyen Huy (NHH) \and BDGB}
+\author{Nguyễn Huy Hoàng --- 24520556\\[0.35em]Bùi Diên Gia Bảo --- 24520143}
 \date{12/2026}
 
 \begin{document}
@@ -103,7 +103,7 @@ Ghép theo độ tin cậy giảm dần, mỗi box thật chỉ ghép một lầ
 
 \begin{frame}{Tổng quan các hướng tiếp cận}
 \small
-\begin{tabular}{@{}p{2.3cm}p{3.6cm}p{5.2cm}p{2.4cm}@{}}
+\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}p{2.3cm}p{3.6cm}p{5.2cm}p{2.4cm}@{}}
 \toprule
 Hướng & Đại diện & Ý chính & Vai trò \\
 \midrule
@@ -200,7 +200,7 @@ Ultralytics 8.4.226 truyền $\alpha=0.25,\ \gamma=1.5$ vào VFL; chi phí ghép
 
 \begin{frame}{Khác biệt chính giữa hai mô hình}
 \small
-\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{5.6cm}@{}}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{5.6cm}@{}}
 \toprule
 Tiêu chí & YOLOv8s & RT-DETR-L \\
 \midrule
@@ -375,7 +375,7 @@ RT-DETR-L & 100\% & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797; 0,884] 
   \item Hai lượt cùng seed 42, cùng cấu hình, \texttt{deterministic=false}; huấn luyện lại từ đầu.
   \item \textbf{Test:} mAP50 lệch tới 0,019 (trung bình 0,011); mAP50--95 lệch tới 0,009.
   \item \textbf{Bộ ngoài:} mAP50 lệch tới 0,016; mAP50--95 lệch tới 0,016.
-  \item Thứ tự ``mô hình nào hơn'' ở mAP50 test của mức 25\% và 50\% đổi chiều giữa hai lượt (YOLOv8s 25\%: 0,806 $\to$ 0,824; RT-DETR-L 50\%: 0,844 $\to$ 0,862).
+  \item RT-DETR-L có mAP50 cao hơn ở cả hai lượt tại 25\% và 50\%. Ở mức 50\%, chênh lệch tăng từ khoảng 0,004 lên 0,035.
 \end{itemize}
 \vspace{0.4em}
 \begin{alertblock}{Hệ quả}
@@ -390,7 +390,7 @@ Chênh lệch dưới khoảng 0,02 giữa hai mô hình trên test không phân
  & YOLOv8s & RT-DETR-L \\
 \midrule
 Suy luận, trung vị (ms) & 6,0 & 20,8 \\
-Tổng gồm tiền/hậu xử lý, trung vị (ms) & 7,6 & 21,8 \\
+Toàn lệnh \texttt{predict}, trung vị (ms) & 7,6 & 21,8 \\
 Huấn luyện 10 epoch, 100\% dữ liệu & 235 s & 1.304 s \\
 Tham số / GFLOPs (640, theo tài liệu) & 11,2 M / 28,6 & 32 M / 110 \\
 \bottomrule
@@ -541,7 +541,7 @@ RT-DETR-L & 0,5742 & 0,6591 & 0,6316\\
 \begin{frame}{Kết luận trong phạm vi đã đo}
 \small
 \begin{itemize}\setlength\itemsep{0.4em}
-  \item Với dữ liệu, cấu hình và ngân sách này, \textbf{YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử}; RT-DETR-L có mAP50--95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt). YOLOv8s suy luận nhanh hơn khoảng 3 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
+  \item Với dữ liệu, cấu hình và ngân sách này, \textbf{YOLOv8s và RT-DETR-L đạt mAP tương đương trên tập kiểm thử}; RT-DETR-L có mAP50--95 cao hơn trên bộ ngoài (nhất quán ở cả hai lượt). YOLOv8s suy luận nhanh hơn khoảng 3,5 lần, huấn luyện nhanh hơn khoảng 5,6 lần và nhỏ hơn khoảng 3 lần.
   \item Bỏ sót tập trung ở vật thể nhỏ và ảnh đông (cả hai mô hình); RT-DETR-L ít FN hơn ở cả 3 mức dữ liệu (một lượt chạy).
   \item \textbf{Không kết luận được:} mô hình nào vượt trội về mAP trên test (trong vùng nhiễu giữa các lần chạy); ảnh hưởng của \texttt{warmup\_bias\_lr} lên YOLOv8s; huấn luyện lâu hơn; báo động giả trên cảnh vắng capybara; tổng quát sang video hoặc miền khác; mô hình nào sinh nhiều FP hơn (không nhất quán giữa các mức).
 \end{itemize}
