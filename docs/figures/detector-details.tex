@@ -1,0 +1,60 @@
+
+% Shared by the report and the Beamer slides.
+\tikzset{unit/.style={draw=blue!55!black,fill=blue!5,rounded corners=2pt,
+  minimum height=8mm,align=center,font=\small,inner sep=4pt},
+  fusion/.style={unit,draw=teal!80!black,fill=teal!9},
+  flow/.style={-Stealth,thick,blue!55!black}}
+\newcommand{\YoloDetail}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[unit] (a) at (0,0) {Conv $1\times1$\\Tách kênh};
+\node[unit] (b) at (3,0) {Nhánh B};
+\node[unit] (c) at (6,0) {Bottleneck 1};
+\node[unit] (d) at (9,0) {Bottleneck 2};
+\node[unit] (e) at (3,1.2) {Nhánh A};
+\node[fusion] (f) at (6,-1.45) {Nối A, B và hai đầu ra};
+\node[fusion] (g) at (10.3,-1.45) {Conv $1\times1$};
+\draw[flow] (a)--(b);\draw[flow] (a) |- (e);
+\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\draw[flow] (e.east) -- (11.3,1.2) -- (11.3,-.73) -| (7.3,-1.04);
+\draw[flow] (b) |- (f);\draw[flow] (c)--(f);\draw[flow] (d.south) -- (9,-.87) -| (6.7,-1.04);
+\draw[flow] (f)--(g);
+\end{tikzpicture}}
+\newcommand{\PoolDetail}{%
+\begin{tikzpicture}
+\foreach \i/\t in {0/0,1/5,2/9,3/13}{
+\ifnum\i=0 \node[unit] (n0) at (0,0) {Conv $1\times1$};
+\else \node[unit] (n\i) at (3*\i,0) {MaxPool $5\times5$\\Vùng $\t\times\t$};\fi}
+\draw[flow] (n0)--(n1);\draw[flow] (n1)--(n2);\draw[flow] (n2)--(n3);
+\node[fusion,minimum width=11cm] (cat) at (4.5,-1.5) {Nối bốn bản đồ theo kênh $\rightarrow$ Conv $1\times1$};
+\foreach \i in {0,1,2,3}{\draw[flow] (n\i.south)--(n\i.south |- cat.north);}
+\end{tikzpicture}}
+\newcommand{\DetrDetail}{%
+\begin{tikzpicture}
+\foreach \i/\s/\w in {0/3/32,1/4/16,2/5/8}{
+\node[unit,minimum width=2.7cm] (s\i) at (0,-1.25*\i) {$S_{\s}$ : $\w\times\w$};}
+\node[fusion] (a) at (3.1,-2.5) {AIFI\\64 vị trí};
+\node[fusion,minimum height=3.4cm] (f) at (6,-1.25) {CCFF\\Từ trên xuống\\và từ dưới lên};
+\draw[flow] (s2)--(a);\draw[flow] (a)--(a -| f.west);
+\foreach \i in {0,1}{\draw[flow] (s\i)--(s\i -| f.west);}
+\node[unit] (mem) at (10,-1.25) {1.344 vị trí\\256 kênh};
+\draw[flow] (f)--(mem);
+\node[unit] (q) at (10,-3.8) {Top 300\\khởi tạo query};
+\node[fusion] (dec) at (5.7,-3.8) {Decoder $\times 6$\\tinh chỉnh khung};
+\node[unit] (out) at (0,-3.8) {Khung và điểm lớp};
+\draw[flow] (mem)--(q);\draw[flow] (q)--(dec);\draw[flow] (dec)--(out);
+\draw[flow] (mem.south west) -- (dec.north east);
+\end{tikzpicture}}
+% Three 256 x 256 tiles from each original 1024 x 572 review sheet.
+\newcommand{\ReviewTile}[3]{\begin{tikzpicture}
+\clip (0,0) rectangle (2.56,2.56);
+\node[anchor=south west,inner sep=0pt,outer sep=0pt] at (#2,#3)
+{\includegraphics[width=10.24cm,height=5.72cm]{../experiment/repeat/review/#1.jpg}};
+\end{tikzpicture}}
+\newcommand{\ReviewRow}[3]{%
+\begin{tabular}{@{}ccc@{}}
+\textbf{Nhãn gốc \##1} & \textbf{YOLOv8s} & \textbf{RT-DETR-L}\\
+\resizebox{.293\linewidth}{!}{\ReviewTile{#1}{-2.56}{-2.86}}&
+\resizebox{.293\linewidth}{!}{\ReviewTile{#1}{0}{0}}&
+\resizebox{.293\linewidth}{!}{\ReviewTile{#1}{-7.68}{0}}\\
+& #2 & #3
+\end{tabular}}
