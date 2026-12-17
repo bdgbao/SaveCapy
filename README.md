@@ -10,7 +10,7 @@ Từ thư mục gốc trong PowerShell, chạy
 experiment/.venv/Scripts/python.exe experiment/demo.py
 ```
 
-Chọn **Chọn ảnh** (JPG, PNG, WebP hoặc BMP), chọn YOLOv8s hoặc RT-DETR-L và mức dữ liệu train 25%, 50% hoặc 100%. Nhấn **Dự đoán**. Khung hiển thị lớp và confidence. Dòng dưới ảnh cho biết số khung cùng ngưỡng áp dụng. Chọn **Lưu PNG** để lưu ảnh có khung. Đổi cấu hình sẽ đưa ảnh về bản gốc để dự đoán lại.
+Nhấn **Chọn ảnh** và mở một ảnh JPG, PNG, WebP hoặc BMP. Demo tự chạy lần lượt sáu cấu hình và hiện kết quả trên lưới 2 × 3. Hàng trên là YOLOv8s, hàng dưới là RT-DETR-L. Ba cột từ trái sang phải tương ứng với 25%, 50% và 100% dữ liệu huấn luyện. Mỗi ô ghi số khung phát hiện và mỗi khung ghi confidence. Chọn **Lưu bảng PNG** để lưu cả lưới ở độ phân giải 2400 × 1600.
 
 Thử #632 bằng lệnh sau để tìm ảnh gốc sau khi giải nén dữ liệu. So sánh hai mô hình 100% ở mép nước. Một khung có thể bao cả bóng phản chiếu.
 
@@ -39,7 +39,7 @@ Git bỏ qua thư mục runs. Sao chép best.pt từ máy huấn luyện theo đ
 - `experiment/YOLOv8/runs/repeat/train_N/weights/best.pt`
 - `experiment/RT-DETR/runs/repeat/train_N/weights/best.pt`
 
-Dùng kèm [metrics.csv](experiment/repeat/metrics.csv) của cùng lượt. Demo kiểm tra SHA-256 trước khi nạp và lấy ngưỡng tối ưu F1 từ validation. Nếu báo sai mã băm, kiểm tra lại phiên bản file và đúng mức train. Dự đoán dùng imgsz 256, confidence đầu vào 0.001, tối đa 300 khung và NMS IoU 0.70 cho YOLO. Demo chỉ cần ảnh đầu vào và checkpoint tương ứng.
+Dùng kèm [metrics.csv](experiment/repeat/metrics.csv) của cùng lượt. Demo kiểm tra SHA-256 trước khi nạp và lấy ngưỡng tối ưu F1 từ validation. Nếu báo sai mã băm, kiểm tra lại phiên bản file và đúng mức train. Dự đoán dùng imgsz 256, confidence đầu vào 0.001, tối đa 300 khung và NMS IoU 0.70 cho YOLO. Để xem đủ lưới cần cả sáu checkpoint. Nếu một cấu hình gặp lỗi, demo đánh dấu ô đó và tiếp tục chạy các ô còn lại.
 
 ## Chạy lại thí nghiệm
 
