@@ -2,7 +2,7 @@
 
 **CS231 – Nhập môn Thị giác máy tính** · Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
 
-**Giảng viên (Lecturer)** · TS. Mai Tiến Dũng
+**Giảng viên** · TS. Mai Tiến Dũng
 
 | Thành viên | MSSV |
 |---|---|
