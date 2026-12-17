@@ -1,101 +1,179 @@
-"""Local single-image detection demo."""
+"""Single-image comparison of the six official SaveCapy checkpoints."""
 import tkinter as tk
-from tkinter import ttk, filedialog
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageOps, ImageTk
-from detect_repeat import predict, records
+from functools import lru_cache
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageTk
+
+from detect_repeat import predict
+
+MODELS = {"YOLOv8": "YOLOv8s", "RT-DETR": "RT-DETR-L"}
+CONFIGS = [(name, pct) for name in MODELS for pct in (25, 50, 100)]
+COLORS = {"YOLOv8": "#1756b3", "RT-DETR": "#007267"}
+BG = "#eaf0f6"
 
 
-def detect(image, name, pct):
-    result = predict(name, pct, image)
-    return Image.fromarray(result.plot()[:, :, ::-1]), len(result.boxes)
+@lru_cache(maxsize=32)
+def font(size, bold=False):
+    for family in (("segoeuib.ttf", "DejaVuSans-Bold.ttf") if bold
+                   else ("segoeui.ttf", "DejaVuSans.ttf")):
+        try:
+            return ImageFont.truetype(family, size)
+        except OSError:
+            pass
+    from matplotlib import font_manager
+    return ImageFont.truetype(font_manager.findfont("DejaVu Sans"), size)
 
 
-def show(image):
-    panel.photo = ImageTk.PhotoImage(ImageOps.contain(image, (880, 560)))
-    panel.configure(image=panel.photo)
+def detect(image, key):
+    result = predict(*key, image)
+    return [(coords, score) for coords, score in zip(
+        result.boxes.xyxy.tolist(), result.boxes.conf.tolist())]
 
 
-def reset(event=None):
-    if original is not None:
-        show(original)
-        save.configure(state="disabled")
-        run.configure(state="normal")
-        status.configure(text="Ảnh gốc · Nhấn Dự đoán để xem kết quả")
+def render(image, predictions, errors, size):
+    """Scale boxes from original coordinates independently of display size."""
+    w, h = size
+    canvas = Image.new("RGB", size, BG)
+    draw = ImageDraw.Draw(canvas)
+    cw, ch = w // 3, h // 2
+    fs = max(12, min(cw // 24, ch // 17, 26))
+    gap = fs // 2
+    header = fs * 2
+    tile = ImageOps.contain(image, (cw - 2*gap, ch - header - 2*gap))
+    sx, sy = tile.width / image.width, tile.height / image.height
+    for i, key in enumerate(CONFIGS):
+        name, pct = key
+        left, top = cw * (i % 3) + gap, ch * (i // 3) + gap
+        right = left + cw - 2*gap
+        bottom = top + ch - 2*gap
+        color = COLORS[name]
+        draw.rectangle((left, top, right, bottom), fill="white")
+        draw.rectangle((left, top, right, top+header), fill=color)
+        draw.text((left+gap, top+fs), f"{MODELS[name]}  ·  {pct}%",
+                  font=font(fs, True), fill="white", anchor="lm")
+        if key in errors:
+            note = "Lỗi"
+        elif key in predictions:
+            note = f"{len(predictions[key])} khung"
+        else:
+            note = "Đang chờ"
+        draw.text((right-gap, top+fs), note, font=font(fs), fill="white", anchor="rm")
+        x = left + (right-left-tile.width)//2
+        y = top + header + (bottom-top-header-tile.height)//2
+        if key not in predictions:
+            draw.text(((left+right)//2, (top+bottom+header)//2),
+                      "Không thể dự đoán" if key in errors else "…",
+                      fill="#96332e" if key in errors else color, font=font(fs), anchor="mm")
+            continue
+        canvas.paste(tile, (x, y))
+        for (x1, y1, x2, y2), score in predictions[key]:
+            a, b = x + round(x1*sx), y + round(y1*sy)
+            c, d = x + round(x2*sx), y + round(y2*sy)
+            draw.rectangle((a, b, c, d), outline=color, width=max(2, fs//6))
+            label = f"{score:.2f}"
+            label_font = font(fs-1, True)
+            width = int(draw.textlength(label, font=label_font)) + gap
+            tx = min(a, right-width)
+            ty = b-fs-gap if b-fs-gap >= y else min(b, bottom-fs-gap)
+            draw.rectangle((tx, ty, tx+width, ty+fs+gap), fill=color)
+            draw.text((tx+width//2, ty+(fs+gap)//2), label,
+                      font=label_font, fill="white", anchor="mm")
+    return canvas
 
 
-def choose():
-    global original
-    path = filedialog.askopenfilename(filetypes=[("Ảnh","*.jpg *.jpeg *.png *.webp *.bmp")])
-    if path:
+class Demo:
+    def __init__(self, root, pool):
+        self.root, self.pool = root, pool
+        self.image = None
+        self.resize_job = None
+        root.title("SaveCapy · So sánh phát hiện capybara")
+        root.geometry(f"{min(1240, root.winfo_screenwidth()-60)}x{min(850, root.winfo_screenheight()-110)}")
+        root.minsize(760, 500)
+        bar = ttk.Frame(root, padding=10)
+        bar.pack(fill="x")
+        self.select = ttk.Button(bar, text="Chọn ảnh", command=self.choose)
+        self.select.pack(side="left")
+        self.save = ttk.Button(bar, text="Lưu bảng PNG", command=self.export, state="disabled")
+        self.save.pack(side="right")
+        ttk.Label(bar, text="Tỉ lệ dữ liệu train theo cột   ·   Số trên khung là confidence").pack(side="left", padx=14)
+        self.status = ttk.Label(root, padding=8, text="Chọn một ảnh để tự động chạy cả 6 cấu hình.")
+        self.status.pack(side="bottom", fill="x")
+        self.panel = tk.Label(root, bg=BG, fg="#153254", bd=0, font=("Segoe UI", 15),
+                              text="YOLOv8s   /   RT-DETR-L\n25%      50%      100%")
+        self.panel.pack(fill="both", expand=True)
+        self.panel.bind("<Configure>", self.resize)
+
+    def resize(self, event):
+        if self.resize_job:
+            self.root.after_cancel(self.resize_job)
+        self.resize_job = self.root.after(100, self.refresh)
+
+    def refresh(self):
+        self.resize_job = None
+        if self.image is None:
+            return
+        size = (max(750, self.panel.winfo_width()), max(360, self.panel.winfo_height()))
+        self.photo = ImageTk.PhotoImage(render(self.image, self.predictions, self.errors, size))
+        self.panel.configure(image=self.photo, text="")
+
+    def choose(self):
+        path = filedialog.askopenfilename(filetypes=[("Ảnh", "*.jpg *.jpeg *.png *.webp *.bmp")])
+        if not path:
+            return
         try:
             with Image.open(path) as source:
-                original = ImageOps.exif_transpose(source).convert("RGB")
-            reset()
-        except OSError as exc:
-            status.configure(text=str(exc))
+                self.image = ImageOps.exif_transpose(source).convert("RGB")
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Không mở được ảnh", str(exc))
+            return
+        self.path = Path(path)
+        self.predictions, self.errors = {}, {}
+        self.select.configure(state="disabled")
+        self.save.configure(state="disabled")
+        self.advance()
 
+    def advance(self):
+        self.refresh()
+        n = len(self.predictions) + len(self.errors)
+        if n == len(CONFIGS):
+            self.select.configure(state="normal")
+            if self.predictions:
+                self.save.configure(state="normal")
+            self.status.configure(text=f"{self.path.name}  ·  Thành công {len(self.predictions)}/6 cấu hình")
+            if self.errors:
+                messagebox.showwarning("Lỗi dự đoán", "\n".join(
+                    f"{MODELS[m]} {p}% — {err}" for (m, p), err in self.errors.items()))
+            return
+        key = CONFIGS[n]
+        self.status.configure(text=f"Đang chạy {n+1}/6  ·  {MODELS[key[0]]} {key[1]}%  ·  {self.path.name}")
+        future = self.pool.submit(detect, self.image, key)
+        self.root.after(50, self.finish, key, future)
 
-def start():
-    name = ("YOLOv8","RT-DETR")[model.current()]
-    pct = int(level.get()[:-1])
-    threshold = float(records[name,pct]["threshold"])
-    for item in (model,level,run,save,select):
-        item.configure(state="disabled")
-    status.configure(text="Đang xử lý…")
-    future = pool.submit(detect,original,name,pct)
-    window.after(80,finish,future,threshold)
-
-
-def finish(future,threshold):
-    global output
-    if not future.done():
-        window.after(80,finish,future,threshold)
-        return
-    for item in (model,level):
-        item.configure(state="readonly")
-    select.configure(state="normal")
-    reset()
-    try:
-        output,count = future.result()
-    except Exception as exc:
-        status.configure(text=str(exc))
-        return
-    show(output)
-    save.configure(state="normal")
-    status.configure(text=f"{count} khung phát hiện  ·  Ngưỡng confidence {threshold:.4f}")
-
-
-def export():
-    path = filedialog.asksaveasfilename(defaultextension=".png",filetypes=[("PNG","*.png")])
-    if path:
+    def finish(self, key, future):
+        if not future.done():
+            self.root.after(50, self.finish, key, future)
+            return
         try:
-            output.save(path,format="PNG")
-        except OSError as exc:
-            status.configure(text=str(exc))
+            self.predictions[key] = future.result()
+        except Exception as exc:
+            self.errors[key] = str(exc)
+        self.advance()
+
+    def export(self):
+        path = filedialog.asksaveasfilename(initialfile=f"{self.path.stem}_grid.png",
+                                             defaultextension=".png", filetypes=[("PNG", "*.png")])
+        if path:
+            try:
+                render(self.image, self.predictions, self.errors, (2400, 1600)).save(path, "PNG")
+            except OSError as exc:
+                messagebox.showerror("Không lưu được ảnh", str(exc))
 
 
-pool = ThreadPoolExecutor(max_workers=1)
-original = None
-window = tk.Tk()
-window.title("SaveCapy · Phát hiện capybara")
-bar = ttk.Frame(window,padding=14)
-bar.pack(fill="x")
-model = ttk.Combobox(bar,values=["YOLOv8s","RT-DETR-L"],width=14,state="readonly")
-level = ttk.Combobox(bar,values=["25%","50%","100%"],width=7,state="readonly")
-model.current(0)
-level.current(2)
-select = ttk.Button(bar,text="Chọn ảnh",command=choose)
-run = ttk.Button(bar,text="Dự đoán",command=start,state="disabled")
-save = ttk.Button(bar,text="Lưu PNG",command=export,state="disabled")
-for item in (select,model,ttk.Label(bar,text="Dữ liệu train"),level,run,save):
-    item.pack(side="left",padx=5)
-for item in (model,level):
-    item.bind("<<ComboboxSelected>>",reset)
-panel = tk.Label(window,bg="#10282b")
-panel.pack(fill="both",expand=True)
-window.geometry("920x690")
-status = ttk.Label(window,text="Chọn một ảnh để bắt đầu",padding=10,wraplength=870)
-status.pack(side="bottom")
 if __name__ == "__main__":
-    window.mainloop()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        window = tk.Tk()
+        app = Demo(window, pool)
+        window.mainloop()
