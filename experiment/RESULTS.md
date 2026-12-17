@@ -25,4 +25,4 @@ Tốc độ trong bảng là thời gian suy luận do Ultralytics đo trên RTX
 
 Các điểm số áp dụng cho ngân sách 10 epoch và cấu hình đã lưu. Mức 50% và 100% có nhóm trạm camera vắng mặt ở mức 25%. Khung bao ở tập ngoài thường lớn hơn và tất cả ảnh ngoài đều có ít nhất một capybara.
 
-![mAP theo lượng dữ liệu](comparison.png)
+Biểu đồ lượt đầu được tạo cục bộ bằng pipeline/summarize.py.

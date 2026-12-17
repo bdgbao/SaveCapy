@@ -1,75 +1,83 @@
-# Thực nghiệm YOLOv8s và RT-DETR-L
+# Thực nghiệm
 
-**RT-DETR-L** · Xem [kết quả huấn luyện lại cả ba mức với warmup_bias_lr=0.0001](RT-DETR/corrected/RESULTS.md) để lấy số liệu test mới. Các số RT-DETR-L bên dưới thuộc lượt gốc.
+[Đi tới số liệu chính thức, lượt 2](repeat/RESULTS.md) · [Đối chiếu với báo cáo](../docs/06_ket_qua_va_phan_tich.md)
 
-Chạy các lệnh PowerShell từ thư mục gốc SaveCapy. Mỗi kiến trúc có một thư mục riêng chứa mã khởi chạy, cấu hình, trọng số đầu vào và các lần chạy. Mã dùng chung nằm trong `common.py`. Hai mô hình cùng nhận nhãn lớp 0 là capybara.
+| Phần | Slide | Nguồn dữ liệu |
+|---|---:|---|
+| [1. Kiểm thử FCU](experiments/01_fcu/) | 15 | Cột dataset = capybara trong [metrics.csv](repeat/metrics.csv) |
+| [2. Đánh giá ngoài](experiments/02_external/) | 16 | Cột dataset = hydrochoerus_hydrochaeris |
+| [3. Chất lượng và chi phí](experiments/03_cost/) | 17 | [1.200 lần đo](repeat/latency_raw.csv) |
+| [4. Độ ổn định](beyond_analysis/01_repeatability/) | 18 | Lượt 1 và lượt 2, đối chứng warmup |
+| [5. Phân tích lỗi](beyond_analysis/02_errors/) | 19 | [FP và FN theo khung](repeat/capybara_box_errors.csv) |
 
-## Chuẩn bị
+## Tái tạo hình từ kết quả đã lưu
 
-Giải nén hai ZIP trong `data/` theo hướng dẫn ở [tóm tắt dữ liệu](../data/DATASET_SUMMARY.md). Giữ cấu trúc thư mục vì các danh sách ảnh trong `data/protocol/` dùng đường dẫn tương đối. Tạo môi trường trên máy Windows có GPU NVIDIA:
+Chạy từ thư mục gốc, dùng môi trường trong [README](../README.md#demo). Chỉ cần NumPy, Matplotlib và các CSV, ZIP đã có trong Git. Không cần GPU hoặc checkpoint.
+
+```powershell
+experiment/.venv/Scripts/python.exe experiment/make_figures.py
+```
+
+## Tái lập huấn luyện và đánh giá
+
+Dùng bản clone riêng, Windows, GPU NVIDIA có CUDA và nvidia-smi. Lệnh train dừng nếu thư mục đích đã tồn tại. Các lệnh đánh giá thay thế CSV, hình và bảng trong repeat/. Không cài gói demo vào bản clone dùng huấn luyện.
+
+### 1. Dữ liệu
+
+Dùng [giao thức seed 42](../data/protocol/manifest.json). Ảnh #16 đã được sửa nhãn sau lượt 2. Để dùng đúng nhãn công bố, chạy lệnh Git đầu tiên bên dưới trên bản clone mới có lịch sử đầy đủ. Nếu nghiên cứu với nhãn mới, bỏ qua lệnh đầu tiên và ghi rõ phiên bản khi so sánh.
+
+```powershell
+git restore --source=3594d53 -- data/capybara.zip
+Expand-Archive -LiteralPath data/capybara.zip -DestinationPath data
+Expand-Archive -LiteralPath data/hydrochoerus_hydrochaeris.zip -DestinationPath data
+```
+
+Giữ tệp [external_eval.yaml](../data/hydrochoerus_hydrochaeris/external_eval.yaml) ở thư mục bộ ngoài. Các danh sách trong data/protocol/ đã tách nhóm ảnh nguồn. Không tạo lại split theo tên thư mục.
+
+### 2. Môi trường và trọng số COCO
 
 ```powershell
 py -3.12 -m venv experiment/.venv
-experiment/.venv/Scripts/python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-experiment/.venv/Scripts/python.exe -m pip install ultralytics scipy pyyaml
+$python = "experiment/.venv/Scripts/python.exe"
+& $python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+& $python -m pip install ultralytics==8.4.226 pillow==13.0.0 scipy pyyaml matplotlib numpy
+New-Item -ItemType Directory -Force experiment/YOLOv8/weights,experiment/RT-DETR/weights
+Invoke-WebRequest https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8s.pt -OutFile experiment/YOLOv8/weights/yolov8s.pt
+Invoke-WebRequest https://github.com/ultralytics/assets/releases/download/v8.3.0/rtdetr-l.pt -OutFile experiment/RT-DETR/weights/rtdetr-l.pt
 ```
 
-Trọng số COCO ban đầu đặt ở `YOLOv8/weights/yolov8s.pt` và `RT-DETR/weights/rtdetr-l.pt` bên trong thư mục này. Mỗi trình chạy lưu phiên bản thư viện và GPU vào `requirements-lock.txt` và `environment.json` ở thư mục của mô hình.
+Các phiên bản đầy đủ ở [YOLOv8](YOLOv8/requirements-lock.txt) và [RT-DETR](RT-DETR/requirements-lock.txt). Cấu hình nền nằm trong [YOLOv8/config.json](YOLOv8/config.json) và [RT-DETR/config.json](RT-DETR/config.json). [repeat_train.py](pipeline/repeat_train.py) đặt warmup_bias_lr bằng 0,1 cho YOLOv8s và 0,0001 cho RT-DETR-L ở cả ba mức. Cùng AdamW, lr0 = 0,0001, batch 8, 10 epoch, ảnh 256, FP32, seed 42. deterministic=false.
 
-## Thiết kế
-
-Mỗi kiến trúc được tinh chỉnh độc lập từ trọng số COCO ở ba mức dữ liệu 25%, 50% và 100%, tương ứng 778, 1.556 và 3.111 ảnh. Cả sáu lượt dùng 134 ảnh xác thực cố định. Chọn checkpoint theo tiêu chí fitness trên xác thực của Ultralytics. Đánh giá checkpoint đã chọn trên 134 ảnh kiểm thử nội bộ và 912 ảnh ngoài. Trong tập ngoài, chế độ val đọc ảnh từ train/images theo external_eval.yaml.
-
-Các lựa chọn cho lần thực nghiệm này gồm 10 epoch, kích thước 256, batch 8, AdamW với tốc độ học ban đầu 0,0001, một epoch khởi động và seed 42. Kích thước 256 khớp độ phân giải tập chính. Mỗi mô hình dùng bộ tiền xử lý và hậu xử lý của Ultralytics dành cho kiến trúc đó. Tắt AMP và dùng số thực 32 bit. Các cấu hình JSON là đầu vào cho mã chạy. Tệp args.yaml trong mỗi lượt ghi lại cả các mặc định của thư viện.
-
-## Chạy lại
+### 3. Chạy tuần tự trong cùng phiên PowerShell
 
 ```powershell
-experiment/.venv/Scripts/python.exe experiment/YOLOv8/run.py
-experiment/.venv/Scripts/python.exe experiment/RT-DETR/run.py
+$env:PYTHONUTF8 = "1"
+$python = "experiment/.venv/Scripts/python.exe"
+& $python experiment/pipeline/repeat_train.py
+& $python experiment/pipeline/repeat_eval.py
+& $python experiment/pipeline/repeat_report.py
+& $python experiment/pipeline/export_repeat_errors.py
+& $python experiment/pipeline/review_boxes.py
+& $python experiment/make_figures.py
 ```
 
-Thêm `--percent 25` để chạy một mức dữ liệu. Chạy tuần tự trên một GPU để đo tốc độ trong điều kiện tương đương. Trình chạy tiếp tục từ last.pt khi checkpoint còn trạng thái tối ưu hóa và bỏ qua các bước đã hoàn thành. Khi đổi cấu hình, chuyển thư mục runs cũ sang nơi lưu trữ riêng trước khi khởi chạy một thực nghiệm mới.
+- Train tạo sáu thư mục theo mẫu `experiment/<model>/runs/repeat/train_N/`. Mỗi lượt khởi tạo lại từ COCO.
+- Eval chọn ngưỡng trên validation, chấm test và bộ ngoài, xuất ảnh xếp hạng và đo tốc độ. Các ảnh xếp hạng dùng confidence 0,25, khác ngưỡng chấm Precision/Recall.
+- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md).
+- Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng năm biểu đồ.
 
-## Đọc kết quả
+### 4. Đối chứng lượt đầu
 
-- `runs/train_25/`, `train_50/`, `train_100/` chứa args.yaml, results.csv, biểu đồ, weights/best.pt và weights/last.pt.
-- `runs/test_*/` và `runs/external_*/` chứa kết quả đánh giá, ảnh mẫu có nhãn và dự đoán, biểu đồ do thư viện tạo và metrics.json. Mỗi lần đánh giá dùng batch 1, ngưỡng confidence 0,001 để tính đường cong precision–recall.
-- So sánh Precision, Recall, mAP50 và mAP50–95 trên cùng tập và cùng mức dữ liệu. Trong metrics.json, milliseconds_per_image tách thời gian tiền xử lý, suy luận và hậu xử lý. Nếu quy đổi sang FPS suy luận thì lấy 1000 chia cho số mili giây suy luận mỗi ảnh.
-- Đối chiếu các ảnh val_batch có hậu tố labels và pred để minh họa dự đoán đúng, bỏ sót hoặc nhận nhầm. Nhóm 470 ảnh trạm camera chỉ xuất hiện từ mức 50%. Khi phân tích các mức train, ghi nhận thay đổi thành phần cảnh. Cả bộ kiểm thử nội bộ và bộ ngoài đều thiếu ảnh nền để đo báo động giả trên cảnh vắng capybara.
-
-Để chạy sáu lượt theo thứ tự tăng dần lượng dữ liệu, ghi nhật ký riêng cho từng lượt rồi tạo bảng và biểu đồ tổng hợp, chạy từ thư mục gốc:
+Các lệnh sau chỉ phục vụ nghiên cứu độ ổn định và nguyên nhân RT-DETR-L hội tụ kém. Dùng bản sao riêng nếu cần tạo lại lượt đầu. Để dựng hình từ các CSV đã bàn giao, chỉ cần chạy make_figures.py.
 
 ```powershell
 & ./experiment/run_all.ps1
+& $python experiment/pipeline/check_bias.py
+& $python experiment/pipeline/recheck.py
+& $python experiment/pipeline/report_recheck.py
+& $python experiment/RT-DETR/train_corrected.py
+& $python experiment/pipeline/evaluate_corrected.py
+& $python experiment/pipeline/benchmark_corrected.py
 ```
 
-Mỗi nhật ký nằm ở `experiment/<thư mục mô hình>/run_<phần trăm>.log`. Sau khi đủ 12 phép đánh giá, `comparison.csv` và `comparison.png` nằm ngay trong `experiment/`.
-
-
-## Khôi phục môi trường và trọng số
-
-Hai tệp trọng số ban đầu đến từ bản phát hành v8.3.0 của Ultralytics. Nếu chạy trên máy khác, tải tệp tương ứng vào thư mục weights của từng mô hình. [YOLOv8s](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8s.pt) · [RT-DETR-L](https://github.com/ultralytics/assets/releases/download/v8.3.0/rtdetr-l.pt)
-
-Môi trường đã chạy dùng Python 3.12, PyTorch 2.11.0+cu128, torchvision 0.26.0+cu128 và Ultralytics 8.4.226. Để cài lại đúng phiên bản, dùng chỉ mục CUDA cho hai gói torch trước rồi dùng danh sách khóa:
-
-```powershell
-experiment/.venv/Scripts/python.exe -m pip install torch==2.11.0+cu128 torchvision==0.26.0+cu128 --index-url https://download.pytorch.org/whl/cu128
-experiment/.venv/Scripts/python.exe -m pip install -r experiment/YOLOv8/requirements-lock.txt
-```
-
-Kết quả tổng hợp nằm trong [RESULTS.md](RESULTS.md). Mã `examples.py` dùng checkpoint mức 100% để chọn ví dụ từ tập kiểm thử theo thứ tự danh sách ảnh, tối đa ba ảnh dự đoán đúng hoàn toàn và ba ảnh có lỗi cho mỗi mô hình. Khi minh họa, ngưỡng tin cậy là 0,25 và ngưỡng IoU ghép dự đoán với nhãn là 0,5. Bên trái là nhãn thật, bên phải là dự đoán. Màu xanh lá chỉ cặp ghép đúng, màu cam chỉ đối tượng bị bỏ sót và màu đỏ chỉ dự đoán thừa. Tên ảnh nguồn và các số TP, FP, FN được ghi trong `runs/examples_100/index.json`.
-
-## Chạy lại các phép kiểm tra
-
-Từ thư mục gốc, chạy lần lượt trong PowerShell. Chờ từng lệnh hoàn thành để các tác vụ không tranh GPU.
-
-```powershell
-experiment/.venv/Scripts/python.exe experiment/check_bias.py
-experiment/.venv/Scripts/python.exe experiment/ranked_samples.py
-experiment/.venv/Scripts/python.exe experiment/examples.py
-experiment/.venv/Scripts/python.exe experiment/recheck.py
-experiment/.venv/Scripts/python.exe experiment/report_recheck.py
-```
-
-Hai lượt đối chứng dùng trọng số COCO ban đầu, chỉ đổi learning rate khởi động của bias. Ảnh minh họa dùng tham số IoU 0,70 cho NMS của YOLOv8s. Bảng [kiểm tra lại](recheck/RESULTS.md) dùng sáu checkpoint gốc cho P/R và tốc độ. Trong thư mục `recheck`, `fixed_pr.csv` chứa ngưỡng và số đếm trên từng tập, `latency_raw.csv` chứa từng lần đo, `latency.csv` chứa các phân vị theo giai đoạn.
+Xem [lượt ban đầu](RESULTS.md), [kiểm tra ngưỡng và warmup](recheck/RESULTS.md) và [RT-DETR-L đã sửa](RT-DETR/corrected/RESULTS.md). Khi so sánh hai lượt, dùng mAP của YOLOv8s từ comparison.csv và của RT-DETR-L từ RT-DETR/corrected/metrics.csv. Các dự đoán gốc của RT-DETR-L trong comparison.csv thuộc cấu hình warmup ban đầu.

@@ -2,7 +2,7 @@ from pathlib import Path
 import sys
 
 folder = Path(__file__).resolve().parent
-sys.path.insert(0, str(folder.parent))
+sys.path.insert(0, str(folder.parent / "pipeline"))
 from common import run
 
 if __name__ == "__main__":

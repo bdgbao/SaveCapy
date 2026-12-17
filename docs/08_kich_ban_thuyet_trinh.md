@@ -56,22 +56,22 @@ Ví dụ, RT-DETR-L ở mức 100% trả về 257 khung trên FCU, trong đó 22
 
 ### Trang 21 · Demo trực tiếp · 60–75 giây
 
-[Trước giờ trình bày, mở ứng dụng từ thư mục gốc và chạy thử cả hai mô hình. Khi đổi mô hình, ứng dụng có thể phải nạp lại trọng số.]
+[Trước giờ trình bày, mở ứng dụng và thử một ảnh. Lưới hiển thị lần lượt sáu cấu hình.]
 
 ```powershell
-experiment/.venv/Scripts/python.exe experiment/demo.py
+experiment/.venv/Scripts/python.exe demo/demo.py
 ```
 
 1. [Chọn ảnh #632 bằng đường dẫn bên dưới.] “Mời thầy và các bạn chú ý phần bóng dưới mặt nước. Ảnh này chỉ có một con thật. Mục tiêu là khoanh con vật và loại phần bóng.”
-2. [YOLOv8s → 100% → Dự đoán.] “YOLOv8s cho điểm tin cậy khoảng 94,3%, nhưng khung bao cả bóng. Khi đối chiếu nhãn, IoU chỉ đạt 0,491, vừa dưới mức 0,5.”
-3. [Giữ nguyên ảnh, chuyển RT-DETR-L → 100% → Dự đoán.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt tiêu chí ghép. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
-4. [Lưu PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và giữ RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với điểm khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh nền và các vật thể dễ nhầm.”
+2. [Chỉ ô trên cùng bên phải, YOLOv8s 100%.] “YOLOv8s cho điểm tin cậy khoảng 94,3%, nhưng khung bao cả bóng. Khi đối chiếu nhãn, IoU chỉ đạt 0,491, vừa dưới mức 0,5.”
+3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt tiêu chí ghép. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
+4. [Lưu bảng PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và xem ô RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với điểm khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh nền và các vật thể dễ nhầm.”
 
 **Câu chốt** — “Ở mức 100% trên FCU, RT-DETR-L tìm thêm 30 cá thể nhưng báo nhầm thêm 14 khung. Với ảnh đàn đông, em sẽ ưu tiên giảm bỏ sót và để người kiểm tra lại. Khi cần duyệt nhanh nhiều ảnh, YOLOv8s có lợi thế tốc độ.”
 
 Ảnh dùng trực tiếp từ thư mục dự án
 
-- [#632 · Bóng phản chiếu](../data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg)
+- #632 · Bóng phản chiếu, sau khi giải nén [FCU](../data/capybara.zip) mở data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg
 - [#3 · Mèo thú bông](../data/demo_test/55dddc59-8ea1-4d4f-82c4-78c1e17a4178.jpg)
 - Nếu ứng dụng gặp sự cố, dùng hai ảnh chụp có sẵn và nói rõ đây là kết quả đã lưu của [YOLOv8s](../experiment/repeat/demo_632_yolo.png) và [RT-DETR-L](../experiment/repeat/demo_632_rtdetr.png).
 
@@ -177,9 +177,9 @@ mAP tổng hợp nhiều điểm trên đường Precision–Recall. Recall tron
 
 Ứng dụng đổi sang checkpoint huấn luyện với lượng dữ liệu tương ứng, đồng thời lấy ngưỡng riêng của checkpoint đó. Ứng dụng kiểm tra SHA-256 theo metrics.csv trước khi nạp trọng số.
 
-**24. Vì sao demo mất 165–238 ms khi bảng chỉ ghi 6,0–20,8 ms?**
+**24. Vì sao demo một cấu hình trước đây mất 165–238 ms khi bảng chỉ ghi 6,0–20,8 ms?**
 
-6,0 và 20,8 ms là trung vị suy luận của hai mô hình trên nhiều ảnh, gộp ba mức dữ liệu. 165 và 238 ms là trung vị 5 lần từ khi nhấn nút tới lúc giao diện hiển thị ảnh #632 ở mức 100%, sau khi nạp mô hình. Phép đo sau gồm vẽ khung và cập nhật giao diện. Không lấy hiệu hai số để suy ra chính xác chi phí giao diện.
+6,0 và 20,8 ms là trung vị suy luận của hai mô hình trên nhiều ảnh, gộp ba mức dữ liệu. 165 và 238 ms là trung vị 5 lần từ khi nhấn nút tới lúc giao diện hiển thị ảnh #632 ở mức 100%, sau khi nạp mô hình. Thời gian này không áp dụng cho toàn lưới. Phép đo sau gồm vẽ khung và cập nhật giao diện. Không lấy hiệu hai số để suy ra chính xác chi phí giao diện.
 
 **25. Tại sao RT-DETR-L nhận nhầm mèo thú bông với confidence cao?**
 
@@ -207,4 +207,4 @@ Số khung chỉ ước lượng số cá thể nhìn thấy trong một ảnh. 
 
 **Khi thiếu thời gian**, giữ ba ví dụ để giải thích xuyên suốt. Hai con đứng sát nhau minh họa ghép một–một. 224/257 và 224/265 phân biệt Precision với Recall. Ảnh #632 phân biệt confidence với IoU.
 
-**Nguồn đối chiếu** — [Slide](../slides/slides.pdf) · [Báo cáo](../report/report.tex) · [Chia tập](../data/protocol/manifest.json) · [Kết quả lượt 2](../experiment/repeat/metrics.csv) · [Lỗi theo khung](../experiment/repeat/capybara_box_errors.csv) · [Demo](../experiment/detect_repeat.py) · [8 ảnh bổ sung](../data/demo_results/results.csv)
+**Nguồn đối chiếu** — [Slide](../reports/slides/slides.pdf) · [Báo cáo](../reports/report/report.tex) · [Chia tập](../data/protocol/manifest.json) · [Kết quả lượt 2](../experiment/repeat/metrics.csv) · [Lỗi theo khung](../experiment/repeat/capybara_box_errors.csv) · [Demo](../demo/detect_repeat.py) · [8 ảnh bổ sung](../data/demo_results/results.csv)

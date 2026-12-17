@@ -1,6 +1,8 @@
+> Ghi chú lịch sử trước khi hoàn thiện báo cáo. Xem [phiên bản hiện tại](../README.md) để lấy kết quả và hướng dẫn demo.
+
 # Tự chấm theo bảng tiêu chí và chuẩn bị hỏi đáp (bản nháp, §6)
 
-**Cập nhật 09/12.** Điểm bên dưới là **tự đánh giá của NHH**, không phải điểm chấm; dùng để biết chỗ còn yếu. Số liệu lấy từ `docs/06` (lượt 2) và `report/report.tex` (17 trang), `slides/slides.tex` (27 trang).
+**Cập nhật 09/12.** Điểm bên dưới là **tự đánh giá của NHH**, không phải điểm chấm; dùng để biết chỗ còn yếu. Số liệu lấy từ `docs/06` (lượt 2) và `reports/report/report.tex` (17 trang), `reports/slides/slides.tex` (27 trang).
 
 ## 1. Tự chấm
 
