@@ -69,17 +69,17 @@
 
 % ============================ 1. MOTIVATION ==========================================
 \section{Motivation}
-\begin{frame}{Why detect capybaras?}
-\begin{itemize}\setlength\itemsep{0.7em}
-  \item \textbf{Context.} Camera traps record wildlife cheaply, but people must still label every image by hand. Deep learning can automate most of this work (Snapshot Serengeti, 48 species) \cite{norouzzadeh2018}.
-  \item \textbf{This project.} Detect capybaras (\textit{Hydrochoerus hydrochaeris}): is one present, where, and how many are visible. This is the first step to filtering images and counting animals.
-  \item \textbf{Why this species matters:}
+\begin{frame}{Motivation: why detect capybaras?}
+\begin{enumerate}\setlength\itemsep{0.7em}
+  \item \textbf{The problem.} Camera traps (cameras that shoot automatically when an animal moves past) collect thousands of wildlife images, many of them empty. Labelling every image by hand does not scale. Deep learning can automate most of it (Snapshot Serengeti, 48 species) \cite{norouzzadeh2018}.
+  \item \textbf{Our project.} Detect capybaras (\textit{Hydrochoerus hydrochaeris}) automatically: is one present, where, and how many. This is the first step to filtering images and counting animals.
+  \item \textbf{Why capybaras matter:}
   \begin{itemize}\setlength\itemsep{0.3em}
-    \item \emph{Road safety:} on one highway stretch in São Paulo, 946 capybaras were involved in accidents (2019--2020) and 323 died \cite{ramos2025}.
-    \item \emph{Public health:} capybaras are the main host of the tick \textit{Amblyomma sculptum}, which spreads Brazilian spotted fever to people \cite{luz2019}.
+    \item \emph{Road safety:} on one highway stretch in São Paulo, 946 capybaras were involved in accidents (2019--2020) and 323 died \cite{ramos2025}. Accidents affect both animals and drivers.
+    \item \emph{Public health:} capybaras are the main host of the tick \textit{Amblyomma sculptum}, which spreads Brazilian spotted fever to people \cite{luz2019}. Knowing where they live helps locate risk areas.
   \end{itemize}
-  \item \textbf{Why it is hard:} animals hidden by grass and water, overlapping herds, small juveniles.
-\end{itemize}
+  \item \textbf{Why it is hard.} Animals hidden by grass and water, overlapping herds, small juveniles.
+\end{enumerate}
 \end{frame}
 
 % ============================ 2. PROBLEM FORMULATION =================================
