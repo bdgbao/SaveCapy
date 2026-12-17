@@ -1,0 +1,166 @@
+"""Rebuild five experiment figures from archived measurements and FCU labels."""
+import csv
+import statistics
+import zipfile
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+EXP = ROOT / "experiment"
+MAIN = EXP / "experiments"
+EXTRA = EXP / "beyond_analysis"
+MODELS = {"YOLOv8": "YOLOv8s", "RT-DETR": "RT-DETR-L"}
+
+
+def read(path):
+    with (EXP / path).open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+BLUE, ORANGE = "#4C72B0", "#DD8452"
+plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.right": False})
+
+metrics = read("repeat/metrics.csv")
+
+
+def dataset(name):
+    return {(MODELS[r["model"]], int(r["percent"])): r for r in metrics if r["dataset"] == name}
+
+
+test = dataset("capybara")
+ext = dataset("hydrochoerus_hydrochaeris")
+FR = [25, 50, 100]
+
+
+def bars(ax, df, col, title, ylim):
+    w = 0.38
+    for k, (mod, c) in enumerate([("YOLOv8s", BLUE), ("RT-DETR-L", ORANGE)]):
+        vals = [float(df[mod, p][col]) for p in FR]
+        x = np.arange(3) + (k - 0.5) * w
+        ax.bar(x, vals, w, color=c, label=mod)
+        for xi, v in zip(x, vals):
+            ax.text(xi, v + (ylim[1] - ylim[0]) * 0.01, f"{v:.3f}", ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(range(3), [f"{p}%" for p in FR])
+    ax.set_xlabel("Training data used")
+    ax.set_ylim(*ylim)
+    ax.set_title(title, fontsize=11)
+
+
+# ---- Fig 2: test results --------------------------------------------------------------
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9))
+bars(axs[0], test, "map50", "mAP@0.5 (test, 134 images)", (0.76, 0.90))
+bars(axs[1], test, "map50_95", "mAP@0.5:0.95 (test)", (0.44, 0.56))
+fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=10)
+fig.tight_layout(rect=[0, 0, 1, 0.92])
+fig.savefig(MAIN / "01_fcu" / "fig_test.png", dpi=200)
+plt.close(fig)
+
+# ---- Fig 3: external results ----------------------------------------------------------
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9))
+bars(axs[0], ext, "map50", "mAP@0.5 (external, 912 images)", (0.88, 0.98))
+bars(axs[1], ext, "map50_95", "mAP@0.5:0.95 (external)", (0.62, 0.80))
+fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=10)
+fig.tight_layout(rect=[0, 0, 1, 0.92])
+fig.savefig(MAIN / "02_external" / "fig_external.png", dpi=200)
+plt.close(fig)
+
+# ---- Fig 4: run-to-run repeatability (test mAP50) --------------------------------------
+first = {("YOLOv8s", int(r["train_percent"])): float(r["mAP50"])
+         for r in read("comparison.csv") if r["split"] == "test" and r["model"] == "YOLOv8"}
+first.update({("RT-DETR-L", int(r["percent"])): float(r["map50"])
+              for r in read("RT-DETR/corrected/metrics.csv") if r["dataset"] == "capybara"})
+
+fig, ax = plt.subplots(figsize=(5.2, 3.3))
+rows = [(mod, p) for p in FR for mod in ("YOLOv8s", "RT-DETR-L")]
+for y, (mod, p) in enumerate(rows[::-1]):
+    c = BLUE if mod == "YOLOv8s" else ORANGE
+    a, b = first[mod, p], float(test[mod, p]["map50"])
+    ax.plot([a, b], [y, y], color=c, lw=2, alpha=0.6)
+    ax.scatter([a], [y], marker="D", s=45, facecolor="white", edgecolor=c, zorder=3, label="Run 1" if y == 0 else None)
+    ax.scatter([b], [y], s=55, color=c, zorder=3, label="Run 2" if y == 0 else None)
+ax.set_yticks(range(len(rows)), [f"{mod} / {p}%" for mod, p in rows[::-1]])
+ax.legend(fontsize=8, loc="lower left", frameon=False)
+ax.set_xlabel("Test mAP@0.5")
+ax.set_xlim(0.79, 0.88)
+ax.grid(axis="x", alpha=0.3)
+fig.tight_layout()
+fig.savefig(EXTRA / "01_repeatability" / "fig_repeat.png", dpi=200)
+plt.close(fig)
+
+# ---- Fig 5: where do the models miss? (run 2, 100% data, per-box CSV) -------------------
+# Denominators come from the test labels. Image paths in the CSV use Windows separators.
+edges = [0, .02, .10, .30, float("inf")]
+labels = ["<2%", "2-10%", "10-30%", "30%+"]
+counts = {}
+areas = []
+with zipfile.ZipFile(ROOT / "data/capybara.zip") as zf:
+    for line in (ROOT / "data/protocol/test.txt").read_text().splitlines():
+        image = Path(line)
+        lab = f"capybara/{image.parent.parent.name}/labels/{image.stem}.txt"
+        boxes = [row.split() for row in zf.read(lab).decode().splitlines() if row.strip()]
+        counts[image.stem] = len(boxes)
+        areas.extend(float(w)*float(h) for _, _, _, w, h in boxes)
+
+def crowd(n):
+    return 0 if n == 1 else 1 if n <= 3 else 2
+
+
+def histogram(values):
+    return np.histogram(values, bins=edges)[0]
+
+
+tot_size = histogram(areas)
+tot_crowd = np.bincount([crowd(n) for n in counts.values()], weights=list(counts.values()))
+assert len(counts) == 134 and len(areas) == 265
+errors = read("repeat/capybara_box_errors.csv")
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9), sharey=True)
+x = np.arange(4)
+for k, (mod, c) in enumerate([("YOLOv8s", BLUE), ("RT-DETR-L", ORANGE)]):
+    misses = [r for r in errors if MODELS[r["model"]] == mod and r["percent"] == "100" and r["error"] == "FN"]
+    assert len(misses) == int(test[mod, 100]["fn"])
+    box_areas = [(float(r["x2"])-float(r["x1"]))*(float(r["y2"])-float(r["y1"]))/256**2 for r in misses]
+    vals = 100 * histogram(box_areas) / tot_size
+    axs[0].bar(x + (k - 0.5) * 0.38, vals, 0.38, color=c, label=mod)
+    for xi, v in zip(x + (k - 0.5) * 0.38, vals):
+        axs[0].text(xi, v + 1, f"{v:.0f}", ha="center", fontsize=8)
+    groups = [crowd(counts[Path(r["image"].replace("\\", "/")).stem]) for r in misses]
+    cv = 100 * np.bincount(groups, minlength=3) / tot_crowd
+    xc = np.arange(3) + (k - 0.5) * 0.38
+    axs[1].bar(xc, cv, 0.38, color=c)
+    for xi, v in zip(xc, cv):
+        axs[1].text(xi, v + 1, f"{v:.0f}", ha="center", fontsize=8)
+axs[0].set_xticks(x, labels)
+axs[0].set_xlabel("Box area (% of image)")
+axs[0].set_ylabel("Missed ground-truth boxes (%)")
+axs[0].set_title("By object size", fontsize=11)
+fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=10)
+axs[1].set_xticks(range(3), ["1", "2-3", "4+"])
+axs[1].set_xlabel("Capybaras in the image")
+axs[1].set_title("By crowding", fontsize=11)
+axs[0].set_ylim(0, 105)
+fig.tight_layout(rect=[0, 0, 1, 0.92])
+fig.savefig(EXTRA / "02_errors" / "fig_errors.png", dpi=200)
+plt.close(fig)
+
+# ---- Fig 6: cost -----------------------------------------------------------------------
+timings = read("repeat/latency_raw.csv")
+fig, axes = plt.subplots(1, 2, figsize=(8, 2.7))
+for ax, field, title in zip(axes, ("inference", "wall"), ("Inference", "Full predict call")):
+    values = []
+    for name in MODELS:
+        observations = [float(r[field]) for r in timings if r["model"] == name]
+        assert len(observations) == 600
+        values.append(statistics.median(observations))
+    bars_cost = ax.bar(list(MODELS.values()), values, color=[BLUE, ORANGE], width=.58)
+    ax.bar_label(bars_cost, fmt="%.1f", padding=3)
+    ax.set_ylim(0, max(values)*1.25)
+    ax.set_ylabel("Median ms/image")
+    ax.set_title(title)
+fig.tight_layout()
+fig.savefig(MAIN / "03_cost/fig_cost.png", dpi=200)
+plt.close(fig)

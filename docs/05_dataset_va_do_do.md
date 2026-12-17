@@ -130,7 +130,7 @@ Ultralytics 8.4.226 báo Precision và Recall tại điểm F1 trung bình cao n
 
 BDGB đã tính lại (commit `377d780`, `c3ef26e`): chọn ngưỡng confidence $c^*$ làm F1 cao nhất trên 134 ảnh validation (hòa thì lấy ngưỡng cao hơn), giữ nguyên $c^*$ cho test và bộ ngoài, ghép một–một theo confidence giảm dần ở IoU ≥ 0,5. **Báo cáo dùng các số lượt 2, bản chính thức** (`experiment/repeat/metrics.csv`; lượt 1: `experiment/recheck/fixed_pr.csv`, `experiment/RT-DETR/corrected/metrics.csv`, dùng để đo dao động). mAP không phụ thuộc ngưỡng nên không đổi.
 
-Cấu hình đánh giá (`experiment/common.py`): confidence 0,001 (đủ điểm cho đường P–R), NMS IoU 0,7, kích thước 256, batch 1. Ngưỡng của hai kiến trúc có thang khác nhau, nên không so sánh trực tiếp giá trị ngưỡng.
+Cấu hình đánh giá (`experiment/pipeline/common.py`): confidence 0,001 (đủ điểm cho đường P–R), NMS IoU 0,7, kích thước 256, batch 1. Ngưỡng của hai kiến trúc có thang khác nhau, nên không so sánh trực tiếp giá trị ngưỡng.
 
 ### 2.3 Đo tốc độ
 

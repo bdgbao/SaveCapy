@@ -22,5 +22,5 @@ Từ thư mục gốc chạy hai lệnh theo thứ tự với thư mục runs/co
 
 ```powershell
 experiment/.venv/Scripts/python.exe experiment/RT-DETR/train_corrected.py
-experiment/.venv/Scripts/python.exe experiment/evaluate_corrected.py
+experiment/.venv/Scripts/python.exe experiment/pipeline/evaluate_corrected.py
 ```

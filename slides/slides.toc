@@ -1,5 +1,0 @@
-\beamer@sectionintoc {1}{Đề tài}{3}{0}{1}
-\beamer@sectionintoc {2}{Phương pháp}{6}{0}{2}
-\beamer@sectionintoc {3}{Dataset và độ đo}{12}{0}{3}
-\beamer@sectionintoc {4}{Kết quả}{16}{0}{4}
-\beamer@sectionintoc {5}{Demo}{28}{0}{5}

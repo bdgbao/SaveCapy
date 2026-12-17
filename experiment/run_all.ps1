@@ -11,10 +11,10 @@ foreach($percent in @(25,50,100)){
  }
 }
 if($Model -eq 'both'){
- & $python (Join-Path $PSScriptRoot 'summarize.py')
+ & $python (Join-Path $PSScriptRoot 'pipeline/summarize.py')
  if($LASTEXITCODE -ne 0){throw 'Summary failed'}
 }
 if($Model -eq 'both'){
- & $python (Join-Path $PSScriptRoot 'examples.py')
+ & $python (Join-Path $PSScriptRoot 'pipeline/examples.py')
  if($LASTEXITCODE -ne 0){throw 'Example generation failed'}
 }

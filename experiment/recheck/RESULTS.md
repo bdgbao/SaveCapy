@@ -74,9 +74,4 @@ Chọn 40 ảnh cách đều theo thứ tự test capybara, đọc sẵn vào RA
 
 Ảnh dùng confidence 0.25, tham số iou=0.70 (NMS cho YOLO) và IoU khớp nhãn 0.50. RT-DETR dùng dự đoán end-to-end. Xếp hạng trên 134 ảnh capybara. Mỗi bảng gồm 5 ảnh tốt nhất và 5 ảnh kém nhất.
 
-- [YOLOv8 25%](../ranked_samples/YOLOv8_25.jpg)
-- [YOLOv8 50%](../ranked_samples/YOLOv8_50.jpg)
-- [YOLOv8 100%](../ranked_samples/YOLOv8_100.jpg)
-- [RT-DETR 25%](../ranked_samples/RT-DETR_25.jpg)
-- [RT-DETR 50%](../ranked_samples/RT-DETR_50.jpg)
-- [RT-DETR 100%](../ranked_samples/RT-DETR_100.jpg)
+Xem [ảnh của lượt chính thức](../repeat/RESULTS.md). Ảnh lượt cũ có thể tạo lại bằng pipeline/ranked_samples.py.

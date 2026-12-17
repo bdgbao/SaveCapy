@@ -47,7 +47,7 @@ Train lấy thời gian tích lũy đến cuối epoch 10. Đo predict batch 1 t
 Chạy từ thư mục gốc với thư mục đích train mới, theo thứ tự.
 
 ```powershell
-experiment/.venv/Scripts/python.exe experiment/repeat_train.py
-experiment/.venv/Scripts/python.exe experiment/repeat_eval.py
-experiment/.venv/Scripts/python.exe experiment/repeat_report.py
+experiment/.venv/Scripts/python.exe experiment/pipeline/repeat_train.py
+experiment/.venv/Scripts/python.exe experiment/pipeline/repeat_eval.py
+experiment/.venv/Scripts/python.exe experiment/pipeline/repeat_report.py
 ```

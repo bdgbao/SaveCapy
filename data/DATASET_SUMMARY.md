@@ -22,7 +22,7 @@ Ba mức huấn luyện lồng nhau theo thứ tự 25% ⊂ 50% ⊂ 100%. Việc
 
 ## Bộ dữ liệu chính ban đầu
 
-Bản xuất FCU Capybara v1 trên Roboflow có **4.525 ảnh JPEG và 8.920 khung bao** theo định dạng YOLO. Theo ghi chú của bản xuất, ảnh được tự động chỉnh hướng, kéo giãn về 256 × 256 điểm ảnh và tăng cường bằng cách thay đổi độ phơi sáng. Bộ dữ liệu dùng giấy phép CC BY 4.0. [Nguồn trên Roboflow](https://universe.roboflow.com/fcu-4rtty/capybara-laaqx/dataset/1) · [Ghi chú xuất dữ liệu](capybara/README.roboflow.txt)
+Bản xuất FCU Capybara v1 trên Roboflow có **4.525 ảnh JPEG và 8.920 khung bao** theo định dạng YOLO. Theo ghi chú của bản xuất, ảnh được tự động chỉnh hướng, kéo giãn về 256 × 256 điểm ảnh và tăng cường bằng cách thay đổi độ phơi sáng. Bộ dữ liệu dùng giấy phép CC BY 4.0. [Nguồn trên Roboflow](https://universe.roboflow.com/fcu-4rtty/capybara-laaqx/dataset/1) · Ghi chú xuất dữ liệu (`capybara/README.roboflow.txt` sau khi giải nén)
 
 | Tập ban đầu | Số ảnh | Khung lớp `capybara` (mã 1) | Khung lớp `15` (mã 0) | Tổng số khung | Tệp nhãn rỗng |
 |---|---:|---:|---:|---:|---:|
@@ -50,15 +50,15 @@ Bảng này mô tả các thư mục trong [tệp nén của bộ dữ liệu ch
 | Kiểm thử | 641 | 14,6% | 1.246 | 3 |
 | **Tổng** | **4.380** | **100%** | **8.649** | **3** |
 
-- [Cấu hình dữ liệu sau xử lý](capybara/data.yaml) trỏ tới `data/capybara/train/images`, `data/capybara/valid/images` và `data/capybara/test/images`. Mỗi tập có thư mục `labels/` tương ứng.
-- [Bảng phân chia dữ liệu sau xử lý](capybara/split_manifest.json) ghi tập ban đầu, tập được phân và đường dẫn của từng cặp ảnh–nhãn. Các đường dẫn tính từ `data/capybara/`. Có thể tìm tên tệp trong mảng `files`. Giá trị `retained: true` đánh dấu ảnh được giữ ở lần chia này. Với bản sao đã tách, trường `duplicateOf` trỏ tới ảnh được giữ.
-- [Thư mục bản sao](capybara/excluded_variants/) chứa 145 cặp ảnh–nhãn đã tách. Tên thư mục con cho biết cặp đó thuộc tập nào trong bản xuất ban đầu.
+- Cấu hình dữ liệu sau xử lý (`capybara/data.yaml` sau khi giải nén) trỏ tới `data/capybara/train/images`, `data/capybara/valid/images` và `data/capybara/test/images`. Mỗi tập có thư mục `labels/` tương ứng.
+- Bảng phân chia dữ liệu sau xử lý (`capybara/split_manifest.json` sau khi giải nén) ghi tập ban đầu, tập được phân và đường dẫn của từng cặp ảnh–nhãn. Các đường dẫn tính từ `data/capybara/`. Có thể tìm tên tệp trong mảng `files`. Giá trị `retained: true` đánh dấu ảnh được giữ ở lần chia này. Với bản sao đã tách, trường `duplicateOf` trỏ tới ảnh được giữ.
+- Thư mục bản sao (`capybara/excluded_variants/` sau khi giải nén) chứa 145 cặp ảnh–nhãn đã tách. Tên thư mục con cho biết cặp đó thuộc tập nào trong bản xuất ban đầu.
 
 Ở bước này, mỗi ảnh được giữ có một tệp nhãn, cả 4.380 ảnh có mã băm khác nhau và mỗi nhóm đã nhận diện chỉ thuộc một tập. Việc thiếu mã nguồn ảnh và mã chuỗi chụp khiến một số khung hình khác nhau về bề ngoài nhưng cùng phiên ghi hình có thể bị xếp vào các nhóm riêng. Đây là lý do cần rà lại theo trạm trước thực nghiệm ngày 30/11.
 
 ## Bộ dữ liệu đánh giá ngoài
 
-Thư mục `data/hydrochoerus_hydrochaeris/` chứa bản xuất Roboflow v1 theo giấy phép CC BY 4.0. Ảnh nằm trong `train/images/`, nhãn tương ứng nằm trong `train/labels/`. Theo ghi chú xuất dữ liệu, ảnh được tự động chỉnh hướng và không áp dụng tăng cường dữ liệu. Nhóm chỉ đọc ảnh và nhãn trong quá trình kiểm tra. [Ghi chú xuất dữ liệu](hydrochoerus_hydrochaeris/README.roboflow.txt) · [Nguồn trên Roboflow](https://universe.roboflow.com/jardim-botnico-ufjf-rcgb8/hydrochoerus-hydrochaeris/dataset/1) · [Tệp nén của bộ dữ liệu ngoài](hydrochoerus_hydrochaeris.zip)
+Thư mục `data/hydrochoerus_hydrochaeris/` chứa bản xuất Roboflow v1 theo giấy phép CC BY 4.0. Ảnh nằm trong `train/images/`, nhãn tương ứng nằm trong `train/labels/`. Theo ghi chú xuất dữ liệu, ảnh được tự động chỉnh hướng và không áp dụng tăng cường dữ liệu. Nhóm chỉ đọc ảnh và nhãn trong quá trình kiểm tra. Ghi chú xuất dữ liệu (`hydrochoerus_hydrochaeris/README.roboflow.txt` sau khi giải nén) · [Nguồn trên Roboflow](https://universe.roboflow.com/jardim-botnico-ufjf-rcgb8/hydrochoerus-hydrochaeris/dataset/1) · [Tệp nén của bộ dữ liệu ngoài](hydrochoerus_hydrochaeris.zip)
 
 | Chỉ tiêu | Giá trị |
 |---|---:|
