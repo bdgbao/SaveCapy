@@ -412,10 +412,6 @@ Parameters / GFLOPs (640\,px, docs) & 11.2\,M / 28.6 & 32\,M / 110 & 3--4$\times
   \item Test mAP@0.5 changes by up to \textbf{0.019} between runs.
   \item \textbf{Gaps below about 0.02 cannot be told apart from noise.} Only two runs, so no reliable standard deviation.
 \end{itemize}
-\vspace{0.2em}
-\begin{alertblock}{A training pitfall}
-\scriptsize RT-DETR-L with the default \texttt{warmup\_bias\_lr}=0.1 collapsed on 25\% and 50\% data (validation mAP@0.5:0.95 $\approx$ 0.03--0.05 vs.\ $\approx$ 0.47 with $10^{-4}$). YOLOv8s kept the default; no control run.
-\end{alertblock}
 \end{column}
 \end{columns}
 \end{frame}
