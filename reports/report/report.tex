@@ -99,15 +99,9 @@ Bẫy ảnh (camera trap) thu thập dữ liệu về động vật hoang dã v�
 Về mặt thị giác máy tính, bài toán có các khó khăn dự kiến: che khuất bởi cỏ và nước, nhiều cá thể chồng lấn, con non kích thước nhỏ, dễ nhầm với đối tượng có hình dạng gần giống, và thay đổi miền ảnh (vườn thú, tự nhiên, ban đêm).
 
 \subsection{Phát biểu bài toán}
-\textbf{Đầu vào khi inference.} Ảnh màu $I$ có chiều cao $H$, chiều rộng $W$ và ba kênh RGB. Thư viện resize ảnh, chuyển thứ tự các chiều và chia giá trị pixel cho 255. Mạng nhận tensor số thực $X\in[0,1]^{B\times3\times H'\times W'}$, với $B$ là batch size (số ảnh trong mỗi batch). Kích thước $H'\times W'$ phụ thuộc mô hình và cách thêm padding (mục~\ref{sec:input-shapes}).
+\textbf{Đầu vào.} Một ảnh tĩnh RGB cao $H$ pixel, rộng $W$ pixel, có thể chứa từ 0 đến nhiều cá thể capybara.
 
-\textbf{Đầu ra sau postprocessing.} Với mỗi ảnh, \texttt{predict()} trả về một đối tượng \texttt{Results}. Mỗi hàng của \texttt{boxes.data} biểu diễn một dự đoán:
-\[
-(x_1,y_1,x_2,y_2,s,k),\qquad s\in[0,1],\quad k=0\ \text{(capybara)}.
-\]
-Trong ảnh gốc, $(x_1,y_1)$ và $(x_2,y_2)$ là góc trên trái và dưới phải của khung, tính bằng pixel từ góc trên trái ảnh. Trục $x$ hướng sang phải, trục $y$ hướng xuống. $s$ là confidence score. Với một lớp, nhóm viết gọn $\hat Y=\{(\hat b_i,\hat s_i)\}_{i=1}^{N}$, trong đó $\hat b_i$ là khung dự đoán và $N$ có thể bằng 0.
-
-\textbf{Đầu vào khi training.} Mỗi ảnh $I_j$ đi kèm tập $Y_j$ gồm các ground truth box (GT box). Từ $\mathcal D=\{(I_j,Y_j)\}_{j=1}^{K}$, nhóm học hàm phát hiện $f_\theta:I\mapsto\hat Y$. Khi inference, mô hình chỉ cần ảnh.
+\textbf{Đầu ra.} Mỗi cá thể được phát hiện có một khung bao (bounding box) và điểm tin cậy $s\in[0,1]$. Hai góc trên trái $(x_1,y_1)$ và dưới phải $(x_2,y_2)$ của khung được đo bằng pixel từ góc trên trái ảnh gốc, với $x$ tăng sang phải và $y$ tăng xuống dưới. Nếu không phát hiện cá thể nào, kết quả là tập rỗng.
 
 \subsection{Phạm vi}
 Đề tài giới hạn ở ảnh tĩnh và một lớp. Không gồm video, theo dõi đối tượng, đếm quần thể, triển khai thiết bị biên, phân loại nhiều loài và baseline zero-shot. Bẫy ảnh là ứng dụng hướng tới; chất lượng trên ảnh bẫy thật hoặc ảnh hồng ngoại chỉ được kết luận nếu tập đánh giá có loại ảnh này.
@@ -127,7 +121,13 @@ Phát hiện đối tượng có bốn hướng chính. \emph{Two-stage} (Faster
 
 Chi tiết cài đặt dưới đây đối chiếu với mã Ultralytics 8.4.226 (tag \texttt{v8.4.226}, commit \texttt{af210dc}), đúng phiên bản dùng để chạy thực nghiệm.
 
+\textbf{Từ 80 lớp COCO đến một lớp capybara.} Cả hai mô hình được huấn luyện trước trên 80 lớp của COCO, trong đó không có capybara. Vì mục tiêu là định vị từng cá thể của loài này, nhóm fine-tune hai mô hình với nhãn đã quy về một lớp \texttt{capybara} (mã $0$). Ultralytics điều chỉnh nhánh phân loại để mỗi khung ứng viên có một điểm capybara thay cho 80 điểm lớp. Số khung vẫn có thể lớn hơn một. Chẳng hạn, với ba con trong ảnh, đầu ra mong muốn là ba khung riêng biệt cùng mang mã $0$.
+
+\textbf{Quy ước khi suy luận.} Với từng ảnh, \texttt{predict()} chuyển ảnh thành tensor RGB số thực theo thứ tự (số ảnh, số kênh, chiều cao, chiều rộng) và chia giá trị pixel cho 255 để đưa về $[0,1]$. Sau hậu xử lý, cả hai mô hình trả về \texttt{boxes.data} kích thước $N\times6$. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ trên ảnh gốc, điểm tin cậy và mã lớp. $N$ là số khung còn lại sau lọc.
+
 \subsection{YOLOv8s}
+\textbf{Đầu vào.} Với \texttt{imgsz=256}, YOLOv8s giữ tỉ lệ ảnh và thêm đệm tối thiểu để hai chiều chia hết cho 32 (letterbox). Khi gọi \texttt{predict()} cho một ảnh FCU, tensor có dạng $1\times3\times256\times256$. Với ảnh cao 375 và rộng 500 pixel, tensor có dạng $1\times3\times192\times256$ (mục~\ref{sec:input-shapes}).
+
 \textbf{Pipeline.} Ảnh qua backbone (Conv, khối C2f, kết thúc bằng SPPF), neck hợp nhất đặc trưng hai chiều ở các tỉ lệ P3--P5, head tách rời nhánh khung và nhánh phân loại, sau đó giải mã khung rồi lọc ngưỡng và NMS \cite{jocher2023,ultradocs}.
 
 \begin{figure}[H]
@@ -196,9 +196,11 @@ $$
 $$
 được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia cho $T$.
 
-\textbf{Đầu ra khi inference.} Với một ảnh $256\times256$, tại mỗi vị trí, head sinh 64 giá trị cho bốn phân phối khoảng cách (mỗi cạnh 16 bin) và một logit lớp capybara. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Bốn kênh đầu là tâm, chiều rộng và chiều cao theo pixel trên ảnh sau preprocessing. Kênh thứ năm là điểm lớp sau sigmoid. Số vị trí thay đổi theo kích thước tensor đầu vào. Ultralytics lọc theo điểm, áp dụng NMS với ngưỡng IoU 0,7, giữ tối đa 300 khung và quy đổi hai góc về ảnh gốc khi gọi \texttt{predict()}.
+\textbf{Đầu ra.} Với ảnh $256\times256$, tại mỗi vị trí, head sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao \emph{tính bằng pixel trên ảnh đã thêm đệm}, cùng điểm lớp sau sigmoid. Số cột phụ thuộc kích thước đầu vào. Ultralytics chuyển khung sang dạng hai góc, lọc theo điểm và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 khung, trừ phần đệm và quy đổi tọa độ về ảnh gốc.
 
 \subsection{RT-DETR-L}
+\textbf{Đầu vào.} Với \texttt{imgsz=256}, RT-DETR-L đổi kích thước ảnh trực tiếp về $256\times256$ mà không thêm đệm. Cả ảnh FCU và ảnh $375\times500$ đều cho tensor $1\times3\times256\times256$. Ảnh chữ nhật vì thế bị thay đổi tỉ lệ.
+
 \textbf{Pipeline.} Ảnh qua backbone HGNetv2 (đặc trưng S3, S4, S5), hybrid encoder (AIFI trên S5 và CCFF hợp nhất đa tỉ lệ), chọn 300 query, decoder Transformer 6 lớp, và cho ra tập khung cùng lớp, không cần NMS \cite{zhao2024,rtdetrcode}.
 
 \begin{figure}[H]
@@ -240,7 +242,7 @@ Theo chiều từ trên xuống, CCFF tăng độ phân giải của đặc trư
 \paragraph{Một query thay đổi qua các lớp như thế nào?}
 Mỗi vị trí được chấm điểm và gắn với một khung đề xuất. Mô hình lấy 300 vị trí có điểm cao để khởi tạo các query và reference box. Trong một lớp decoder, self-attention trao đổi thông tin giữa các query. Deformable cross-attention lấy mẫu ở một số điểm quanh vùng tham chiếu trên các feature map đa tỉ lệ. Sau bước cập nhật đặc trưng, regression head tinh chỉnh khung để lớp sau tiếp tục xử lý.
 
-\textbf{Đầu ra khi inference.} Ở lớp decoder cuối, mỗi query có một logit lớp và một khung $(c_x,c_y,w,h)$ chuẩn hóa theo kích thước ảnh đưa vào mạng. Head áp dụng sigmoid cho điểm lớp rồi chọn các dự đoán có điểm cao nhất. Với một ảnh và một lớp, tensor trả về có dạng $1\times300\times6$, mỗi hàng gồm $(c_x,c_y,w,h,s,k)$. Khi gọi \texttt{predict()}, Ultralytics lọc theo điểm và chuyển khung sang hai góc tính bằng pixel trên ảnh gốc. RT-DETR-L không dùng NMS. Số 300 là số ứng viên trước lọc, không phải số cá thể trong ảnh.
+\textbf{Đầu ra.} Ở lớp decoder cuối, mỗi query dự đoán một khung và một logit lớp. Sau sigmoid và bước chọn top-$k$, tensor có dạng $1\times300\times6$. Mỗi hàng $(c_x,c_y,w,h,s,0)$ biểu diễn một ứng viên với \emph{tọa độ chuẩn hóa} trong $[0,1]$, điểm tin cậy và mã lớp. Tâm theo chiều ngang $c_x$ và chiều rộng $w$ được chuẩn hóa theo chiều rộng ảnh, còn $c_y$ và $h$ theo chiều cao ảnh. Ultralytics lọc 300 ứng viên theo điểm, chuyển khung sang dạng hai góc và nhân tọa độ $x$ với $W$, $y$ với $H$ để thu được đơn vị pixel trên ảnh gốc. RT-DETR-L không dùng NMS.
 
 \textbf{Hungarian matching (one-to-one).} Với $M$ ground truth box và $\sigma(i)$ là query ghép với khung $i$:
 $$
@@ -310,7 +312,7 @@ Ví dụ, trên ảnh $256\times256$ pixel, dòng nhãn \texttt{0 0.5 0.5 0.5 0.
 
 \subsection{Các bước chuẩn bị}
 \begin{enumerate}[leftmargin=1.5em]
-\item \textbf{Gộp lớp.} Bản xuất gốc có hai lớp: \texttt{capybara} (7.884 khung) và \texttt{15} (1.036 khung). Sau khi xem 30 ảnh mang nhãn \texttt{15} và thấy là chuột lang nước, hai lớp được gộp thành một lớp \texttt{capybara}. Hạn chế: chỉ xem 30/1.036 khung (khoảng 3\%).
+\item \textbf{Gộp lớp.} Sau khi kiểm tra, nhóm nhận thấy cả hai nhãn \texttt{capybara} và \texttt{15} đều chỉ capybara nên gộp chúng thành một lớp duy nhất là \texttt{capybara}.
 \item \textbf{Khử trùng lặp.} Có 145 cặp ảnh giống hệt từng byte trong tập train; 132 ảnh validation và 40 ảnh test nghi là biến thể của ảnh huấn luyện (cùng tên gốc, khác hậu tố Roboflow).
 \item \textbf{Chia lại theo nhóm} (seed 42): gộp ảnh cùng tên gốc, đưa toàn bộ ảnh từ một trạm bẫy ảnh đã nhận diện vào huấn luyện, rà thêm bằng tương quan ảnh xám thu nhỏ (có xét ảnh lật ngang, ngưỡng 0,95). Ở hai tập validation và test, nhóm chỉ giữ một ảnh cho mỗi tên gốc.
 \end{enumerate}
@@ -372,7 +374,7 @@ Quan sát bằng mắt trên khoảng 20 ảnh khó (không phải khảo sát c
 \end{itemize}
 
 \subsection{Độ đo}
-Độ khớp giữa predicted box $\hat b$ và ground truth box $b$ là
+Độ khớp giữa predicted box $\hat b$ và ground truth box (GT box) $b$ là
 \[
 \mathrm{IoU}(\hat b,b)=\frac{|\hat b\cap b|}{|\hat b\cup b|}.
 \]
