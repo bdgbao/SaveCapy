@@ -704,6 +704,8 @@ Với YOLOv8s ở mức 100\%, IoU trên ảnh 16 tăng từ 0,498 lên 0,827. V
 Kết quả đối chiếu cho thấy phạm vi gán nhãn có thể làm thay đổi quyết định ghép tại cùng ngưỡng IoU. Do nhãn được hiệu đính sau khi xem dự đoán, nhóm giữ kết quả gốc làm cơ sở so sánh hai mô hình. Lần đối chiếu này chỉ đánh giá các dự đoán tại $c^*$ và chưa tính lại mAP bằng \texttt{val()}.
 
 \subsection{Ứng dụng minh họa}
+Mã nguồn và hướng dẫn cài đặt ứng dụng được cung cấp trên GitHub tại \url{https://github.com/bdgbao/SaveCapy}.
+
 Ứng dụng sử dụng Tkinter để hiển thị kết quả phát hiện capybara trên ảnh tĩnh. Môi trường thử nghiệm gồm Python 3.12 với Tcl/Tk, PyTorch 2.11.0, torchvision 0.26.0, Ultralytics 8.4.226, Pillow 13.0.0 và GPU NVIDIA GeForce RTX 5050 Laptop. Hướng dẫn cài đặt trong README hỗ trợ CUDA 12.8 hoặc CPU.
 
 \textbf{Tệp trọng số và cấu hình triển khai.} Gói \texttt{SaveCapy-checkpoints.zip} được bàn giao riêng và cần đặt trong thư mục \texttt{demo/}. Từ thư mục gốc của dự án, chạy lệnh sau trong PowerShell để cài đặt sáu tệp trọng số. Trình cài đặt chỉ trích xuất các tệp \texttt{best.pt}, tránh ghi đè mã nguồn hiện tại bằng phiên bản cũ trong gói.
@@ -736,8 +738,15 @@ Chức năng \emph{Chọn ảnh} thực hiện suy luận với sáu cấu hình
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{../../data/demo_results/grid_8.png}
-\caption{Lưới kết quả $2\times3$ của ứng dụng minh họa trường hợp nhận nhầm đồ chơi là capybara. Hàng trên hiển thị dự đoán của YOLOv8s, hàng dưới của RT-DETR-L. Ba cột từ trái sang phải tương ứng với 25\%, 50\% và 100\% dữ liệu huấn luyện. Số trên mỗi bounding box là điểm tin cậy của dự đoán.}
+\includegraphics[width=.90\linewidth]{../../data/demo_results/grid_8.png}
+\caption{Một số cấu hình nhận nhầm đồ chơi là capybara. Hàng trên là YOLOv8s, hàng dưới là RT-DETR-L. Ba cột từ trái sang phải tương ứng với 25\%, 50\% và 100\% dữ liệu huấn luyện.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth]{../../data/demo_results/grid_fcu_217.png}
+\caption{Đàn capybara gồm sáu cá thể đứng sát nhau trong ảnh 217 của tập kiểm thử FCU. Với ngưỡng tin cậy riêng của từng checkpoint và IoU $\ge 0{,}5$, cả sáu cấu hình đều phát hiện đúng cả sáu cá thể (6 TP, 0 FP, 0 FN).}
+\label{fig:demo-herd}
 \end{figure}
 
 %% ================= 5 =================
