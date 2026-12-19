@@ -39,8 +39,8 @@
 \node[unit] (mem) at (10,-1.25) {1.344 vị trí\\256 kênh};
 \draw[flow] (f)--(mem);
 \node[unit] (q) at (10,-3.8) {Top 300\\khởi tạo query};
-\node[fusion] (dec) at (5.7,-3.8) {Decoder $\times 6$\\tinh chỉnh khung};
-\node[unit] (out) at (0,-3.8) {Khung và điểm lớp};
+\node[fusion] (dec) at (5.7,-3.8) {Decoder $\times 6$\\tinh chỉnh vị trí};
+\node[unit] (out) at (0,-3.8) {Bounding box\\và điểm lớp};
 \draw[flow] (mem)--(q);\draw[flow] (q)--(dec);\draw[flow] (dec)--(out);
 \draw[flow] (mem.south west) -- (dec.north east);
 \end{tikzpicture}}
