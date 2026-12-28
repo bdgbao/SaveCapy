@@ -4,11 +4,13 @@
 
 | Phần | Slide | Nguồn dữ liệu |
 |---|---:|---|
-| [1. Kiểm thử FCU](experiments/01_fcu/) | 15 | Cột dataset = capybara trong [metrics.csv](repeat/metrics.csv) |
-| [2. Đánh giá ngoài](experiments/02_external/) | 16 | Cột dataset = hydrochoerus_hydrochaeris |
-| [3. Chất lượng và chi phí](experiments/03_cost/) | 17 | [1.200 lần đo](repeat/latency_raw.csv) |
-| [4. Độ ổn định](beyond_analysis/01_repeatability/) | 18 | Lượt 1 và lượt 2, đối chứng warmup |
-| [5. Phân tích lỗi](beyond_analysis/02_errors/) | 19 | [FP và FN theo khung](repeat/capybara_box_errors.csv) |
+| [Quá trình huấn luyện](repeat/validation.png) | 15 | [mAP50–95 validation qua 60 epoch](repeat/train_times.csv) |
+| [1. Kiểm thử FCU](experiments/01_fcu/) | 16 | Cột dataset = capybara trong [metrics.csv](repeat/metrics.csv) |
+| [2. Đánh giá ngoài](experiments/02_external/) | 17 | Cột dataset = hydrochoerus_hydrochaeris |
+| [F1 tại ngưỡng validation](repeat/RESULTS.md) | 18 | Cột f1 của cả ba tập trong metrics.csv |
+| [3. Chất lượng và chi phí](experiments/03_cost/) | 19 | [1.200 lần đo](repeat/latency_raw.csv) |
+| [4. Độ ổn định](beyond_analysis/01_repeatability/) | 20 | Lượt 1 và lượt 2, đối chứng warmup |
+| [5. Phân tích lỗi](beyond_analysis/02_errors/) | 21 | [FP và FN theo khung](repeat/capybara_box_errors.csv) |
 
 ## Tái tạo hình từ kết quả đã lưu
 
@@ -18,7 +20,7 @@ Chạy từ thư mục gốc, dùng môi trường trong [README](../README.md#d
 experiment/.venv/Scripts/python.exe experiment/make_figures.py
 ```
 
-Lệnh trên tạo năm biểu đồ thực nghiệm và [Hình 7](../reports/report/chart_map.png). [Phiên bản nhãn đi kèm CSV lỗi](repeat/error_labels.txt) chọn khung ảnh 16 trong [mã đối chiếu](pipeline/label_versions.py) ngay cả khi ZIP đã được hiệu đính. Kết quả chính dùng 20, 80, 88 và 77 khung theo kích thước. Phiên bản mới có 20, 79, 89 và 77. Trên nhãn gốc, tỉ lệ bỏ sót ở nhóm 2–10% lần lượt là 36/80 và 18/80 khi dùng đủ dữ liệu.
+Lệnh trên tạo bảy biểu đồ, gồm [Hình 7](repeat/validation.png) và [Hình 8](../reports/report/chart_map.png), cùng hai CSV. [Đối chiếu từng khung](repeat/paired_detections.csv) dùng tên ảnh và chỉ số khung chuẩn để so sánh hai tập FN. [Khung nhỏ ở mức 100%](repeat/small_boxes_100.csv) liệt kê số khung dưới 2% diện tích ảnh cùng số FN theo ảnh. [Phiên bản nhãn đi kèm CSV lỗi](repeat/error_labels.txt) chọn khung ảnh 16 trong [mã đối chiếu](pipeline/label_versions.py) ngay cả khi ZIP đã được hiệu đính. Kết quả chính dùng 20, 80, 88 và 77 khung theo kích thước. Phiên bản mới có 20, 79, 89 và 77. Trên nhãn gốc, tỉ lệ bỏ sót ở nhóm 2–10% lần lượt là 36/80 và 18/80 khi dùng đủ dữ liệu.
 
 ## Tái tạo Bảng 13 và lưới ảnh 632
 
@@ -75,8 +77,8 @@ $python = "experiment/.venv/Scripts/python.exe"
 
 - Train tạo sáu thư mục theo mẫu `experiment/<model>/runs/repeat/train_N/`. Mỗi lượt khởi tạo lại từ COCO.
 - Eval chọn ngưỡng trên validation, chấm test và bộ ngoài, xuất ảnh xếp hạng và đo tốc độ. Các ảnh xếp hạng dùng confidence 0,25, khác ngưỡng chấm Precision/Recall.
-- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md) và [thời gian 60 epoch](repeat/train_times.csv).
-- Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng năm biểu đồ và Hình 7.
+- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md) và [thời gian và mAP xác thực của 60 epoch](repeat/train_times.csv).
+- Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng bảy biểu đồ và hai CSV phân tích lỗi.
 
 ### 4. Đối chứng lượt đầu
 

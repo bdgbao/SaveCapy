@@ -77,7 +77,7 @@ $$
 
 $\rho$ là khoảng cách giữa hai tâm, $D$ là đường chéo của box nhỏ nhất bao cả hai.
 
-**Distribution Focal Loss** [11]: với khoảng cách thật $y$ nằm giữa hai bin $y_l \le y < y_l + 1$, $S_i$ là xác suất bin $i$:
+**Distribution Focal Loss** [11]: khoảng cách từ điểm tham chiếu đến mỗi cạnh được tính theo đơn vị bước lưới. Với 16 bin, Ultralytics chặn mục tiêu $y$ trong $[0;14{,}99]$. Như vậy, $y_l=\lfloor y\rfloor$ và $y_l+1$ đều thuộc khoảng chỉ số từ 0 đến 15. Gọi $S_i$ là xác suất bin $i$.
 
 $$
 \mathrm{DFL} = -\left[(y_l + 1 - y)\log S_{y_l} + (y - y_l)\log S_{y_l+1}\right]
@@ -120,6 +120,7 @@ $$
 U(\hat{X}) = \lVert P(\hat{X}) - C(\hat{X}) \rVert
 $$
 
+- **Cách triển khai trong Ultralytics.** Mục tiêu phân loại cho cặp đã ghép là IoU, để điểm cao phản ánh định vị tốt. Khi suy luận ở 256 × 256, mô hình xếp hạng 1.344 vị trí theo logit lớp capybara, lấy đặc trưng và khung tham chiếu của 300 vị trí đầu. Mô hình không tính trực tiếp $U$ khi xếp hạng.
 - **Decoder:** 6 lớp, có auxiliary head, tinh chỉnh dần box. Có thể bớt số lớp khi suy luận để tăng tốc mà không huấn luyện lại.
 
 ### 3.3 Ghép cặp một–một (Hungarian)
@@ -129,6 +130,15 @@ $$
 $$
 
 $M$ là số box thật, $\sigma(i)$ là query ghép với box $i$; $C_{cls}$ là chi phí phân loại dạng focal. Query không được ghép là "không có đối tượng".
+
+Với $p$ là xác suất của lớp chuẩn, đặt $\alpha_m=0{,}25$, $\gamma_m=2$, $\varepsilon=10^{-8}$. Ultralytics lấy chi phí dương trừ chi phí âm.
+
+$$
+C_{cls}=-\alpha_m(1-p)^{\gamma_m}\log(p+\varepsilon)
++(1-\alpha_m)p^{\gamma_m}\log(1-p+\varepsilon).
+$$
+
+Chi phí GIoU trong mã là $2(1-\mathrm{GIoU})$. Bỏ hằng số $2M$ trong tổng không đổi nghiệm ghép.
 
 ### 3.4 Loss
 
@@ -151,6 +161,10 @@ $$
 L1 và GIoU chỉ tính trên cặp đã ghép, chia cho số box thật. Tổng loss còn gồm cùng các thành phần trên cho output encoder, các lớp decoder trung gian (auxiliary) và nhánh denoising.
 
 > Ultralytics 8.4.226 dùng α = 0,25 và γ = 1,5 cho VFL (`use_vfl=True`). Chi phí ghép Hungarian dùng γ = 2,0.
+
+### 3.5 Huấn luyện khử nhiễu
+
+Mỗi nhóm query phụ xuất phát từ bản sao nhãn chuẩn. Query dương học khôi phục khung sau khi thêm nhiễu tọa độ. Query âm chịu nhiễu mạnh hơn và học dự đoán nền. Với một lớp, chọn lại ngẫu nhiên mã lớp vẫn cho mã 0. Mặt nạ chú ý cách ly các nhóm và ngăn query chính đọc các query phụ. Các cặp được biết trước cung cấp tín hiệu học bổ sung khi ghép Hungarian còn thay đổi. Nhánh này chỉ chạy khi huấn luyện.
 
 ## 4. Khác biệt chính
 

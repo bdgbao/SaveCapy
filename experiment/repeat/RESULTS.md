@@ -42,7 +42,7 @@ Train lấy thời gian tích lũy đến cuối epoch 10. Đo predict batch 1 t
 
 [evaluation_gpu.csv](evaluation_gpu.csv) ghi nhận nguồn AC ở 30/30 lần lấy mẫu, nhiệt độ GPU tối đa 87 °C.
 
-[Thời gian tích lũy từng epoch](train_times.csv) · [Đối chiếu ảnh 16 của lượt công bố](label16_comparison.csv)
+[Thời gian và mAP50–95 validation từng epoch](train_times.csv) · [Đối chiếu ảnh 16 của lượt công bố](label16_comparison.csv)
 
 [Chỉ số và SHA-256](metrics.csv) · [Thời gian chi tiết](latency.csv) · [Dữ liệu đo](latency_raw.csv)
 

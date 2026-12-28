@@ -1,6 +1,6 @@
 # Tự kiểm tra theo tiêu chí và chuẩn bị hỏi đáp
 
-Bản ôn tập theo [báo cáo](../reports/report/report.pdf) và [23 slide](../reports/slides/slides.pdf). Các con số trong cột thứ hai là trọng số tiêu chí, không phải điểm chấm.
+Bản ôn tập theo [báo cáo](../reports/report/report.pdf) và [25 slide](../reports/slides/slides.pdf). Các con số trong cột thứ hai là trọng số tiêu chí, không phải điểm chấm.
 
 Xem thêm [lời thoại và câu hỏi chi tiết](08_kich_ban_thuyet_trinh.md).
 
@@ -14,10 +14,10 @@ Xem thêm [lời thoại và câu hỏi chi tiết](08_kich_ban_thuyet_trinh.md)
 | 3. Phương pháp | 30 | §2, slide 7–11 | Gán nhãn, loss, NMS, khởi tạo từ COCO |
 | 4.1 Dữ liệu | 10 | §3.1–3.5, slide 12–13 | Chia nhóm, nhãn ảnh 16, ảnh âm tính |
 | 4.2 Độ đo | 10 | §3.6, slide 14 | Ngưỡng F1, IoU ghép và NMS |
-| 4.3 Kết quả | 5 | §4.1–4.7, slide 15–20 | Độ biến thiên, chi phí và lỗi |
-| 4.4 Demo | 5 | §4.8–4.9, slide 21 | Thử ảnh 632, xuất lưới PNG, giải thích mã đánh giá |
-| 5. Kết luận | 5 | §5, slide 22 | Ưu điểm, hạn chế và giới hạn của hai lần chạy |
-| 6. Slide | 5 | 23 trang | Phân biệt số đo tại máy với số tham khảo COCO |
+| 4.3 Kết quả | 5 | §4.1–4.7, slide 15–22 | Độ biến thiên, chi phí và lỗi |
+| 4.4 Demo | 5 | §4.8–4.9, slide 23 | Thử ảnh 632, xuất lưới PNG, giải thích mã đánh giá |
+| 5. Kết luận | 5 | §5, slide 24 | Ưu điểm, hạn chế và giới hạn của hai lần chạy |
+| 6. Slide | 5 | 25 trang | Phân biệt số đo tại máy với số tham khảo COCO |
 | 7. Hỏi đáp | 5 | Mục 2 | Trả lời theo phiên bản nhãn đã công bố |
 
 ## 2. Câu hỏi dự kiến và ý trả lời
@@ -34,7 +34,13 @@ Dùng kết quả chính của lượt 2, trừ khi câu hỏi yêu cầu đối
 
 **Vì sao chưa thể kết luận mô hình nào thắng trên FCU?** Ở mức 100%, mAP50–95 là 0,527 và 0,528. Hai lượt cùng seed chưa đủ đánh giá độ ổn định của chênh lệch nhỏ. Trên bộ ngoài RT-DETR-L có mAP50–95 cao hơn ở cả ba mức trong cả hai lượt.
 
-**Lượng dữ liệu ảnh hưởng thế nào?** Từ 25% lên 100%, mAP@0.5:0.95 trên test tăng khoảng 0,045 (YOLOv8s) và 0,040 (RT-DETR-L). Cần thận trọng: mức 50% và 100% có thêm 470 ảnh trạm bẫy ảnh mà 25% không có, trong khi test không có loại ảnh này.
+**Vì sao chọn epoch tốt nhất theo mAP rồi lại tối ưu F1?** Fitness bằng mAP50–95 validation giúp chọn checkpoint qua nhiều mức IoU. F1 giúp chọn ngưỡng cho checkpoint đó. Cả hai bước đều dùng validation. Ở 100%, hai mô hình đạt cực đại tại epoch cuối, chưa đủ bằng chứng đã hội tụ.
+
+**F1 trên hai tập cho thấy gì?** Ở lượt 2, F1 cao hơn thuộc về RT-DETR-L trên FCU test và YOLOv8s trên bộ ngoài ở cả ba mức. Trên bộ ngoài, YOLOv8s có ít hơn 74 FP và nhiều hơn 40 FN ở mức 100%.
+
+**Chênh lệch 30 TP có nghĩa gì?** Ở 100% trên FCU test, 190 khung cả hai cùng phát hiện đúng, 34 chỉ RT-DETR-L phát hiện đúng, 4 chỉ YOLOv8s phát hiện đúng và 37 cả hai cùng bỏ sót. Có 17/20 khung nhỏ nằm trong ba ảnh đông cá thể.
+
+**Lượng dữ liệu ảnh hưởng thế nào?** Từ 25% lên 100%, mAP@0.5:0.95 trên test tăng khoảng 0,046 (YOLOv8s) và 0,040 (RT-DETR-L). Cùng 10 epoch, số lô tăng từ 980 qua 1.950 đến 3.890. Số bước tối ưu tăng theo. Mức 50% và 100% có thêm 470 ảnh trạm bẫy ảnh mà 25% không có, trong khi test không có loại ảnh này.
 
 **Sai ở đâu?** Khi dùng toàn bộ tập train, YOLOv8s và RT-DETR-L bỏ sót 19/20 và 13/20 cá thể nhỏ dưới 2% diện tích ảnh. Với nhóm ít nhất 4 con, số bỏ sót là 41/88 và 25/88. Chưa tách được ảnh hưởng riêng của kích thước và mật độ.
 

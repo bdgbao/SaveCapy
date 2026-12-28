@@ -12,4 +12,4 @@ tectonic reports/report/report.tex
 tectonic reports/slides/slides.tex
 ```
 
-Các hình đã có trong Git. Để dựng lại năm biểu đồ, Hình 7, Bảng 13 và lưới ảnh 632 của slide 21, xem [hướng dẫn thực nghiệm](../experiment/README.md). Sau khi giải nén FCU, lệnh `experiment/.venv/Scripts/python.exe reports/slides/make_figures.py` tạo hình minh họa đầu vào của slide 6. Biên dịch lại cả hai PDF sau khi cập nhật các hình dùng chung.
+Các hình đã có trong Git. Để dựng lại bảy biểu đồ (gồm Hình 7 và 8), hai bảng phân tích lỗi, Bảng 13 và lưới ảnh 632 của slide 23, xem [hướng dẫn thực nghiệm](../experiment/README.md). Sau khi giải nén FCU, lệnh `experiment/.venv/Scripts/python.exe reports/slides/make_figures.py` tạo hình minh họa đầu vào của slide 6. Biên dịch lại cả hai PDF sau khi cập nhật các hình dùng chung.

@@ -37,7 +37,7 @@ for name in ("YOLOv8","RT-DETR"):
             lines.append(f"| [{name}]({picture}) | {pct}% | {r['dataset']} | " + " | ".join(f"{v:.4f}" for v in values)+" |")
         epochs = read(folder / "results.csv")
         assert [int(r["epoch"]) for r in epochs] == list(range(1, 11))
-        history.extend((name, pct, r["epoch"], r["time"]) for r in epochs)
+        history.extend((name, pct, r["epoch"], r["time"], r["metrics/mAP50-95(B)"]) for r in epochs)
         seconds = float(epochs[-1]["time"])
         observations = subset(timing)
         assert len({(r["repeat"],r["image"]) for r in observations})==200
@@ -46,14 +46,14 @@ for name in ("YOLOv8","RT-DETR"):
         speed.append(f"| {name} | {pct}% | {seconds:.1f} | {statistics.median(infer):.2f} | {infer[189]*.95+infer[190]*.05:.2f} | {wall:.2f} |")
 with (out / "train_times.csv").open("w", newline="", encoding="utf8") as stream:
     writer = csv.writer(stream, lineterminator="\n")
-    writer.writerow(["model", "percent", "epoch", "elapsed_seconds"])
+    writer.writerow(["model", "percent", "epoch", "elapsed_seconds", "val_map50_95"])
     writer.writerows(history)
 lines += speed
 for filename in ("telemetry.csv","evaluation_gpu.csv"):
     records = read(out / filename)
     ac = sum(r["AC"]=="1" for r in records)
     lines.extend(["",f"[{filename}]({filename}) ghi nhận nguồn AC ở {ac}/{len(records)} lần lấy mẫu, nhiệt độ GPU tối đa {max(int(r['temp_C']) for r in records)} °C."])
-lines.extend(["", "[Thời gian tích lũy từng epoch](train_times.csv) · [Đối chiếu ảnh 16 của lượt công bố](label16_comparison.csv)", "", "[Chỉ số và SHA-256](metrics.csv) · [Thời gian chi tiết](latency.csv) · [Dữ liệu đo](latency_raw.csv)", "",
+lines.extend(["", "[Thời gian và mAP50–95 validation từng epoch](train_times.csv) · [Đối chiếu ảnh 16 của lượt công bố](label16_comparison.csv)", "", "[Chỉ số và SHA-256](metrics.csv) · [Thời gian chi tiết](latency.csv) · [Dữ liệu đo](latency_raw.csv)", "",
               "Xem [hướng dẫn tái lập](../README.md) để chuẩn bị đúng phiên bản nhãn và thư mục train mới trước khi chạy.", "", "```powershell",
               "experiment/.venv/Scripts/python.exe experiment/pipeline/repeat_train.py",
               "experiment/.venv/Scripts/python.exe experiment/pipeline/repeat_eval.py",

@@ -1,0 +1,7 @@
+image,total_boxes,small_boxes,yolo_small_fn,rtdetr_small_fn
+180_jpg.rf.2f36dd4846c57c2623e5b8805abb964a,3,1,0,0
+212_jpg.rf.03d14e96c3d996f146231c92b2cbadc4,9,9,9,5
+243_jpg.rf.e7e32bc7fc433aa22a835625888d7d16,2,1,1,0
+304_jpg.rf.b88ca1f0c9d509fd81787ecf48168648,6,5,5,5
+321_jpg.rf.1a8b0fe5ae4f9bb802551633a3cb419e,7,3,3,3
+508_jpg.rf.1a58c8aac7eb5eab68bf0ba36f341016,1,1,1,0

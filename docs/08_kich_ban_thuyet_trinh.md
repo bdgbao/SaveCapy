@@ -1,6 +1,6 @@
 # SaveCapy | Kịch bản thuyết trình và hỏi đáp
 
-Lời thoại dưới đây dành cho phần RT-DETR-L, dữ liệu, độ đo và demo (slide 9–14 và 21 trong tổng số 23 slide). Phần này khoảng 5–6 phút, chưa tính thời gian mở ứng dụng. Các câu trong ngoặc vuông là gợi ý thao tác.
+Lời thoại dưới đây dành cho phần RT-DETR-L, dữ liệu, độ đo và demo (slide 9–14 và 23 trong tổng số 25 slide). Phần này khoảng 5–6 phút, chưa tính thời gian mở ứng dụng. Các câu trong ngoặc vuông là gợi ý thao tác.
 
 ## 1. Lời thuyết trình
 
@@ -12,7 +12,7 @@ Lời thoại dưới đây dành cho phần RT-DETR-L, dữ liệu, độ đo v
 
 RT-DETR-L tiếp cận bài toán bằng cách dự đoán một tập các đối tượng. Đầu tiên, mạng HGNetv2 trích xuất đặc trưng ở ba tỉ lệ. Bộ mã hóa kết hợp thông tin về toàn cảnh với chi tiết ở từng vùng ảnh.
 
-Từ đó, mô hình chọn 300 ứng viên, gọi là các query. Có thể hình dung mỗi query là một vị trí dành cho một dự đoán. Qua sáu lớp giải mã, mô hình điều chỉnh khung và điểm tin cậy. Cuối cùng, ứng dụng chỉ hiển thị những khung đạt ngưỡng.”
+Ở đầu vào 256 × 256, mô hình chọn 300 vị trí có điểm lớp cao nhất trong 1.344 vị trí để khởi tạo query. Có thể hình dung mỗi query là một vị trí dành cho một dự đoán. Qua sáu lớp giải mã, mô hình điều chỉnh khung và điểm tin cậy. Cuối cùng, ứng dụng chỉ hiển thị những khung đạt ngưỡng.”
 
 ### Trang 10 · RT-DETR-L học như thế nào? · 45 giây
 
@@ -22,7 +22,7 @@ Từ đó, mô hình chọn 300 ứng viên, gọi là các query. Có thể hì
 
 Sau khi ghép, mô hình học từ ba tín hiệu. Varifocal Loss giúp điểm tin cậy phản ánh chất lượng định vị. L1 đo sai lệch tọa độ. GIoU đánh giá mức độ khớp về hình học, kể cả khi hai khung chưa giao nhau.
 
-Cách học một–một giúp hạn chế dự đoán trùng, nên RT-DETR-L có thể suy luận mà không cần bước lọc NMS.”
+Trong lúc huấn luyện, các query phụ học khôi phục khung bị làm nhiễu hoặc loại các mẫu nhiễu mạnh. Khi dự đoán, mô hình bỏ nhánh phụ này. Cách học một–một giúp hạn chế dự đoán trùng, nên RT-DETR-L có thể suy luận mà không cần bước lọc NMS.”
 
 ### Trang 11 · Vì sao chọn hai mô hình? · 25 giây
 
@@ -54,7 +54,13 @@ Ví dụ, RT-DETR-L ở mức 100% trả về 257 khung trên FCU, trong đó 22
 
 **Câu chuyển sang phần kết quả** — “Với các độ đo này, mời thầy và các bạn xem liệu hai mô hình có mAP gần nhau thì có bỏ sót số lượng cá thể giống nhau hay không.”
 
-### Trang 21 · Demo trực tiếp · 60–75 giây
+### Gợi ý chuyển ý cho người trình bày kết quả ở trang 15–22
+
+- **Trang 15.** Cả hai mô hình đạt mAP xác thực tốt nhất ở epoch 10 khi dùng toàn bộ dữ liệu. Nhóm chưa thể kết luận mô hình đã hội tụ. Cùng 10 epoch, số lô xử lý ở ba mức là 980, 1.950 và 3.890.
+- **Trang 16–18.** Chênh lệch mAP50–95 trên FCU ở mức 100% rất nhỏ. Khi giữ ngưỡng từ validation, F1 của RT-DETR-L cao hơn trên FCU, còn YOLOv8s cao hơn trên tập ngoài. F1 phản ánh một ngưỡng, còn mAP tổng hợp nhiều mức Recall.
+- **Trang 19–22.** Đối chiếu cùng nhãn cho thấy 34 khung chỉ RT-DETR-L phát hiện đúng và 4 khung chỉ YOLOv8s phát hiện đúng. Trong 20 khung nhỏ, 17 nằm ở ba ảnh 212, 304 và 321, nên khó tách tác động của kích thước khỏi mật độ.
+
+### Trang 23 · Demo trực tiếp · 60–75 giây
 
 [Trước giờ trình bày, mở ứng dụng và thử một ảnh. Lưới hiển thị lần lượt sáu cấu hình.]
 
@@ -67,7 +73,7 @@ experiment/.venv/Scripts/python.exe demo/demo.py
 3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt IoU khoảng 0,758. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
 4. [Lưu bảng PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và xem ô RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với điểm khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh nền và các vật thể dễ nhầm.”
 
-**Câu chốt** — “Ở mức 100% trên FCU, RT-DETR-L tìm thêm 30 cá thể nhưng báo nhầm thêm 14 khung. Với ảnh đàn đông, em sẽ ưu tiên giảm bỏ sót và để người kiểm tra lại. Khi cần duyệt nhanh nhiều ảnh, YOLOv8s có lợi thế tốc độ.”
+**Câu chốt** — “Ở mức 100% trên FCU, RT-DETR-L có tổng số TP cao hơn 30 và số FP cao hơn 14 so với YOLOv8s. Với ảnh đàn đông, em sẽ ưu tiên giảm bỏ sót và để người kiểm tra lại. Khi cần duyệt nhanh nhiều ảnh, YOLOv8s có lợi thế tốc độ.”
 
 Ảnh dùng trực tiếp từ thư mục dự án
 

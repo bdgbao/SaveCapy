@@ -186,9 +186,9 @@ Predictions are matched to ground truth in order of decreasing confidence, one-t
   \begin{itemize}\setlength\itemsep{0.25em}
     \item $\mathcal L_{cls}$: binary cross-entropy on the class score.
     \item $\mathcal L_{box}$: CIoU, which penalises poor overlap, centre distance and aspect ratio \cite{zheng2020}.
-    \item $\mathcal L_{dfl}$: Distribution Focal Loss, which refines each box edge as a distribution over positions \cite{li2020}.
+    \item $\mathcal L_{dfl}$: Distribution Focal Loss clips each distance to $[0,14.99]$ grid units and interpolates between adjacent bins \cite{li2020}.
   \end{itemize}
-  \item \textbf{Consequence.} Several positive predictions per animal is by design, so duplicates must be removed with NMS at inference.
+  \item \textbf{Consequence.} Several locations can predict the same animal. NMS suppresses duplicates at inference.
 \end{itemize}
 \end{frame}
 
@@ -208,7 +208,7 @@ Predictions are matched to ground truth in order of decreasing confidence, one-t
 \begin{flushleft}
 \begin{itemize}\setlength\itemsep{0.5em}
   \item \textbf{Hybrid encoder} \cite{zhao2024}: self-attention on the coarsest feature map only (AIFI) gives global context cheaply; convolutional blocks (CCFF) then fuse the scales.
-  \item \textbf{Queries:} 300 object queries start from the most confident encoder features. A Transformer decoder refines them layer by layer \cite{carion2020}; each query outputs one box and one class.
+  \item \textbf{Query selection.} Training ties the class score to box IoU. At inference, the model ranks 1,344 encoder positions by class logit and passes the top 300 to the decoder \cite{carion2020}.
   \item \textbf{No NMS:} one query is trained to own one animal, which discourages duplicate detections.
   \item \textbf{Size:} 32\,M parameters, 110 GFLOPs (at 640\,px) \cite{zhao2024}.
 \end{itemize}
@@ -217,14 +217,14 @@ Predictions are matched to ground truth in order of decreasing confidence, one-t
 
 \begin{frame}{RT-DETR-L (2/2): how it learns}
 \begin{itemize}\setlength\itemsep{0.6em}
-  \item \textbf{One-to-one assignment (Hungarian matching)} \cite{zhao2024}. Each ground-truth box is paired with exactly one query by minimising a cost made of classification, L1 box distance and GIoU. Unmatched queries are trained to say ``no object''.
+  \item \textbf{Hungarian matching} \cite{zhao2024} assigns one query per labelled box. The cost is $2C_{\rm cls}+5L_1+2(1-\mathrm{GIoU})$. The focal cost $C_{\rm cls}$ is the positive cost minus the negative cost ($\alpha=0.25$, $\gamma=2$).
   \item \textbf{Loss} $=\mathcal L_{VFL}+5\,\mathcal L_{L1}+2\,\mathcal L_{GIoU}$:
   \begin{itemize}\setlength\itemsep{0.25em}
     \item $\mathcal L_{VFL}$: Varifocal loss; the class target is the box's IoU, so confidence reflects localisation quality \cite{zhang2021}.
     \item $\mathcal L_{L1}$, $\mathcal L_{GIoU}$: box distance and overlap on matched pairs \cite{rezatofighi2019}.
   \end{itemize}
-  \item The total loss also covers intermediate decoder layers, the encoder output and a denoising branch.
-  \item \textbf{Consequence.} One-to-one matching discourages duplicate predictions. RT-DETR-L runs without NMS.
+  \item \textbf{Training only.} Extra queries learn to restore perturbed boxes or reject stronger noise. An attention mask prevents the main queries from reading these targets.
+  \item The encoder and intermediate decoder layers also receive supervision.
 \end{itemize}
 \end{frame}
 
@@ -341,12 +341,25 @@ Latency, training time & Median ms per image and seconds per training run & Prac
 \end{tabular}
 
 \vspace{0.5em}
-\scriptsize Precision and recall use the confidence threshold that maximises F1 on \emph{validation}, then fixed for test and external sets; thresholds of the two models are not comparable.
+\scriptsize We maximise $F_1=2TP/(2TP+FP+FN)$ on validation for each checkpoint. We keep that threshold fixed on FCU test and Hydrochoerus.
 \end{frame}
 
 % ============================ 7. EXPERIMENTS ========================================
 \section{Experiments}
-\begin{frame}{Results (1/3): in-domain test set}
+\begin{frame}{Training and checkpoint selection}
+\centering
+\includegraphics[width=.85\linewidth]{../../experiment/repeat/validation.png}
+
+{\scriptsize Run 2. Rings mark peak validation mAP50--95, the criterion for selecting each checkpoint.}
+\begin{flushleft}\footnotesize
+\begin{itemize}\setlength\itemsep{0.22em}
+  \item Both models peaked at epoch 10 with all training data. Longer runs would help assess convergence.
+  \item Mosaic stayed on for 10 epochs, with random horizontal flips, scaling, translation and HSV changes.
+  \item With batches of 8 and gradient accumulation, the three runs per model processed 980, 1,950 and 3,890 batches. More data also meant more optimiser updates.
+\end{itemize}
+\end{flushleft}
+\end{frame}
+\begin{frame}{Results (1/4): in-domain test set}
 \scriptsize FCU test, run 2. 134 images, 265 boxes. Both used 10 epochs and AdamW. Bias warmup LR was 0.1 for YOLOv8s and $10^{-4}$ for RT-DETR-L.
 
 \centering
@@ -356,12 +369,12 @@ Latency, training time & Median ms per image and seconds per training run & Prac
 \begin{itemize}\setlength\itemsep{0.3em}
   \item \textbf{At 100\% training data, test mAP was similar.} YOLOv8s and RT-DETR-L reached 0.527 and 0.528 on mAP@0.5:0.95.
   \item RT-DETR-L led by 0.028 and 0.035 on mAP@0.5 at 25\% and 50\%. The gaps varied across runs.
-  \item From 25\% to 100\%, mAP@0.5:0.95 rose by about 0.04 for both. The larger sets also added 470 camera-trap images.
+  \item From 25\% to 100\%, mAP@0.5:0.95 rose by 0.046 for YOLOv8s and 0.040 for RT-DETR-L. Both larger sets included 470 camera-trap images absent at 25\%.
 \end{itemize}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Results (2/3): independent external set}
+\begin{frame}{Results (2/4): independent external set}
 \scriptsize External set: 912 images, 1,061 boxes from another source, never used in training (run 2).
 
 \centering
@@ -376,7 +389,31 @@ Latency, training time & Median ms per image and seconds per training run & Prac
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Results (3/3): quality versus cost}
+\begin{frame}{Results (3/4): F1 at the validation threshold}
+\small
+Run 2. Each checkpoint kept its FCU validation threshold on both evaluation sets.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Training data & Validation & FCU test & Hydrochoerus \\
+\midrule
+YOLOv8s & 25\% & 0.760 & 0.796 & \textbf{0.891} \\
+YOLOv8s & 50\% & 0.778 & 0.822 & \textbf{0.915} \\
+YOLOv8s & 100\% & 0.766 & 0.812 & \textbf{0.920} \\
+\midrule
+RT-DETR-L & 25\% & 0.783 & \textbf{0.837} & 0.879 \\
+RT-DETR-L & 50\% & 0.779 & \textbf{0.851} & 0.909 \\
+RT-DETR-L & 100\% & 0.807 & \textbf{0.858} & 0.909 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength\itemsep{0.25em}
+  \item At all three sizes, RT-DETR-L led on FCU test F1 and YOLOv8s led on external F1.
+  \item At 100\%, YOLOv8s had 74 fewer false positives and 40 more misses on Hydrochoerus. F1 uses one threshold. AP summarises the precision--recall curve.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Results (4/4): quality versus cost}
 \centering
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -394,7 +431,7 @@ Parameters, one class & 11.14\,M & 32.81\,M & 2.95$\times$ \\
 \begin{flushleft}\small
 \begin{itemize}\setlength\itemsep{0.4em}
   \item On an RTX 5050 Laptop GPU, we rotated checkpoint order across five passes over 40 images at batch 1. Each median pools 600 measurements per model across three training sizes.
-  \item At 100\% training data, RT-DETR-L found 30 more labelled animals and produced 14 more false positives on FCU. Timing ratios apply to this device and session.
+  \item At 100\% training data, 34 FCU boxes were detected only by RT-DETR-L and 4 only by YOLOv8s. RT-DETR-L had 30 more true positives and 14 more false positives overall.
 \end{itemize}
 \end{flushleft}
 \end{frame}
@@ -428,7 +465,7 @@ Parameters, one class & 11.14\,M & 32.81\,M & 2.95$\times$ \\
 \begin{itemize}\setlength\itemsep{0.3em}
   \item \textbf{Small animals and crowded scenes had high miss rates.} YOLOv8s missed 19/20 tiny animals and 41/88 animals in groups of four or more. RT-DETR-L missed 13/20 and 25/88.
   \item For 43/71 YOLOv8s misses, maximum IoU was below 0.1. For 30/41 RT-DETR-L misses, it fell in $[0.1,0.5)$, suggesting localisation errors.
-  \item Size and crowding overlap. This analysis covers one run.
+  \item Only six images contained small boxes. Images 212, 304 and 321 accounted for 17 of 20, including nine in image 212 alone. Size and crowding overlap.
 \end{itemize}
 \end{flushleft}
 \end{frame}
@@ -477,7 +514,7 @@ Both models return one box for the animal above the water.
 \begin{block}{What we found (within our data and budget)}
 \begin{itemize}\setlength\itemsep{0.35em}
   \item Test mAP was \textbf{similar at 100\% training data}. Two runs cannot establish a consistent winner.
-  \item RT-DETR-L had higher external mAP@0.5:0.95 in both runs and fewer FCU misses in run 2.
+  \item RT-DETR-L led on external mAP50--95 in both runs. In run 2, it led on FCU F1 while YOLOv8s led on external F1.
   \item YOLOv8s ran inference $3.5\times$ faster on our GPU.
 \end{itemize}
 \end{block}

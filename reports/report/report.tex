@@ -204,11 +204,11 @@ $$
 $$
 \mathrm{CIoU} = \mathrm{IoU} - \frac{\rho^2(\mathbf{c}, \mathbf{c}^{gt})}{D^2} - a v, \; v = \frac{4}{\pi^2}\left(\arctan\frac{w^{gt}}{h^{gt}} - \arctan\frac{w}{h}\right)^2, \; a = \frac{v}{1 - \mathrm{IoU} + v},
 $$
-trong đó $\rho$ là khoảng cách giữa hai tâm và $D$ là đường chéo của bounding box nhỏ nhất bao cả hai. Distribution Focal Loss \cite{li2020}, với khoảng cách thật $y$ nằm giữa hai bin $y_l \le y < y_l + 1$ và $S_i$ là xác suất bin $i$:
+trong đó $\rho$ là khoảng cách giữa hai tâm và $D$ là đường chéo của bounding box nhỏ nhất bao cả hai. Với Distribution Focal Loss \cite{li2020}, Ultralytics đo khoảng cách đến mỗi cạnh theo đơn vị bước lưới ở tầng tương ứng. Với 16 bin, thư viện giới hạn giá trị mục tiêu $y$ trong $[0;\,14{,}99]$ để hai chỉ số $y_l=\lfloor y\rfloor$ và $y_l+1$ đều nằm trong khoảng từ 0 đến 15. Gọi $S_i$ là xác suất của bin $i$. Khi đó
 $$
 \mathrm{DFL} = -\left[(y_l + 1 - y)\log S_{y_l} + (y - y_l)\log S_{y_l+1}\right],
 $$
-được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia cho $T$.
+Giá trị này được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia cho $T$.
 
 \textbf{Đầu ra.} Với ảnh $256\times256$, tại mỗi vị trí, head sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao \emph{tính bằng pixel trên ảnh đã thêm đệm}, cùng điểm lớp sau sigmoid. Số cột phụ thuộc kích thước đầu vào. Ultralytics chuyển bounding box sang dạng hai góc, lọc theo điểm và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 bounding box, trừ phần đệm và quy đổi tọa độ về ảnh gốc.
 
@@ -242,11 +242,13 @@ Ultralytics cộng mã hóa vị trí sin--cos hai chiều $P_{\mathrm{pos}}$ v�
 $$
 U(\hat{X}) = \lVert P(\hat{X}) - C(\hat{X}) \rVert .
 $$
+Trong Ultralytics, mục tiêu phân loại của một cặp ghép là IoU của cặp đó. Cách huấn luyện này khuyến khích điểm lớp phản ánh cả chất lượng định vị. Khi suy luận, thư viện xếp hạng 1.344 vị trí theo logit lớp capybara, giữ 300 vị trí cao nhất và lấy đặc trưng cùng khung tham chiếu tương ứng. Bước này không tính trực tiếp $U$ cho từng vị trí.
+
 Decoder gồm 6 lớp với các head phụ trợ. Mỗi lớp tinh chỉnh dự đoán của lớp trước. Khi suy luận, có thể giảm số lớp decoder được sử dụng để tăng tốc độ xử lý mà không cần huấn luyện lại.
 
 
 \paragraph{Quá trình xử lý đặc trưng trong encoder.}
-Ở độ phân giải thực nghiệm, các tầng $S_3,S_4,S_5$ của HGNetv2 có lần lần 1.024, 256 và 64 vị trí. Các lớp chiếu đưa đặc trưng về 256 kênh. AIFI cho phép mỗi vị trí của $S_5$ trao đổi thông tin với các vị trí còn lại trên cùng bản đồ đặc trưng. Mỗi attention head có $64^2=4.096$ cặp vị trí. Nếu thực hiện cùng phép tính trên $S_3$, số cặp sẽ là $1.024^2=1.048.576$. So sánh này chỉ xét ma trận attention của một tầng.
+Ở độ phân giải thực nghiệm, các tầng $S_3,S_4,S_5$ của HGNetv2 có lần lượt 1.024, 256 và 64 vị trí. Các lớp chiếu đưa đặc trưng về 256 kênh. AIFI cho phép mỗi vị trí của $S_5$ trao đổi thông tin với các vị trí còn lại trên cùng bản đồ đặc trưng. Mỗi attention head có $64^2=4.096$ cặp vị trí. Nếu thực hiện cùng phép tính trên $S_3$, số cặp sẽ là $1.024^2=1.048.576$. So sánh này chỉ xét ma trận attention của một tầng.
 \begin{figure}[H]\centering
 \resizebox{.89\linewidth}{!}{\DetrDetail}
 \caption{RT-DETR-L ở đầu vào $256\times256$. Encoder cung cấp cả đặc trưng để khởi tạo query và bộ nhớ đa tỉ lệ cho decoder \cite{zhao2024,rtdetrcode}.}
@@ -266,6 +268,13 @@ $$
 $$
 trong đó $C_{cls}$ là chi phí phân loại dạng focal. Khoảng cách L1 trong phép ghép và hàm mất mát dùng $(c_x,c_y,w,h)$ chuẩn hóa của hai bounding box. GIoU so sánh vùng hình học mà hai bounding box bao phủ. Query không được ghép nhận nhãn nền.
 
+Với xác suất $p$ của lớp chuẩn sau sigmoid, chi phí phân loại là hiệu chi phí dương và âm. Đặt $\alpha_m=0{,}25$, $\gamma_m=2$ và $\varepsilon=10^{-8}$. Ta có
+\[
+C_{cls}=-\alpha_m(1-p)^{\gamma_m}\log(p+\varepsilon)
+        +(1-\alpha_m)p^{\gamma_m}\log(1-p+\varepsilon).
+\]
+Mã nguồn dùng $2(1-\mathrm{GIoU})$. Bỏ hằng số $2M$ trong tổng chi phí không làm thay đổi phép ghép tối ưu.
+
 \textbf{Hàm mất mát.} $\mathcal{L} = 1 \cdot \mathcal{L}_{VFL} + 5 \cdot \mathcal{L}_{L1} + 2 \cdot \mathcal{L}_{GIoU}$. Varifocal Loss \cite{zhang2021}, với $p$ là xác suất dự đoán và $q$ là IoU giữa bounding box dự đoán và bounding box được ghép:
 $$
 \mathrm{VFL}(p, q) = \begin{cases} -q\,\left[q \log p + (1 - q)\log(1 - p)\right] & \text{query được ghép} \\ -\alpha\, p^{\gamma} \log(1 - p) & \text{không được ghép.} \end{cases}
@@ -276,7 +285,10 @@ $$
 $$
 Hàm mất mát L1 và GIoU chỉ áp dụng cho các cặp đã ghép và được chuẩn hóa theo số bounding box chuẩn. Hàm mất mát tổng thể còn bao gồm các thành phần tương ứng cho đầu ra encoder, các lớp decoder trung gian và nhánh khử nhiễu (denoising).
 
-\emph{Cấu hình siêu tham số trong Ultralytics.} Trong phiên bản 8.4.226, hàm mất mát VFL sử dụng $\alpha = 0{,}25$ và $\gamma = 1{,}5$ (\texttt{use\_vfl=True}). Thành phần chi phí phân loại trong phép ghép Hungarian sử dụng $\gamma = 2{,}0$.
+\emph{Cấu hình siêu tham số trong Ultralytics.} Trong phiên bản 8.4.226, hàm mất mát VFL sử dụng $\alpha = 0{,}25$ và $\gamma = 1{,}5$ (\texttt{use\_vfl=True}). Các tham số này áp dụng khi tính mất mát sau phép ghép.
+
+\paragraph{Huấn luyện khử nhiễu.}
+Thư viện nhân bản nhãn chuẩn thành các nhóm query phụ và làm nhiễu tọa độ khung. Query dương học khôi phục khung ban đầu, còn query âm chịu nhiễu lớn hơn và học dự đoán nền. Với một lớp duy nhất, lấy lại ngẫu nhiên mã lớp vẫn cho mã 0. Mặt nạ chú ý ngăn 300 query chính đọc các query phụ và cách ly các nhóm khử nhiễu. Nhờ biết trước cặp tương ứng, nhánh phụ cung cấp tín hiệu học ngay cả khi phép ghép chính còn biến động. Khi suy luận, mô hình bỏ nhánh này.
 
 \subsection{So sánh kiến trúc và cơ chế hoạt động của hai mô hình}
 \begin{table}[H]
@@ -398,7 +410,7 @@ Qua phân tích định tính khoảng 20 ảnh có độ khó cao, nhóm nhận
 \]
 Khi tính Precision và Recall, nhóm xét các dự đoán theo thứ tự điểm tin cậy giảm dần. Với mỗi dự đoán, nhóm chọn bounding box chuẩn chưa ghép có IoU cao nhất. Nếu IoU đạt ít nhất $\tau=0{,}5$, cặp này được ghi nhận là một phát hiện đúng (TP). Dự đoán không được ghép là phát hiện sai (FP). Bounding box chuẩn không được ghép tương ứng với một trường hợp bỏ sót (FN).
 $$
-\mathrm{Precision} = \frac{TP}{TP + FP}, \qquad \mathrm{Recall} = \frac{TP}{TP + FN}.
+\mathrm{Precision} = \frac{TP}{TP + FP}, \qquad \mathrm{Recall} = \frac{TP}{TP + FN}, \qquad F_1 = \frac{2TP}{2TP+FP+FN}.
 $$
 Với ngưỡng IoU $\tau$ cố định, AP biểu diễn diện tích dưới đường cong Precision--Recall khi thay đổi ngưỡng tin cậy. Ultralytics 8.4.226 tính trung bình Precision nội suy tại 101 mức Recall theo quy ước COCO:
 $$
@@ -426,7 +438,26 @@ mAP@0.5 đánh giá khả năng phát hiện ở ngưỡng IoU 0,5. mAP@0.5:0.95
 \subsection{Thiết lập thực nghiệm}\label{sec:input-shapes}
 \textbf{Phạm vi tinh chỉnh (fine-tuning).} Chương trình \texttt{repeat\_train.py} sử dụng hai lớp \texttt{YOLO} và \texttt{RTDETR} của Ultralytics 8.4.226. Nhóm giữ nguyên kiến trúc cơ sở, cơ chế gán nhãn và hàm mất mát của thư viện. Ultralytics cấu hình nhánh phân loại theo tệp YAML của bộ dữ liệu một lớp capybara. Mỗi lần tinh chỉnh một kiến trúc đều bắt đầu từ cùng bộ trọng số đã huấn luyện trên COCO của kiến trúc đó.
 
-\textbf{Dữ liệu và huấn luyện.} Ba tỉ lệ 25\%, 50\% và 100\% tương ứng với 778, 1.556 và 3.111 ảnh huấn luyện. Mọi cấu hình sử dụng cùng tập xác thực (134 ảnh), tập kiểm thử (134 ảnh) và bộ dữ liệu đánh giá ngoài (912 ảnh). Nhóm huấn luyện mỗi mô hình trong 10 epoch với ảnh $256\times256$ pixel, kích thước lô 8, bộ tối ưu AdamW, tốc độ học ban đầu $10^{-4}$, một epoch khởi động (warm-up), seed 42 và độ chính xác FP32. Nhóm chọn checkpoint \texttt{best.pt} theo chỉ số fitness trên tập xác thực và không sử dụng tập kiểm thử để điều chỉnh mô hình.
+\textbf{Dữ liệu và huấn luyện.} Ba tỉ lệ 25\%, 50\% và 100\% tương ứng với 778, 1.556 và 3.111 ảnh huấn luyện. Mọi cấu hình sử dụng cùng tập xác thực (134 ảnh), tập kiểm thử (134 ảnh) và bộ dữ liệu đánh giá ngoài (912 ảnh). Nhóm huấn luyện mỗi mô hình trong 10 epoch với ảnh $256\times256$ pixel, kích thước lô 8, bộ tối ưu AdamW, tốc độ học ban đầu $10^{-4}$, một epoch khởi động (warm-up), seed 42 và độ chính xác FP32. Ở phiên bản thư viện này, fitness của bộ phát hiện bằng mAP@0.5:0.95 trên tập xác thực. Nhóm chọn \texttt{best.pt} theo fitness và không dùng tập kiểm thử để điều chỉnh mô hình.
+
+\paragraph{Cấu hình tối ưu và tăng cường dữ liệu.}
+Ảnh FCU đã có các biến thể phơi sáng từ Roboflow. Trong lúc huấn luyện, Ultralytics tiếp tục biến đổi ngẫu nhiên các ảnh của tập train. Nhóm đối chiếu các tham số dưới đây với \texttt{args.yaml} của cả sáu cấu hình trong lần thứ hai.
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.5cm}@{}}
+\toprule
+Thành phần & Giá trị chung cho hai mô hình \\
+\midrule
+AdamW & $\beta_1=0{,}937$, $\beta_2=0{,}999$, weight decay $=0{,}0005$, hệ số tốc độ học cuối $=0{,}01$, lịch giảm tuyến tính sau khởi động \\
+Kích thước lô & 8 ảnh, lô danh định 64 ảnh (\texttt{nbs=64}) \\
+Tính tất định & \texttt{deterministic=false}, seed 42 \\
+Mosaic & Xác suất 1,0 và \texttt{close\_mosaic=0}, bật cả 10 epoch \\
+Biến đổi hình học & Lật ngang với xác suất 0,5, \texttt{scale=0.5}, \texttt{translate=0.1} \\
+Màu sắc HSV & H, S, V lần lượt có hệ số 0,015, 0,7 và 0,4 \\
+Phép biến đổi tắt & Lật dọc, xoay, MixUp, CutMix và Copy-Paste \\
+\bottomrule
+\end{tabular}
+\end{center}
+Các phép tăng cường trực tuyến chỉ áp dụng khi huấn luyện. Ở ba mức dữ liệu, số lô mỗi epoch là 98, 195 và 389, tương ứng 980, 1.950 và 3.890 lô trong 10 epoch. Trong epoch khởi động, số lô tích lũy gradient tăng từ 1 lên 8. Sau đó, bộ tối ưu thường cập nhật trọng số sau mỗi 8 lô. Vì vậy số lô xử lý khác số lần cập nhật trọng số.
 
 \paragraph{Kích thước đầu vào khi đánh giá.}
 Với \texttt{imgsz=256}, YOLOv8s giữ tỉ lệ ảnh và thêm đệm để hai chiều chia hết cho 32. Khi đánh giá từng ảnh, \texttt{val()} thêm đệm trước khi làm tròn kích thước của lô theo bước trượt, còn \texttt{predict()} chỉ thêm lượng đệm tối thiểu. RT-DETR-L thay đổi kích thước ảnh trực tiếp về $256\times256$ pixel. Bảng dưới trình bày kích thước tensor đo trên hai ảnh mẫu với checkpoint huấn luyện trên 100\% dữ liệu trong lần thực nghiệm thứ hai.
@@ -450,23 +481,48 @@ Vì vậy, với YOLOv8s, các dự đoán dùng để tính mAP có thể khác
 
 \textbf{Phiên bản nhãn.} Các kết quả thực nghiệm gốc sử dụng nhãn trong \texttt{data/capybara.zip} tại commit \texttt{b745b53}. Sau khi phân tích lỗi, nhóm hiệu đính một bounding box trên ảnh 16 tại commit \texttt{6281d38}. Bảng~\ref{tab:label16} trình bày riêng kết quả đối chiếu với nhãn mới. Các bảng kết quả chính và biểu đồ mAP giữ nguyên số liệu trước hiệu đính.
 
+\paragraph{Diễn biến trên tập xác thực.} Hình~\ref{fig:training} so sánh các checkpoint qua 10 epoch. Bảng dưới hình ghi lại epoch tốt nhất cùng F1 của checkpoint tương ứng.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../experiment/repeat/validation.png}
+\caption{mAP@0.5:0.95 trên tập xác thực theo từng epoch của lần huấn luyện thứ hai. Vòng tròn rỗng đánh dấu cực đại của từng đường.}
+\label{fig:training}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mô hình & Train & Epoch tốt nhất & mAP50--95 cao nhất & F1 xác thực tại $c^*$ \\
+\midrule
+YOLOv8s & 25\% & 10 & 0,48438 & 0,760 \\
+YOLOv8s & 50\% & 6 & 0,47070 & 0,778 \\
+YOLOv8s & 100\% & 10 & 0,49771 & 0,766 \\
+RT-DETR-L & 25\% & 6 & 0,48639 & 0,783 \\
+RT-DETR-L & 50\% & 8 & 0,48141 & 0,779 \\
+RT-DETR-L & 100\% & 10 & 0,50145 & 0,807 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Các giá trị mAP trên lấy từ nhật ký huấn luyện từng epoch. Sau khi chọn checkpoint, nhóm chạy riêng \texttt{predict()} để tối đa hóa F1 trên cùng tập xác thực. F1 ở đây phản ánh bước chọn ngưỡng. Hai tập đánh giá tiếp theo dùng ngưỡng đã cố định.
+
+Ở mức 100\%, cả hai mô hình đạt mAP xác thực cao nhất tại epoch 10. Thí nghiệm kết thúc ngay tại đó nên chưa thể kết luận hai mô hình đã hội tụ. Ở mức 50\%, YOLOv8s đạt cực đại tại epoch 6 và RT-DETR-L tại epoch 8.
+
 \subsection{Kết quả trên tập kiểm thử}
 \begin{table}[H]
 \centering
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \scriptsize
-\begin{tabular}{@{}llrrrrccrr@{}}
+\begin{tabular}{@{}llrrrrccrrr@{}}
 \toprule
-Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
+Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & F1 & mAP50 & mAP50--95 \\
 \midrule
-YOLOv8s & 25\% & 0,351 & 209 & 51 & 56 & 0,804 [0,751; 0,848] & 0,789 [0,736; 0,834] & 0,824 & 0,482 \\
-YOLOv8s & 50\% & 0,456 & 199 & 20 & 66 & 0,909 [0,863; 0,940] & 0,751 [0,696; 0,799] & 0,827 & 0,492 \\
-YOLOv8s & 100\% & 0,603 & 194 & 19 & 71 & 0,911 [0,865; 0,942] & 0,732 [0,676; 0,782] & 0,859 & 0,527 \\
+YOLOv8s & 25\% & 0,351 & 209 & 51 & 56 & 0,804 [0,751; 0,848] & 0,789 [0,736; 0,834] & 0,796 & 0,824 & 0,482 \\
+YOLOv8s & 50\% & 0,456 & 199 & 20 & 66 & 0,909 [0,863; 0,940] & 0,751 [0,696; 0,799] & 0,822 & 0,827 & 0,492 \\
+YOLOv8s & 100\% & 0,603 & 194 & 19 & 71 & 0,911 [0,865; 0,942] & 0,732 [0,676; 0,782] & 0,812 & 0,859 & 0,527 \\
 \midrule
-RT-DETR-L & 25\% & 0,574 & 219 & 39 & 46 & 0,849 [0,800; 0,887] & 0,826 [0,776; 0,867] & 0,852 & 0,488 \\
-RT-DETR-L & 50\% & 0,659 & 217 & 28 & 48 & 0,886 [0,840; 0,920] & 0,819 [0,768; 0,861] & 0,862 & 0,514 \\
-RT-DETR-L & 100\% & 0,632 & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797; 0,884] & 0,866 & 0,528 \\
+RT-DETR-L & 25\% & 0,574 & 219 & 39 & 46 & 0,849 [0,800; 0,887] & 0,826 [0,776; 0,867] & 0,837 & 0,852 & 0,488 \\
+RT-DETR-L & 50\% & 0,659 & 217 & 28 & 48 & 0,886 [0,840; 0,920] & 0,819 [0,768; 0,861] & 0,851 & 0,862 & 0,514 \\
+RT-DETR-L & 100\% & 0,632 & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797; 0,884] & 0,858 & 0,866 & 0,528 \\
 \bottomrule
 \end{tabular}}
 \caption{Kết quả lần thực nghiệm thứ hai trên tập kiểm thử trước khi hiệu đính ảnh 16 (134 ảnh, 265 bounding box). Khoảng tin cậy (CI) 95\% được tính theo phương pháp Wilson.}
@@ -479,17 +535,17 @@ RT-DETR-L & 100\% & 0,632 & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797;
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \scriptsize
-\begin{tabular}{@{}llrrrrccrr@{}}
+\begin{tabular}{@{}llrrrrccrrr@{}}
 \toprule
-Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
+Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & F1 & mAP50 & mAP50--95 \\
 \midrule
-YOLOv8s & 25\% & 0,351 & 993 & 174 & 68 & 0,851 [0,829; 0,870] & 0,936 [0,920; 0,949] & 0,937 & 0,671 \\
-YOLOv8s & 50\% & 0,456 & 1007 & 134 & 54 & 0,883 [0,863; 0,900] & 0,949 [0,934; 0,961] & 0,953 & 0,696 \\
-YOLOv8s & 100\% & 0,603 & 983 & 94 & 78 & 0,913 [0,894; 0,928] & 0,926 [0,909; 0,941] & 0,953 & 0,726 \\
+YOLOv8s & 25\% & 0,351 & 993 & 174 & 68 & 0,851 [0,829; 0,870] & 0,936 [0,920; 0,949] & 0,891 & 0,937 & 0,671 \\
+YOLOv8s & 50\% & 0,456 & 1007 & 134 & 54 & 0,883 [0,863; 0,900] & 0,949 [0,934; 0,961] & 0,915 & 0,953 & 0,696 \\
+YOLOv8s & 100\% & 0,603 & 983 & 94 & 78 & 0,913 [0,894; 0,928] & 0,926 [0,909; 0,941] & 0,920 & 0,953 & 0,726 \\
 \midrule
-RT-DETR-L & 25\% & 0,574 & 992 & 203 & 69 & 0,830 [0,808; 0,850] & 0,935 [0,919; 0,948] & 0,933 & 0,732 \\
-RT-DETR-L & 50\% & 0,659 & 1023 & 166 & 38 & 0,860 [0,840; 0,879] & 0,964 [0,951; 0,974] & 0,952 & 0,751 \\
-RT-DETR-L & 100\% & 0,632 & 1023 & 168 & 38 & 0,859 [0,838; 0,878] & 0,964 [0,951; 0,974] & 0,948 & 0,751 \\
+RT-DETR-L & 25\% & 0,574 & 992 & 203 & 69 & 0,830 [0,808; 0,850] & 0,935 [0,919; 0,948] & 0,879 & 0,933 & 0,732 \\
+RT-DETR-L & 50\% & 0,659 & 1023 & 166 & 38 & 0,860 [0,840; 0,879] & 0,964 [0,951; 0,974] & 0,909 & 0,952 & 0,751 \\
+RT-DETR-L & 100\% & 0,632 & 1023 & 168 & 38 & 0,859 [0,838; 0,878] & 0,964 [0,951; 0,974] & 0,909 & 0,948 & 0,751 \\
 \bottomrule
 \end{tabular}}
 \caption{Kết quả lần thực nghiệm thứ hai trên bộ dữ liệu Hydrochoerus (912 ảnh, 1.061 bounding box).}
@@ -507,7 +563,8 @@ RT-DETR-L & 100\% & 0,632 & 1023 & 168 & 38 & 0,859 [0,838; 0,878] & 0,964 [0,95
 \begin{enumerate}[leftmargin=1.5em]
 \item \emph{Trên FCU.} Với 100\% dữ liệu, mAP@0.5 của YOLOv8s và RT-DETR-L lần lượt là 0,859 và 0,866. Hai giá trị mAP@0.5:0.95 gần nhau (0,527 và 0,528). Ở mức 25\% và 50\%, RT-DETR-L dẫn trước 0,028 và 0,035 về mAP@0.5 trong lần thứ hai. Mức chênh thay đổi giữa hai lần (mục~\ref{sec:var}). Tại ngưỡng riêng của từng checkpoint, RT-DETR-L có Recall cao hơn ở cả ba mức nhưng chỉ có Precision cao hơn ở mức 25\%.
 \item \emph{Trên Hydrochoerus.} RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba mức trong cả hai lần. Trong lần thứ hai, chênh lệch 0,025--0,061 vượt mức biến thiên lớn nhất giữa hai lần của từng mô hình (0,016). Chênh lệch mAP@0.5 không quá 0,005. Kết quả gợi ý RT-DETR-L định vị khung tốt hơn khi tăng ngưỡng IoU. Nhóm chưa tách được ảnh hưởng của kích thước đối tượng.
-\item \emph{Lượng dữ liệu.} Từ 25\% lên 100\%, mAP@0.5:0.95 trên FCU tăng 0,045 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh nên cả quy mô lẫn thành phần dữ liệu đều thay đổi.
+\item \emph{F1 tại ngưỡng đã chọn.} Trong lần thứ hai, RT-DETR-L có F1 cao hơn ở cả ba mức trên FCU, còn YOLOv8s có F1 cao hơn ở cả ba mức trên Hydrochoerus. Với 100\% dữ liệu, RT-DETR-L và YOLOv8s đạt F1 trên FCU lần lượt là 0,858 và 0,812. Trên Hydrochoerus, các giá trị là 0,909 và 0,920. YOLOv8s có ít hơn 74 FP nhưng nhiều hơn 40 FN trên tập ngoài. F1 đo sự cân bằng Precision và Recall tại một ngưỡng. mAP tổng hợp nhiều mức Recall và mAP50--95 còn xét nhiều mức IoU, nên thứ hạng có thể thay đổi.
+\item \emph{Lượng dữ liệu.} Từ 25\% lên 100\%, mAP@0.5:0.95 trên FCU tăng 0,046 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh nên cả quy mô lẫn thành phần dữ liệu đều thay đổi. Việc cố định 10 epoch cũng làm số lô và số bước tối ưu tăng theo quy mô tập train. Do đó chưa thể tách riêng tác động của lượng dữ liệu khỏi thành phần cảnh và chi phí tính toán.
 \end{enumerate}
 
 \clearpage
@@ -641,6 +698,24 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \end{table}
 \begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
 \item \emph{Kích thước đối tượng và số cá thể trong ảnh.} Khi sử dụng toàn bộ dữ liệu huấn luyện, trong 20 bounding box chuẩn chiếm dưới 2\% diện tích ảnh, YOLOv8s bỏ sót 19 và RT-DETR-L bỏ sót 13. Với 77 bounding box chiếm từ 30\% diện tích ảnh, số trường hợp bỏ sót tương ứng là 2 và 0. Trong nhóm ảnh chứa ít nhất 4 cá thể, YOLOv8s bỏ sót 41/88 bounding box chuẩn (46,6\%) và RT-DETR-L bỏ sót 25/88 (28,4\%). Trong nhóm ảnh chỉ có một cá thể, các tỉ lệ tương ứng là 5/75 và 1/75. Phân tích hiện tại chưa tách được ảnh hưởng riêng của kích thước đối tượng và mật độ cá thể.
+\item \emph{Mức độ tập trung của các khung nhỏ.} Chỉ sáu ảnh chứa khung dưới 2\% diện tích ảnh. Ba ảnh 212, 304 và 321 chiếm 17/20 khung nhỏ. Riêng ảnh 212 chiếm 45\% mẫu của nhóm này. Các tỉ lệ bỏ sót do đó phụ thuộc nhiều vào một số ít cảnh.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Ảnh & Tổng khung & Khung nhỏ & FN nhỏ YOLOv8s & FN nhỏ RT-DETR-L \\
+\midrule
+180 & 3 & 1 & 0 & 0 \\
+212 & 9 & 9 & 9 & 5 \\
+243 & 2 & 1 & 1 & 0 \\
+304 & 6 & 5 & 5 & 5 \\
+321 & 7 & 3 & 3 & 3 \\
+508 & 1 & 1 & 1 & 0 \\
+\midrule
+Tổng & 28 & 20 & 19 & 13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\item \emph{Đối chiếu cùng nhãn chuẩn.} Với 100\% dữ liệu, hai mô hình cùng phát hiện đúng 190 khung và cùng bỏ sót 37 khung. Có 34 khung chỉ RT-DETR-L phát hiện đúng và 4 khung chỉ YOLOv8s phát hiện đúng. Nhóm đối chiếu theo tên ảnh và chỉ số khung chuẩn trong ảnh, ở ngưỡng riêng của mỗi checkpoint.
 \item \emph{Đặc điểm của các trường hợp bỏ sót.} RT-DETR-L có ít FN hơn YOLOv8s ở cả ba mức dữ liệu (46, 48 và 41 so với 56, 66 và 71). Chênh lệch tập trung ở nhóm bounding box chiếm 2--10\% diện tích ảnh và nhóm ảnh chứa nhiều cá thể. Với YOLOv8s ở mức 50\% và 100\%, lần lượt 40/66 và 43/71 FN không có bounding box dự đoán nào đạt IoU từ 0,1 trở lên với nhãn chuẩn. Với RT-DETR-L ở mức 100\%, 30/41 FN có IoU tối đa từ 0,1 đến dưới 0,5, gợi ý sai lệch định vị.
 \item \emph{Phát hiện sai.} Chênh lệch số FP giữa hai mô hình không thể hiện xu hướng nhất quán. RT-DETR-L có ít FP hơn ở mức 25\% (39 so với 51) và nhiều hơn ở mức 50\% (28 so với 20) và 100\% (33 so với 19). Ở mức 100\%, riêng ảnh 321 có 6 FP của RT-DETR-L. Trong 33 FP của mô hình này, 22 trường hợp có IoU tối đa từ 0,1 đến dưới 0,5.
 \item \emph{Ảnh hưởng của ngưỡng tin cậy.} Việc điều chỉnh ngưỡng tin cậy có thể thay đổi sự đánh đổi giữa FP và FN. Các số liệu trên phản ánh kết quả của từng cặp mô hình và ngưỡng tương ứng trong một lần thực nghiệm.
@@ -695,11 +770,10 @@ RT-DETR-L & 9 & 5 & 4 & 80 \\
 \end{center}
 Ba cột đầu đếm số ảnh. Cột cuối cộng số khung dự đoán trên cả 18 ảnh, so với 88 nhãn chuẩn. Ngoài nhóm ảnh đông, ảnh 632 minh họa cách một FP và một FN bù nhau về số lượng. Vì vậy, số khung bằng số nhãn vẫn chưa đủ để xác nhận mô hình định vị đúng từng cá thể.
 
-\clearpage
 \subsection{Đối chiếu kết quả sau khi hiệu đính nhãn ảnh 16}\label{sec:label16}
 Sau lần thực nghiệm thứ hai, nhóm mở rộng bounding box chuẩn của ảnh 16 để bao gồm phần thân sau của cá thể. Theo định dạng XYXY, tọa độ tính bằng pixel thay đổi từ $(102{,}75;\,104;\,172{,}25;\,182)$ thành $(102;\,108;\,219;\,183)$. Diện tích tương đối tăng từ 8,27\% lên 13,39\%. Vì vậy, số bounding box chuẩn trong nhóm 2--10\% giảm từ 80 xuống 79 và trong nhóm 10--30\% tăng từ 88 lên 89. Tổng số nhãn vẫn là 265.
 
-Nhóm chạy lại \texttt{predict()} trên CPU cho cả 134 ảnh kiểm thử với sáu checkpoint của lần thực nghiệm thứ hai. Ngưỡng $c^*$ của từng checkpoint được giữ nguyên theo \texttt{experiment/repeat/metrics.csv}. Quy tắc ghép một--một tại IoU $\ge 0{,}5$ và kích thước đầu vào giữ nguyên như trong đánh giá gốc. Nhóm giữ nguyên trọng số và ngưỡng. Tệp \texttt{compare\_labels.py} tái tạo bảng dưới đây từ cùng dự đoán cho cả hai phiên bản nhãn.
+Nhóm chạy lại \texttt{predict()} trên CPU cho cả 134 ảnh kiểm thử với sáu checkpoint của lần thực nghiệm thứ hai. Ngưỡng $c^*$ của từng checkpoint được giữ nguyên theo \texttt{experiment/repeat/metrics.csv}. Quy tắc ghép một--một tại IoU $\ge 0{,}5$ và kích thước đầu vào giữ nguyên như trong đánh giá gốc. Tệp \texttt{compare\_labels.py} tái tạo bảng dưới đây từ cùng dự đoán cho cả hai phiên bản nhãn.
 
 \begin{table}[H]
 \centering
@@ -817,14 +891,14 @@ Với RT-DETR-L ở mức 100\%, ngưỡng chọn trên tập xác thực xấp 
 
 \subsection{Ưu điểm và hạn chế}
 
-\textbf{Ưu điểm của từng mô hình.} Khi cần sàng lọc nhiều ảnh, YOLOv8s có lợi thế về tốc độ và số tham số. Nếu ưu tiên giảm bỏ sót, RT-DETR-L phát hiện thêm 30 cá thể trên FCU ở mức 100\% dữ liệu trong lần thực nghiệm thứ hai, nhưng tạo thêm 14 FP. Chênh lệch này tính tại ngưỡng riêng của từng mô hình và với nhãn gốc.
+\textbf{Ưu điểm của từng mô hình.} Khi cần sàng lọc nhiều ảnh, YOLOv8s có lợi thế về tốc độ và số tham số. Nếu ưu tiên giảm bỏ sót, RT-DETR-L có tổng số TP cao hơn 30 trên FCU ở mức 100\% dữ liệu trong lần thực nghiệm thứ hai, nhưng tạo thêm 14 FP. Chênh lệch này tính tại ngưỡng riêng của từng mô hình và với nhãn gốc.
 
 \textbf{Ưu điểm của cách đánh giá.} Việc giữ các biến thể của một ảnh gốc trong cùng tập giúp giảm nguy cơ rò rỉ dữ liệu. Cố định ngưỡng từ tập xác thực cho phép kiểm tra khả năng chuyển sang nguồn ảnh khác mà không điều chỉnh theo kết quả kiểm thử.
 
 \textbf{Hạn chế.}
 \begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
 \item \textbf{Quy mô mẫu và số lần thực nghiệm.} Tập kiểm thử gồm 134 ảnh với 265 bounding box. Hai lần thực nghiệm cho mỗi cấu hình chưa đủ để đánh giá độ ổn định của các chênh lệch nhỏ giữa hai mô hình.
-\item \textbf{Thời lượng huấn luyện.} Kết quả phản ánh hiệu năng sau 10 epoch. Nhóm chưa đánh giá hiệu năng khi tăng thời lượng huấn luyện.
+\item \textbf{Thời lượng huấn luyện.} Kết quả phản ánh hiệu năng sau 10 epoch. Tăng tỉ lệ dữ liệu đồng thời làm tăng số bước tối ưu. Nhóm chưa so sánh ở cùng ngân sách tính toán hoặc huấn luyện quá 10 epoch.
 \item \textbf{Cấu hình huấn luyện.} Nhóm chỉ điều chỉnh \texttt{warmup\_bias\_lr} cho RT-DETR-L và chưa thực hiện thí nghiệm đối chứng tương ứng với YOLOv8s.
 \item \textbf{Điều kiện đo.} Thời gian xử lý phụ thuộc vào phần cứng và điều kiện vận hành. Các tỉ số thời gian chỉ phản ánh kết quả đo trong cùng một phiên trên thiết bị thử nghiệm.
 \item \textbf{Ảnh âm tính.} Do tập kiểm thử và bộ dữ liệu đánh giá ngoài không chứa ảnh hoàn toàn vắng capybara, nhóm chưa đánh giá được tỉ lệ báo động giả trên ảnh âm tính.
@@ -834,7 +908,7 @@ Với RT-DETR-L ở mức 100\%, ngưỡng chọn trên tập xác thực xấp 
 \end{itemize}
 
 \subsection{Kết luận}
-Khi sử dụng toàn bộ dữ liệu huấn luyện, YOLOv8s và RT-DETR-L đạt các giá trị mAP gần nhau trên tập kiểm thử. Trong lần thực nghiệm thứ hai, mAP@0.5:0.95 tương ứng là 0,527 và 0,528. Với hai lần thực nghiệm, chưa đủ cơ sở để xác định mô hình có ưu thế ổn định trên tập kiểm thử. Trên bộ dữ liệu đánh giá ngoài, RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba tỉ lệ dữ liệu trong cả hai lần thực nghiệm. YOLOv8s có thời gian suy luận trung vị thấp hơn (6,0 so với 20,8~ms/ảnh) và sử dụng ít tham số hơn (11,14 triệu so với 32,81 triệu sau tinh chỉnh).
+Khi sử dụng toàn bộ dữ liệu huấn luyện, YOLOv8s và RT-DETR-L đạt các giá trị mAP gần nhau trên tập kiểm thử. Trong lần thực nghiệm thứ hai, mAP@0.5:0.95 tương ứng là 0,527 và 0,528. Với hai lần thực nghiệm, chưa đủ cơ sở để xác định mô hình có ưu thế ổn định trên tập kiểm thử. Trên bộ dữ liệu đánh giá ngoài, RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba tỉ lệ dữ liệu trong cả hai lần thực nghiệm. Tại ngưỡng riêng ở lần thứ hai, F1 cao hơn thuộc về RT-DETR-L trên FCU và YOLOv8s trên tập ngoài ở cả ba mức dữ liệu. YOLOv8s có thời gian suy luận trung vị thấp hơn (6,0 so với 20,8~ms/ảnh) và sử dụng ít tham số hơn (11,14 triệu so với 32,81 triệu sau tinh chỉnh).
 
 Với nhãn gốc ở lần thực nghiệm thứ hai, cả hai mô hình có tỉ lệ bỏ sót cao ở nhóm đối tượng nhỏ và nhóm ảnh chứa nhiều cá thể. Tại ngưỡng tối đa hóa F1 riêng cho từng checkpoint, RT-DETR-L có ít FN hơn ở cả ba tỉ lệ dữ liệu. Chênh lệch số FP giữa hai mô hình không thể hiện xu hướng nhất quán. Khi sử dụng toàn bộ dữ liệu, đa số FN của RT-DETR-L có IoU tối đa từ 0,1 đến dưới 0,5, trong khi đa số FN của YOLOv8s có IoU tối đa dưới 0,1.
 

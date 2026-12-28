@@ -1,0 +1,4 @@
+percent,both_detected,rtdetr_only,yolo_only,both_missed
+25,199,20,10,36
+50,189,28,10,38
+100,190,34,4,37

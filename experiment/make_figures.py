@@ -1,4 +1,4 @@
-"""Rebuild five experiment figures and the report chart from archived measurements and FCU labels."""
+"""Rebuild experiment figures and paired error tables from archived measurements and FCU labels."""
 import csv
 import statistics
 import zipfile
@@ -52,6 +52,30 @@ def bars(ax, df, col, title, ylim):
     ax.set_title(title, fontsize=11)
 
 
+# Training-time validation and standalone evaluation are separate measurements.
+history = read("repeat/train_times.csv")
+assert len(history) == 60
+fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.15), sharey=True)
+for ax, pct in zip(axes, FR):
+    for (model, label), color, marker in zip(MODELS.items(), [BLUE, "#C75C21"], ["o", "s"]):
+        series = [r for r in history if r["model"] == model and int(r["percent"]) == pct]
+        epochs = [int(r["epoch"]) for r in series]
+        assert epochs == list(range(1, 11))
+        values = [float(r["val_map50_95"]) for r in series]
+        best = int(np.argmax(values))
+        ax.plot(epochs, values, marker=marker, ms=4, lw=1.9, color=color, label=label)
+        ax.scatter(epochs[best], values[best], s=115, facecolor="none", edgecolor=color, lw=1.5)
+    ax.set(title=f"{pct}% training data", xlabel="Epoch", xticks=[1, 2, 4, 6, 8, 10],
+           xlim=(.6, 10.5), ylim=(0, .55))
+    ax.grid(axis="y", alpha=.24)
+    ax.tick_params(labelsize=10)
+axes[0].set_ylabel("Validation mAP50–95")
+fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False)
+fig.tight_layout(rect=[0, 0, 1, .90])
+fig.savefig(EXP / "repeat/validation.png", dpi=220)
+plt.close(fig)
+
+
 # ---- Fig 2: test results --------------------------------------------------------------
 fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9))
 bars(axs[0], test, "map50", "mAP@0.5 (test, 134 images)", (0.76, 0.90))
@@ -100,7 +124,7 @@ labels = ["<2%", "2–10%", "10–30%", "≥30%"]
 version = (EXP / "repeat/error_labels.txt").read_text().strip()
 annotation = {"original": ORIGINAL, "corrected": CORRECTED}[version]
 counts = {}
-areas = []
+box_area = {}
 with zipfile.ZipFile(ROOT / "data/capybara.zip") as zf:
     for line in (ROOT / "data/protocol/test.txt").read_text().splitlines():
         image = Path(line)
@@ -112,7 +136,9 @@ with zipfile.ZipFile(ROOT / "data/capybara.zip") as zf:
             text = annotation
         boxes = [row.split() for row in text.splitlines() if row.strip()]
         counts[image.stem] = len(boxes)
-        areas.extend(float(w)*float(h) for _, _, _, w, h in boxes)
+        for index, (_, _, _, w, h) in enumerate(boxes):
+            box_area[image.stem, index] = float(w) * float(h)
+areas = list(box_area.values())
 
 def crowd(n):
     return 0 if n == 1 else 1 if n <= 3 else 2
@@ -128,6 +154,33 @@ expected_sizes = {"original": [20, 80, 88, 77], "corrected": [20, 79, 89, 77]}
 if len(counts) != 134 or IMAGE_16 not in counts or tot_size.tolist() != expected_sizes[version]:
     raise ValueError(f"Unexpected test set for {version} labels: {tot_size}")
 errors = read("repeat/capybara_box_errors.csv")
+
+# Use the label index in each image to compare the same animal across detectors.
+def missed_boxes(model, pct):
+    missed = {(Path(r["image"].replace("\\", "/")).stem, int(r["index"])) for r in errors
+              if r["model"] == model and int(r["percent"]) == pct and r["error"] == "FN"}
+    result = test[MODELS[model], pct]
+    assert missed <= box_area.keys() and len(missed) == int(result["fn"])
+    assert len(box_area) - len(missed) == int(result["tp"])
+    return missed
+
+
+with (EXP / "repeat/paired_detections.csv").open("w", newline="") as stream:
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["percent", "both_detected", "rtdetr_only", "yolo_only", "both_missed"])
+    for pct in FR:
+        yolo, rt = [missed_boxes(model, pct) for model in ("YOLOv8", "RT-DETR")]
+        writer.writerow([pct, len(box_area) - len(yolo | rt), len(yolo - rt), len(rt - yolo), len(yolo & rt)])
+
+small = {key for key, area in box_area.items() if area < .02}
+with (EXP / "repeat/small_boxes_100.csv").open("w", newline="") as stream:
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["image", "total_boxes", "small_boxes", "yolo_small_fn", "rtdetr_small_fn"])
+    yolo, rt = [missed_boxes(model, 100) for model in ("YOLOv8", "RT-DETR")]
+    for stem in sorted({key[0] for key in small}):
+        subset = {key for key in small if key[0] == stem}
+        writer.writerow([stem, counts[stem], len(subset), len(yolo & subset), len(rt & subset)])
+
 fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9), sharey=True)
 x = np.arange(4)
 for k, (mod, c) in enumerate([("YOLOv8s", BLUE), ("RT-DETR-L", ORANGE)]):
@@ -175,7 +228,7 @@ fig.tight_layout()
 fig.savefig(MAIN / "03_cost/fig_cost.png", dpi=200)
 plt.close(fig)
 
-# Report Figure 7. Run 1 uses the corrected RT-DETR warmup configuration.
+# Report Figure 8. Run 1 uses the corrected RT-DETR warmup configuration.
 prior = {("YOLOv8s", int(r["train_percent"]), r["split"]):
          (float(r["mAP50"]), float(r["mAP50_95"]))
          for r in read("comparison.csv") if r["model"] == "YOLOv8"}

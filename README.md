@@ -15,7 +15,7 @@
 
 Nhóm so sánh YOLOv8s và RT-DETR-L để tìm từng cá thể capybara trong ảnh, đặc biệt khi các con đứng sát nhau hoặc chỉ chiếm một vùng nhỏ. Nhóm đánh giá tác động của lượng dữ liệu huấn luyện, khả năng tổng quát hóa sang nguồn ảnh khác và chi phí xử lý.
 
-Trên FCU với toàn bộ dữ liệu train, **RT-DETR-L tìm thêm 30 cá thể và báo nhầm thêm 14 khung** so với YOLOv8s. Hai mô hình có mAP50–95 gần nhau. YOLOv8s suy luận nhanh hơn khoảng 3,5 lần khi gộp ba mức train.
+Trên FCU với toàn bộ dữ liệu train, **RT-DETR-L có nhiều hơn 30 TP và 14 FP** so với YOLOv8s ở lượt 2. Khi [đối chiếu cùng khung chuẩn](experiment/repeat/paired_detections.csv), 34 khung chỉ RT-DETR-L phát hiện đúng và 4 khung chỉ YOLOv8s phát hiện đúng. Hai mô hình có mAP50–95 gần nhau. YOLOv8s suy luận nhanh hơn khoảng 3,5 lần khi gộp ba mức train.
 
 ### Cấu trúc repository
 
@@ -38,7 +38,7 @@ SaveCapy/
 │   ├── repeat/                    Kết quả chính thức, lượt 2
 │   ├── recheck/                   Số liệu đối chứng lượt đầu
 │   ├── ranked_samples/            Dữ liệu YOLOv8s dùng đối chiếu
-│   └── make_figures.py            Năm biểu đồ và Hình 7 của báo cáo
+│   └── make_figures.py            Bảy biểu đồ và hai bảng phân tích lỗi
 ├── reports/
 │   ├── report/                    LaTeX, hình và PDF báo cáo
 │   └── slides/                    LaTeX, hình và PDF thuyết trình
@@ -70,15 +70,19 @@ Các biến thể của cùng ảnh gốc được giữ chung tập. Dùng [dan
 
 Các biểu đồ chính dùng [kết quả lượt 2](experiment/repeat/metrics.csv). Các vòng chạy trước phục vụ đối chứng. Các bảng chính dùng nhãn gốc trước khi sửa ảnh 16. [Bảng 13](experiment/repeat/label16_comparison.csv) ghi riêng kết quả chấm lại cả sáu checkpoint ở ngưỡng cố định, chưa tính lại mAP.
 
+Ở mức 100%, cả hai mô hình đạt mAP50–95 validation cao nhất ở epoch cuối. [Nhật ký 60 epoch](experiment/repeat/train_times.csv) chưa đủ để kết luận từng mô hình đã hội tụ. Cùng huấn luyện 10 epoch, ba mức dữ liệu cần 980, 1.950 và 3.890 lô. Thành phần cảnh và số bước cập nhật cũng thay đổi theo quy mô tập train.
+
+![Quá trình huấn luyện ở ba mức dữ liệu](experiment/repeat/validation.png)
+
 ### 1. [Kiểm thử FCU](experiment/experiments/01_fcu/)
 
-Ở mức 100%, mAP50–95 lần lượt là 0,527 và 0,528. YOLOv8s có Precision cao hơn (0,911 so với 0,872), còn RT-DETR-L có Recall cao hơn (0,845 so với 0,732).
+Ở mức 100%, mAP50–95 lần lượt là 0,527 và 0,528. YOLOv8s có Precision cao hơn (0,911 so với 0,872), còn RT-DETR-L có Recall cao hơn (0,845 so với 0,732). Ở ngưỡng tối ưu F1 trên validation của từng checkpoint, RT-DETR-L có F1 cao hơn ở cả ba mức trên FCU test, đạt 0,858 so với 0,812 ở mức 100%.
 
 ![mAP theo lượng dữ liệu huấn luyện trên FCU](experiment/experiments/01_fcu/fig_test.png)
 
 ### 2. [Đánh giá trên Hydrochoerus hydrochaeris](experiment/experiments/02_external/)
 
-RT-DETR-L đạt mAP50–95 cao hơn ở cả ba mức. Khi dùng toàn bộ tập train, hai kết quả là 0,751 cho RT-DETR-L và 0,726 cho YOLOv8s.
+RT-DETR-L đạt mAP50–95 cao hơn ở cả ba mức. Khi dùng toàn bộ tập train, hai kết quả là 0,751 cho RT-DETR-L và 0,726 cho YOLOv8s. Giữ nguyên ngưỡng từ FCU validation, YOLOv8s lại có F1 cao hơn ở cả ba mức trong lượt 2, đạt 0,920 so với 0,909 ở mức 100%.
 
 ![mAP trên bộ ngoài](experiment/experiments/02_external/fig_external.png)
 
@@ -93,11 +97,11 @@ Trên RTX 5050 Laptop, trung vị suy luận là 6,0 và 20,8 ms/ảnh. Huấn l
 | [Độ ổn định giữa hai lượt](experiment/beyond_analysis/01_repeatability/) | [Phân tích lỗi theo kích thước và mật độ](experiment/beyond_analysis/02_errors/) |
 |---|---|
 | ![Hai lượt huấn luyện](experiment/beyond_analysis/01_repeatability/fig_repeat.png) | ![Tỉ lệ bỏ sót theo nhóm](experiment/beyond_analysis/02_errors/fig_errors.png) |
-| mAP50 trên FCU dao động tới 0,019 giữa hai lượt. Chênh lệch nhỏ cần được kiểm tra thêm. | Ở mức 100%, YOLOv8s bỏ sót 19/20 cá thể nhỏ và RT-DETR-L bỏ sót 13/20. |
+| mAP50 trên FCU dao động tới 0,019 giữa hai lượt. Chênh lệch nhỏ cần được kiểm tra thêm. | Ở mức 100%, YOLOv8s bỏ sót 19/20 cá thể nhỏ và RT-DETR-L bỏ sót 13/20. [Sáu ảnh](experiment/repeat/small_boxes_100.csv) chứa toàn bộ 20 khung nhỏ, trong đó 17 khung thuộc ba ảnh đông cá thể. |
 
 ### Tái lập kết quả
 
-Chạy PowerShell từ thư mục gốc. Để dựng lại năm biểu đồ thực nghiệm và Hình 7 của báo cáo từ dữ liệu có sẵn, chỉ cần Python 3.12, NumPy và Matplotlib. Có thể dùng luôn môi trường demo bên dưới.
+Chạy PowerShell từ thư mục gốc. Để dựng lại bảy biểu đồ và hai bảng phân tích lỗi từ dữ liệu có sẵn, chỉ cần Python 3.12, NumPy và Matplotlib. Có thể dùng luôn môi trường demo bên dưới.
 
 ```powershell
 py -3.12 -m venv experiment/.venv
@@ -130,4 +134,4 @@ experiment/.venv/Scripts/python.exe demo/install_checkpoints.py
 experiment/.venv/Scripts/python.exe demo/demo.py
 ```
 
-Nhấn **Chọn ảnh**, mở một ảnh JPG, PNG, WebP hoặc BMP trong [data/demo_test](data/demo_test/), đợi các ô chạy lần lượt rồi nhấn **Lưu bảng PNG**. Mỗi ô ghi số khung và confidence của từng dự đoán. Demo chỉ hỗ trợ ảnh tĩnh một lớp. [Chi tiết checkpoint và xử lý lỗi](demo/README.md). Xem [lưới ảnh 632 trên slide 21](data/demo_results/grid_fcu_632.png) và [cách biên dịch PDF](reports/README.md).
+Nhấn **Chọn ảnh**, mở một ảnh JPG, PNG, WebP hoặc BMP trong [data/demo_test](data/demo_test/), đợi các ô chạy lần lượt rồi nhấn **Lưu bảng PNG**. Mỗi ô ghi số khung và confidence của từng dự đoán. Demo chỉ hỗ trợ ảnh tĩnh một lớp. [Chi tiết checkpoint và xử lý lỗi](demo/README.md). Xem [lưới ảnh 632 trên slide 23](data/demo_results/grid_fcu_632.png) và [cách biên dịch PDF](reports/README.md).
