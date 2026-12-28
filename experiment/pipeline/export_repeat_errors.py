@@ -2,8 +2,10 @@
 import csv
 import hashlib
 import numpy as np
+from label_versions import label16_version, test_annotation
 from repeat_eval import load, models, images, settings, score, out
 
+version = label16_version(test_annotation(out.parents[1]).read_text())
 with (out / "metrics.csv").open() as stream:
     metrics = list(csv.DictReader(stream))
 errors = []
@@ -39,3 +41,4 @@ with (out / "capybara_box_errors.csv").open("w", newline="") as stream:
     writer = csv.writer(stream)
     writer.writerow("model percent image error index x1 y1 x2 y2 confidence threshold max_iou".split())
     writer.writerows(errors)
+(out / "error_labels.txt").write_text(version + "\n", encoding="utf8")

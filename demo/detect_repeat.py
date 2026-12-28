@@ -13,7 +13,7 @@ with (base / "repeat/metrics.csv").open() as stream:
                if r["dataset"] == "validation"}
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=6)
 def load(name, pct):
     row = records[name, pct]
     path = base / name / row["checkpoint"]

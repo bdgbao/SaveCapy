@@ -38,7 +38,7 @@ SaveCapy/
 │   ├── repeat/                    Kết quả chính thức, lượt 2
 │   ├── recheck/                   Số liệu đối chứng lượt đầu
 │   ├── ranked_samples/            Dữ liệu YOLOv8s dùng đối chiếu
-│   └── make_figures.py            Tạo lại năm biểu đồ
+│   └── make_figures.py            Năm biểu đồ và Hình 7 của báo cáo
 ├── reports/
 │   ├── report/                    LaTeX, hình và PDF báo cáo
 │   └── slides/                    LaTeX, hình và PDF thuyết trình
@@ -51,7 +51,7 @@ SaveCapy/
 - **YOLOv8s** dự đoán ở nhiều vị trí rồi dùng NMS để loại khung trùng.
 - **RT-DETR-L** kết hợp CNN và Transformer, tinh chỉnh 300 truy vấn đối tượng và học cách ghép một–một bằng thuật toán Hungarian.
 
-Cả hai được tinh chỉnh từ trọng số COCO ở ba mức dữ liệu lồng nhau. Mỗi cấu hình dùng ngưỡng confidence tối đa hóa F1 trên validation, sau đó giữ nguyên khi đánh giá trên cả hai bộ test. Precision và Recall dùng IoU ≥ 0,50. mAP50–95 đánh giá cả độ khít của khung.
+Cả hai được tinh chỉnh từ trọng số COCO ở ba mức dữ liệu lồng nhau. Mỗi cấu hình chạy hai lượt với seed 42. YOLOv8s dùng `warmup_bias_lr=0.1`, RT-DETR-L dùng `0.0001`. Mỗi cấu hình dùng ngưỡng confidence tối đa hóa F1 trên validation, sau đó giữ nguyên khi đánh giá trên cả hai bộ test. Precision và Recall dùng IoU ≥ 0,50. mAP50–95 đánh giá cả độ khít của khung.
 
 [Kiến trúc hai mô hình](docs/03_phuong_phap.md) · [Thiết kế đánh giá](docs/05_dataset_va_do_do.md) · [Tài liệu tham khảo](docs/README.md)
 
@@ -68,7 +68,7 @@ Các biến thể của cùng ảnh gốc được giữ chung tập. Dùng [dan
 
 ## Experiments
 
-Các biểu đồ chính dùng [kết quả lượt 2](experiment/repeat/metrics.csv). Các vòng chạy trước phục vụ đối chứng.
+Các biểu đồ chính dùng [kết quả lượt 2](experiment/repeat/metrics.csv). Các vòng chạy trước phục vụ đối chứng. Các bảng chính dùng nhãn gốc trước khi sửa ảnh 16. [Bảng 13](experiment/repeat/label16_comparison.csv) ghi riêng kết quả chấm lại cả sáu checkpoint ở ngưỡng cố định, chưa tính lại mAP.
 
 ### 1. [Kiểm thử FCU](experiment/experiments/01_fcu/)
 
@@ -97,7 +97,7 @@ Trên RTX 5050 Laptop, trung vị suy luận là 6,0 và 20,8 ms/ảnh. Huấn l
 
 ### Tái lập kết quả
 
-Chạy PowerShell từ thư mục gốc. Để dựng lại năm biểu đồ từ CSV và ZIP có sẵn, chỉ cần Python 3.12, NumPy và Matplotlib. Có thể dùng luôn môi trường demo bên dưới.
+Chạy PowerShell từ thư mục gốc. Để dựng lại năm biểu đồ thực nghiệm và Hình 7 của báo cáo từ dữ liệu có sẵn, chỉ cần Python 3.12, NumPy và Matplotlib. Có thể dùng luôn môi trường demo bên dưới.
 
 ```powershell
 py -3.12 -m venv experiment/.venv
@@ -123,11 +123,11 @@ experiment/.venv/Scripts/python.exe -m pip install torch==2.11.0 torchvision==0.
 experiment/.venv/Scripts/python.exe -m pip install ultralytics==8.4.226 pillow==13.0.0
 ```
 
-**Checkpoint được bàn giao riêng.** Nếu chỉ có bản Git, liên hệ nhóm để nhận `SaveCapy-checkpoints.zip` kèm bài nộp. Đặt nguyên gói vào `demo/`. Trình cài chỉ lấy sáu file best.pt và kiểm tra SHA-256 theo metrics.csv để tránh ghi đè mã nguồn bằng bản cũ trong ZIP.
+**Checkpoint được bàn giao riêng.** Nếu chỉ có bản Git, liên hệ nhóm để nhận `SaveCapy-checkpoints.zip` kèm bài nộp. Đặt nguyên gói vào `demo/`. Trình cài chỉ lấy sáu file best.pt và kiểm tra SHA-256 theo metrics.csv để tránh ghi đè mã nguồn khi gặp gói cũ.
 
 ```powershell
 experiment/.venv/Scripts/python.exe demo/install_checkpoints.py
 experiment/.venv/Scripts/python.exe demo/demo.py
 ```
 
-Nhấn **Chọn ảnh**, mở một ảnh JPG, PNG, WebP hoặc BMP trong [data/demo_test](data/demo_test/), đợi các ô chạy lần lượt rồi nhấn **Lưu bảng PNG**. Mỗi ô ghi số khung và confidence của từng dự đoán. Demo chỉ hỗ trợ ảnh tĩnh một lớp. [Chi tiết checkpoint và xử lý lỗi](demo/README.md).
+Nhấn **Chọn ảnh**, mở một ảnh JPG, PNG, WebP hoặc BMP trong [data/demo_test](data/demo_test/), đợi các ô chạy lần lượt rồi nhấn **Lưu bảng PNG**. Mỗi ô ghi số khung và confidence của từng dự đoán. Demo chỉ hỗ trợ ảnh tĩnh một lớp. [Chi tiết checkpoint và xử lý lỗi](demo/README.md). Xem [lưới ảnh 632 trên slide 21](data/demo_results/grid_fcu_632.png) và [cách biên dịch PDF](reports/README.md).

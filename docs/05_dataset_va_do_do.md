@@ -1,6 +1,6 @@
 # Dataset và độ đo
 
-Nguồn số liệu: `data/DATASET_SUMMARY.md`, `data/protocol/` (nhánh `main` @ `dfadf0f`, tự kiểm tra lại từ các danh sách ảnh ngày 08/12) và `experiment/` (nhánh `experiments_and_results` @ `3594d53`, chưa merge). Kết quả và phân tích: xem `docs/06_ket_qua_va_phan_tich.md`. Mã đối chiếu: Ultralytics 8.4.226. Số liệu nào chưa được kiểm tra lại độc lập thì ghi rõ.
+Xem [thống kê dữ liệu](../data/DATASET_SUMMARY.md), [giao thức seed 42](../data/protocol/manifest.json) và [kết quả lượt 2](06_ket_qua_va_phan_tich.md). Phiên bản thư viện dùng cho thực nghiệm là Ultralytics 8.4.226.
 
 ## 1. Mô tả dataset (tiêu chí 4.1)
 
@@ -15,7 +15,7 @@ Bản xuất ban đầu của bộ chính có 4.525 ảnh JPEG, 8.920 khung bao,
 
 ### 1.2 Các bước chuẩn bị (do BDGB thực hiện)
 
-1. **Gộp lớp.** Bản xuất gốc có hai lớp: `capybara` (7.884 khung) và `15` (1.036 khung). BDGB xem 30 ảnh mang nhãn `15`, thấy là chuột lang nước, rồi gộp thành một lớp `capybara` (mã 0). *Hạn chế:* chỉ xem 30/1.036 khung (khoảng 3%), nên chưa chứng minh được toàn bộ khung lớp `15` là capybara.
+1. **Gộp lớp.** Bản xuất gốc có 7.884 khung lớp `capybara` và 1.036 khung lớp `15`. Sau khi kiểm tra 30 ảnh mẫu có lớp `15`, nhóm gộp hai lớp thành `capybara` (mã 0). Nhóm chưa xác minh độc lập toàn bộ 1.036 khung.
 2. **Khử trùng lặp.** Phát hiện 145 cặp ảnh giống hệt từng byte trong tập huấn luyện; 132 ảnh xác thực và 40 ảnh kiểm thử nghi là biến thể của ảnh huấn luyện (cùng tên gốc, khác hậu tố Roboflow).
 3. **Chia lại theo nhóm** (30/11, hạt giống 42): gộp ảnh cùng tên gốc, đưa toàn bộ ảnh từ một trạm bẫy ảnh đã nhận diện vào huấn luyện, rà thêm bằng tương quan ảnh xám thu nhỏ (có xét ảnh lật ngang, ngưỡng 0,95). Xác thực và kiểm thử mỗi tập giữ một ảnh cho mỗi tên gốc.
 
@@ -30,13 +30,13 @@ Bản xuất ban đầu của bộ chính có 4.525 ảnh JPEG, 8.920 khung bao,
 | Kiểm thử | 134 | 265 | 134 | 122 | 0 |
 | Ngoài (Hydrochoerus) | 912 | 1.061 | — | — | — |
 
-Đã tự kiểm tra từ danh sách ảnh: huấn luyện, xác thực và kiểm thử không có ảnh chung và không có tên ảnh gốc chung; 25% ⊂ 50% ⊂ 100%; không có ảnh mang tên kiểu trạm bẫy ảnh trong xác thực/kiểm thử. Chưa tự kiểm tra lại số khung bao và số nhóm (lấy từ `manifest.json` của BDGB).
+Ba tập không trùng ảnh, tên ảnh gốc hoặc mã nhóm. Ba mức train lồng nhau 25% ⊂ 50% ⊂ 100%. Không có ảnh mang tên theo quy ước của trạm đã nhận diện trong validation và test.
 
-Đặc điểm bộ ngoài (theo BDGB): 797 ảnh có một khung, 115 ảnh có nhiều khung (tối đa 4); khung trung vị chiếm 19,9% diện tích ảnh, so với 12,0% ở tập huấn luyện chính (kiểm tra 28/11); ảnh ban ngày và hồng ngoại từ bẫy ảnh; ảnh phổ biến nhất 500 × 375.
+Bộ ngoài gồm 797 ảnh có một khung và 115 ảnh có từ hai đến bốn khung. Trung vị diện tích khung là 19,9% diện tích ảnh, so với 15,4% trên FCU test và 11,0% trên FCU train 100%. Kích thước phổ biến nhất là 500 × 375 pixel.
 
-### 1.4 Hạn chế của dữ liệu (cần nêu trong báo cáo)
+### 1.4 Hạn chế của dữ liệu
 
-- **Không có ảnh nền** (không chứa capybara) ở xác thực, kiểm thử và bộ ngoài, nên không đo được báo động giả trên cảnh vắng capybara; mọi ảnh ngoài đều có ít nhất một capybara.
+- **Ảnh âm tính.** Test và bộ ngoài đều thiếu cảnh hoàn toàn vắng capybara. Một ảnh validation có nhãn rỗng, chưa xác nhận được đó là ảnh âm tính.
 - **Nhãn chưa được gán lại độc lập.** Nhãn lấy từ Roboflow, nhóm không có tập kiểm thử tự gán nhãn; chất lượng nhãn là giới hạn của kết quả.
 - **Xác thực và kiểm thử nhỏ** (134 ảnh mỗi tập): chênh lệch vài điểm phần trăm chưa chắc có ý nghĩa thống kê.
 - **Thành phần cảnh thay đổi theo mức dữ liệu:** 470 ảnh trạm bẫy ảnh chỉ xuất hiện từ mức 50%, nên so 25% với 50% không chỉ khác về số lượng.
@@ -88,11 +88,11 @@ Nhận xét, chỉ trong phạm vi bảng:
 - Khung kiểm thử lớn hơn khung huấn luyện (trung vị 0,154 so với 0,110), và tỉ lệ ảnh có khung lồng nhau nhiều ở kiểm thử cao hơn (17,2% so với 9,5%). Phân bố hai tập không giống nhau; với 134 ảnh, chênh lệch này có thể chỉ là dao động mẫu, chưa kiểm định.
 - Số khung nhỏ trong xác thực (17,6% dưới 2% diện tích) gấp hơn hai lần kiểm thử (7,5%), nên hai tập không khó như nhau ở vật nhỏ.
 - Tập huấn luyện gồm 627 ảnh gốc, trung bình khoảng 5 ảnh mỗi ảnh gốc (nhiều ảnh có số liệu khung giống hệt nhau, phù hợp với phép tăng cường của Roboflow), nên thống kê huấn luyện bị lặp theo ảnh gốc; xác thực và kiểm thử mỗi tập có 134 ảnh gốc khác nhau.
-- Có 1 ảnh xác thực không có nhãn (không phải ảnh nền được chủ ý đưa vào). Ảnh kiểm thử số 258 trông như bản lật gương của một ảnh khác; chưa xác nhận, đã đề nghị BDGB kiểm tra.
+- Ảnh 258 có bốn cá thể. Việc đối chiếu hình và nhãn chưa cho thấy bằng chứng ảnh bị lật sai.
 
 **Điều kiện ảnh.** Toàn bộ ảnh 256 × 256 đã kéo giãn (xem 1.4). Có ảnh xám và ảnh màu; chưa đếm tỉ lệ ngày/đêm, nước/cỏ, nên chưa có số liệu theo điều kiện ảnh. Phân tích lỗi theo điều kiện (mục 2.5) mới ở mức xem mẫu.
 
-**Còn chờ BDGB:** có tự gán nhãn lại tập kiểm thử sạch (100–200 ảnh) hay không. Nếu không, nêu nhãn Roboflow chưa được kiểm tra độc lập là hạn chế (đã có ở 1.4).
+**Phiên bản nhãn.** Nhóm giữ đủ 134 ảnh và dùng nhãn trước hiệu đính cho kết quả chính. [Đối chiếu hai phiên bản ảnh 16](../experiment/repeat/label16_comparison.csv) chỉ thay một khung. Chưa có tập được gán nhãn lại độc lập.
 
 ## 2. Độ đo (tiêu chí 4.2)
 
@@ -126,46 +126,41 @@ mAP@0.5 đo khả năng tìm đúng đối tượng ở mức khớp lỏng; mAP
 
 ### 2.2 Cách tính Precision và Recall
 
-Ultralytics 8.4.226 báo Precision và Recall tại điểm F1 trung bình cao nhất sau khi làm trơn (`ap_per_class`, `utils/metrics.py:926-927`), điểm này được chọn **trên chính tập đang đánh giá**. Số liệu gốc của BDGB (`RESULTS.md`) dùng cách này, nên chưa theo đúng nguyên tắc chọn ngưỡng trên validation.
+Các phép đo ban đầu tại [kết quả lượt gốc](../experiment/RESULTS.md) dùng điểm F1 do thư viện chọn trên từng tập đánh giá. Báo cáo dùng quy trình dưới đây.
 
-BDGB đã tính lại (commit `377d780`, `c3ef26e`): chọn ngưỡng confidence $c^*$ làm F1 cao nhất trên 134 ảnh validation (hòa thì lấy ngưỡng cao hơn), giữ nguyên $c^*$ cho test và bộ ngoài, ghép một–một theo confidence giảm dần ở IoU ≥ 0,5. **Báo cáo dùng các số lượt 2, bản chính thức** (`experiment/repeat/metrics.csv`; lượt 1: `experiment/recheck/fixed_pr.csv`, `experiment/RT-DETR/corrected/metrics.csv`, dùng để đo dao động). mAP không phụ thuộc ngưỡng nên không đổi.
+Mỗi checkpoint chọn ngưỡng confidence tối đa hóa F1 trên 134 ảnh validation. Khi hòa, nhóm chọn ngưỡng cao nhất. Nhóm giữ nguyên ngưỡng cho FCU test và bộ ngoài, ghép một–một theo confidence giảm dần tại IoU ≥ 0,5. mAP lấy từ `val()` với ngưỡng ban đầu 0,001, độc lập với ngưỡng vận hành.
 
-Cấu hình đánh giá (`experiment/pipeline/common.py`): confidence 0,001 (đủ điểm cho đường P–R), NMS IoU 0,7, kích thước 256, batch 1. Ngưỡng của hai kiến trúc có thang khác nhau, nên không so sánh trực tiếp giá trị ngưỡng.
+[Mã đánh giá lượt 2](../experiment/pipeline/evaluate_corrected.py) dùng `conf=0.001`, `imgsz=256`, batch 1 và NMS IoU 0,70 cho YOLOv8s. Với ảnh FCU, YOLOv8s dùng tensor 256 × 256 khi gọi `predict()` và 288 × 288 khi gọi `val()`. RT-DETR-L dùng 256 × 256 cho cả hai. Xem báo cáo §4.1.
 
 ### 2.3 Đo tốc độ
 
-Ultralytics tách thời gian mỗi ảnh thành tiền xử lý, suy luận và hậu xử lý (NMS với YOLOv8; lọc top-k với RT-DETR). Báo **tổng ba thành phần** (wall) và ghi rõ có gồm hậu xử lý, vì NMS chỉ có ở YOLOv8.
+Ultralytics ghi riêng tiền xử lý, suy luận và hậu xử lý. Cột `wall` đo từ đầu đến cuối lệnh `predict()` sau đồng bộ CUDA, bao gồm cả chi phí gọi hàm. Dữ liệu đã nạp sẵn vào RAM.
 
-Cách đo đã dùng (`experiment/recheck/`): 40 ảnh cách đều, đọc sẵn vào RAM, khởi động 12 ảnh, 5 lượt xoay thứ tự mô hình, batch 1, FP32, ảnh 256; mỗi phân vị gồm 200 quan sát. Kết quả: khoảng **8,7 ms (YOLOv8s)** và **27,5 ms (RT-DETR-L gốc)**, tức chậm khoảng 3 lần.
+Phép đo lượt 2 dùng 40 ảnh đọc sẵn, 12 ảnh khởi động, 5 lượt xoay thứ tự cấu hình, batch 1, FP32 và `imgsz=256`. Mỗi checkpoint có 200 quan sát.
 
-**Cập nhật 09/12 (lượt 2, `experiment/repeat/`):** cả hai mô hình được đo xoay thứ tự trong cùng một phiên (1.200 mẫu), cho tỉ lệ suy luận khoảng 3,5 lần và tổng khoảng 2,9 lần; xem `docs/06` mục 4. Phần dưới mô tả lượt 1.
+Gộp ba mức cho mỗi mô hình, trung vị suy luận là 6,0 và 20,8 ms/ảnh. Toàn bộ lệnh predict mất 7,6 và 21,8 ms/ảnh. Các tỉ số chỉ phản ánh phiên đo này trên RTX 5050 Laptop.
 
-**Giới hạn (lượt 1):** phép đo RT-DETR-L đã sửa ở phiên khác cho khoảng 128 ms cho cùng kiến trúc. Trong một phiên, độ dao động hẹp, nên chênh lệch nằm giữa các phiên; giải thích khả dĩ là GPU laptop không giữ trạng thái ổn định xuyên suốt (giả thuyết, chưa kiểm chứng). Quy tắc: chỉ so sánh số đo cùng phiên và xen kẽ, báo tỉ lệ thay vì số ms tuyệt đối.
+Các số [đối chứng lượt đầu](../experiment/recheck/RESULTS.md) được lưu riêng. Không ghép số đo từ các phiên khác nhau để so sánh tốc độ.
 
 ### 2.4 Khảo sát 25% / 50% / 100% dữ liệu huấn luyện
 
 - Ba mức lồng nhau 25% ⊂ 50% ⊂ 100% (778 / 1.556 / 3.111 ảnh), lấy mẫu theo nhóm, hạt giống 42; xác thực và kiểm thử giữ nguyên.
-- Cùng cấu hình huấn luyện cho cả sáu lượt (10 epoch, ảnh 256, batch 8, AdamW 1e-4, hạt giống 42).
+- Cùng ngân sách 10 epoch, ảnh 256, batch 8, AdamW 1e-4 và seed 42. Hai mô hình khác cách xử lý ảnh và tốc độ học khởi động cho bias.
 - Chọn checkpoint theo fitness của Ultralytics trên xác thực; kiểm thử không dùng để chỉnh mô hình.
-- Một hạt giống và 10 epoch: chưa đo được độ biến thiên giữa các lần chạy.
-- RT-DETR-L ở 25% và 50% ban đầu gần như không học được (mAP@0,5 trên test 0,056 và 0,085). BDGB xác định nguyên nhân là `warmup_bias_lr` mặc định 0,1; hạ về 1e-4 thì mAP@0,5:0,95 trên validation tăng từ khoảng 0,03–0,05 lên khoảng 0,47–0,48 (lượt đối chứng, một seed). RT-DETR-L đã huấn luyện lại ở cả ba mức với giá trị này (`experiment/RT-DETR/corrected/`). YOLOv8s giữ mặc định 0,1 và chưa đối chứng; cần ghi rõ trong báo cáo.
+- Hai lượt cùng seed 42 với `deterministic=false` cho thấy mức dao động quan sát được, chưa đủ để suy ra ngưỡng ý nghĩa thống kê.
+- Ở mức 25% và 50%, hạ `warmup_bias_lr` từ 0,1 xuống 0,0001 làm mAP50–95 validation của RT-DETR-L trong [đối chứng](../experiment/recheck/RESULTS.md) tăng từ 0,035 và 0,047 lên 0,469 và 0,484. YOLOv8s giữ 0,1 và chưa có đối chứng tương ứng.
 
-### 2.5 Phân loại lỗi để phân tích (mục 4.3 và 5)
+### 2.5 Phân loại lỗi trong báo cáo §4.6
 
-| Loại | Định nghĩa (ngưỡng IoU ghép 0,5; confidence minh họa 0,25) |
+| Loại | Định nghĩa tại ngưỡng chọn trên validation và IoU ghép 0,5 |
 |---|---|
 | Bỏ sót (FN) | Box thật không có dự đoán ghép |
 | Báo thừa (FP) | Dự đoán không ghép được với box thật nào |
 | Định vị sai | Có dự đoán trùm lên đối tượng nhưng IoU dưới ngưỡng |
 | Nhóm điều kiện ảnh | Đàn đông, bị che, đối tượng nhỏ, ảnh hồng ngoại, ảnh trạm bẫy |
 
-Ảnh minh họa của YOLOv8s đã được BDGB sinh lại với NMS IoU 0,7 (khớp số liệu val/test). Ảnh của RT-DETR-L hiện còn sinh từ checkpoint cũ (`warmup_bias_lr` = 0,1), cần sinh lại từ `runs/corrected/` trước khi đưa vào báo cáo.
+Các ảnh xếp hạng trong [lượt 2](../experiment/repeat/RESULTS.md) dùng confidence 0,25. [Phân tích từng khung](../experiment/repeat/review/README.md) và ứng dụng dùng ngưỡng riêng tối đa hóa F1 trên validation.
 
-### 2.6 Mẫu bảng kết quả
+### 2.6 Kết quả chi tiết
 
-| Mô hình | Train | Tập đánh giá | Precision | Recall | mAP50 | mAP50–95 | Tốc độ (ms/ảnh, trung vị) |
-|---|---:|---|---:|---:|---:|---:|---:|
-| YOLOv8s | 25 / 50 / 100% | kiểm thử, ngoài | | | | | |
-| RT-DETR-L | 25 / 50 / 100% | kiểm thử, ngoài | | | | | |
-
-Mỗi bảng ghi: cấu hình, phiên bản thư viện, phần cứng, ngưỡng confidence dùng cho P/R, NMS IoU.
+Xem [các bảng và phân tích](06_ket_qua_va_phan_tich.md) và [số liệu gốc](../experiment/repeat/metrics.csv).

@@ -4,10 +4,10 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 from examples import images, ground_truth, root, YOLO, RTDETR
 
-def score(result):
+def score(result, *, label_text=None):
     path = Path(result.path)
     height, width = result.orig_shape
-    gt = ground_truth(path, width, height)
+    gt = ground_truth(path, width, height, label_text)
     pred = result.boxes.xyxy.cpu().numpy()
     available = set(range(len(gt)))
     pairs = {}

@@ -1,6 +1,6 @@
 # SaveCapy | Kịch bản thuyết trình và hỏi đáp
 
-Theo bản slide 23 trang, số liệu lượt 2. Phần nói chính khoảng 5–6 phút, chưa tính thời gian mở ứng dụng. Các câu trong ngoặc vuông là gợi ý thao tác.
+Lời thoại dưới đây dành cho phần RT-DETR-L, dữ liệu, độ đo và demo (slide 9–14 và 21 trong tổng số 23 slide). Phần này khoảng 5–6 phút, chưa tính thời gian mở ứng dụng. Các câu trong ngoặc vuông là gợi ý thao tác.
 
 ## 1. Lời thuyết trình
 
@@ -26,7 +26,7 @@ Cách học một–một giúp hạn chế dự đoán trùng, nên RT-DETR-L c
 
 ### Trang 11 · Vì sao chọn hai mô hình? · 25 giây
 
-“YOLOv8s dự đoán ở nhiều vị trí rồi lọc các khung trùng bằng NMS. RT-DETR-L học cách phân công các query cho từng đối tượng. Nhóm muốn biết chi phí tính toán tăng thêm có đáng khi cần tìm các con nhỏ hoặc đứng sát nhau hay không. RT-DETR-L có 32 triệu tham số, còn YOLOv8s có 11,2 triệu. Vì vậy, kết quả phản ánh cả kiến trúc lẫn quy mô mô hình.”
+“YOLOv8s dự đoán ở nhiều vị trí rồi lọc các khung trùng bằng NMS. RT-DETR-L học cách phân công các query cho từng đối tượng. Nhóm muốn biết chi phí tính toán tăng thêm có đáng khi cần tìm các con nhỏ hoặc đứng sát nhau hay không. Mô hình gốc RT-DETR-L có khoảng 32 triệu tham số, còn YOLOv8s có 11,2 triệu. Sau tinh chỉnh một lớp, hai con số là 32,81 và 11,14 triệu. Vì vậy, kết quả phản ánh cả kiến trúc lẫn quy mô mô hình.”
 
 ### Trang 12 · Dataset · 45 giây
 
@@ -38,9 +38,9 @@ Bộ thứ hai, Hydrochoerus hydrochaeris, gồm 912 ảnh từ nguồn khác. N
 
 ### Trang 13 · Kiểm tra nhãn · 35 giây
 
-“Nhóm kế thừa khung nhãn từ Roboflow, dùng mã để kiểm tra định dạng và rà soát thủ công các trường hợp đáng ngờ. Chẳng hạn, bộ gốc có một lớp mang mã 15. Sau khi xem 30 ảnh mẫu và thấy các đối tượng là capybara, nhóm gộp lớp này vào lớp chính.
+“Nhóm kế thừa khung nhãn từ Roboflow, dùng mã để kiểm tra định dạng và rà soát thủ công các trường hợp đáng ngờ. Chẳng hạn, bộ gốc có một lớp có tên 15 (mã 0 trong bản xuất gốc). Sau khi xem 30 ảnh mẫu và thấy các đối tượng là capybara, nhóm gộp lớp này vào lớp chính.
 
-Điểm khó là xác định khung nên bao đến đâu khi con vật bị che hoặc có bóng phản chiếu. Một khung ở ảnh 16 được mở rộng sau lượt chạy chính thức. Các số liệu hôm nay vẫn dùng nhãn trước khi sửa. Ngoài ra, tập test FCU thiếu ảnh nền hoàn toàn không có capybara, nên chưa đo được báo nhầm trên cảnh trống.”
+Khi một con bị che khuất hoặc có bóng phản chiếu, phạm vi khung có thể ảnh hưởng kết quả ghép. Sau khi sửa một khung ở ảnh 16, nhóm đã chấm lại sáu cấu hình. Ba cấu hình tăng một phát hiện đúng. Các kết quả chính vẫn dùng nhãn gốc. Tập test FCU chưa có ảnh hoàn toàn vắng capybara nên chưa đo được báo động giả trên cảnh trống.”
 
 ### Trang 14 · Evaluation metrics · 55 giây
 
@@ -64,7 +64,7 @@ experiment/.venv/Scripts/python.exe demo/demo.py
 
 1. [Chọn ảnh #632 bằng đường dẫn bên dưới.] “Mời thầy và các bạn chú ý phần bóng dưới mặt nước. Ảnh này chỉ có một con thật. Mục tiêu là khoanh con vật và loại phần bóng.”
 2. [Chỉ ô trên cùng bên phải, YOLOv8s 100%.] “YOLOv8s cho điểm tin cậy khoảng 94,3%, nhưng khung bao cả bóng. Khi đối chiếu nhãn, IoU chỉ đạt 0,491, vừa dưới mức 0,5.”
-3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt tiêu chí ghép. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
+3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt IoU khoảng 0,758. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
 4. [Lưu bảng PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và xem ô RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với điểm khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh nền và các vật thể dễ nhầm.”
 
 **Câu chốt** — “Ở mức 100% trên FCU, RT-DETR-L tìm thêm 30 cá thể nhưng báo nhầm thêm 14 khung. Với ảnh đàn đông, em sẽ ưu tiên giảm bỏ sót và để người kiểm tra lại. Khi cần duyệt nhanh nhiều ảnh, YOLOv8s có lợi thế tốc độ.”
@@ -73,7 +73,7 @@ experiment/.venv/Scripts/python.exe demo/demo.py
 
 - #632 · Bóng phản chiếu, sau khi giải nén [FCU](../data/capybara.zip) mở data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg
 - [#3 · Mèo thú bông](../data/demo_test/55dddc59-8ea1-4d4f-82c4-78c1e17a4178.jpg)
-- Nếu ứng dụng gặp sự cố, dùng hai ảnh chụp có sẵn và nói rõ đây là kết quả đã lưu của [YOLOv8s](../experiment/repeat/demo_632_yolo.png) và [RT-DETR-L](../experiment/repeat/demo_632_rtdetr.png).
+- Nếu không mở được ứng dụng, dùng [lưới ảnh 632 đã lưu](../data/demo_results/grid_fcu_632.png) và nói rõ đây là kết quả lưu sẵn.
 
 ## 2. Câu hỏi phản biện
 
@@ -109,7 +109,7 @@ Cùng dữ liệu, khởi tạo từ COCO, 10 epoch, ảnh 256, batch 8, AdamW, 
 
 **8. RT-DETR-L có tốt hơn YOLOv8s không?**
 
-Tùy mục đích. Ở 100% trên FCU, mAP50–95 là 0,528 và 0,527, quá gần để tuyên bố thắng. RT-DETR-L có recall cao hơn tại ngưỡng đã chọn, còn YOLOv8s nhanh hơn khoảng 3,5 lần. Trên bộ ngoài, RT-DETR-L có mAP50–95 cao hơn ở cả ba mức trong cả hai lượt.
+Ở 100% trên FCU, mAP50–95 của YOLOv8s và RT-DETR-L lần lượt là 0,527 và 0,528. Hai lượt chạy chưa đủ để xác định mô hình có ưu thế ổn định. RT-DETR-L có recall cao hơn tại ngưỡng đã chọn, còn YOLOv8s nhanh hơn khoảng 3,5 lần khi gộp ba mức trên GPU của nhóm. Trên bộ ngoài, RT-DETR-L có mAP50–95 cao hơn ở cả ba mức trong cả hai lượt.
 
 ### Dataset
 
@@ -135,11 +135,11 @@ Nhãn gốc do bộ dữ liệu cung cấp. Nhóm kiểm tra 30 ảnh mẫu có 
 
 **14. Sửa ảnh #16 sau thực nghiệm có ảnh hưởng kết quả không?**
 
-Bảng báo cáo dùng nhãn cũ. Việc sửa một khung có thể thay đổi ghép cặp và chỉ số nếu chấm lại. Muốn công bố số liệu mới, cần cố định phiên bản nhãn và đánh giá lại cả sáu cấu hình. Nhóm giữ các ảnh khó để phản ánh hạn chế thực tế.
+Nhóm dùng nhãn gốc cho kết quả chính vì đã xem dự đoán trước khi sửa. Bảng 13 ở §4.7 chấm lại đủ 134 ảnh, giữ nguyên sáu checkpoint và ngưỡng. YOLOv8s 100% và RT-DETR-L 50%, 100% mỗi cấu hình tăng 1 TP, giảm 1 FP và 1 FN. Ba cấu hình khác giữ nguyên. Nhóm chưa tính lại mAP với nhãn mới.
 
 **15. Tại sao bộ ngoài có điểm cao hơn? Có thể khẳng định tổng quát hóa tốt không?**
 
-Hai bộ khác nhau về kích thước đối tượng, cảnh và cách gán nhãn. Một giả thuyết là bộ ngoài có nhiều đối tượng lớn hơn. Cần so sánh theo nhóm kích thước tương đương để kiểm chứng. Kết quả mới cho thấy khả năng chuyển sang một nguồn dữ liệu khác.
+Trung vị diện tích khung là 19,9% ở bộ ngoài và 15,4% trên FCU test. Khung lớn hơn có thể dễ phát hiện hơn. Hai nguồn cũng khác về cảnh và cách gán nhãn. Chưa tách riêng các yếu tố này hay đánh giá khả năng chuyển sang nguồn thứ ba.
 
 ### Evaluation metrics
 

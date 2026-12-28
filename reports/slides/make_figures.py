@@ -1,4 +1,4 @@
-"""Rebuild the illustration and the two demo crops used by the slides."""
+"""Rebuild the ground-truth illustration for slide 6."""
 from pathlib import Path
 
 import matplotlib
@@ -49,8 +49,3 @@ for i in (0, 2):
     fig.text((a.x1 + b.x0) / 2, (a.y0 + a.y1) / 2, "→", fontsize=24, ha="center", va="center", color="#333")
 fig.savefig(OUT / "fig_io.png", dpi=200, bbox_inches="tight")
 plt.close(fig)
-
-# ---- Demo crops (remove the Vietnamese tool bar of the GUI) -------------------------------
-for src, dst in [("demo_632_yolo.png", "demo_yolo.png"), ("demo_632_rtdetr.png", "demo_rtdetr.png")]:
-    im = Image.open(ROOT / "experiment/repeat" / src).crop((180, 72, 740, 632))
-    im.save(OUT / dst)

@@ -20,6 +20,8 @@ Tập xác thực và tập kiểm thử mỗi tập chiếm khoảng 15% số t
 
 Ba mức huấn luyện lồng nhau theo thứ tự 25% ⊂ 50% ⊂ 100%. Việc lấy mẫu giữ nguyên từng nhóm và dùng hạt giống ngẫu nhiên `42`. Cả ba mức dùng cùng tập xác thực và kiểm thử. Khi so sánh mức 25% với 50%, cần lưu ý rằng cả 470 ảnh của trạm bẫy ảnh chỉ bắt đầu xuất hiện ở mức 50%. Để đánh giá trên 912 ảnh độc lập, dùng [cấu hình đánh giá ngoài](hydrochoerus_hydrochaeris/external_eval.yaml) ở chế độ xác thực.
 
+**Phiên bản nhãn.** Kết quả chính dùng ZIP ở commit `b745b53`. Commit `6281d38` chỉ thay nhãn của ảnh test 16. [Bảng 13](../experiment/repeat/label16_comparison.csv) đối chiếu hai phiên bản với cùng checkpoint và ngưỡng. Trung vị diện tích khung theo giao thức seed 42 là 11,0% trên train 100%, 15,4% trên test và 19,9% trên bộ ngoài.
+
 ## Bộ dữ liệu chính ban đầu
 
 Bản xuất FCU Capybara v1 trên Roboflow có **4.525 ảnh JPEG và 8.920 khung bao** theo định dạng YOLO. Theo ghi chú của bản xuất, ảnh được tự động chỉnh hướng, kéo giãn về 256 × 256 điểm ảnh và tăng cường bằng cách thay đổi độ phơi sáng. Bộ dữ liệu dùng giấy phép CC BY 4.0. [Nguồn trên Roboflow](https://universe.roboflow.com/fcu-4rtty/capybara-laaqx/dataset/1) · Ghi chú xuất dữ liệu (`capybara/README.roboflow.txt` sau khi giải nén)

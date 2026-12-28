@@ -2,7 +2,7 @@
 
 - [Động cơ và phát biểu bài toán](01_dong_co_bai_toan.md) · [Nguồn dữ liệu ứng viên](02_dataset_ung_vien.md)
 - [Phương pháp](03_phuong_phap.md) · [Kiểm tra dữ liệu ban đầu](04_kiem_tra_dataset.md) · [Thiết kế độ đo](05_dataset_va_do_do.md)
-- [Kết quả và phân tích](06_ket_qua_va_phan_tich.md) · [Tự đánh giá ở giai đoạn chuẩn bị](07_tu_cham_va_hoi_dap.md) · [Kịch bản thuyết trình](08_kich_ban_thuyet_trinh.md)
+- [Kết quả và phân tích](06_ket_qua_va_phan_tich.md) · [Đối chiếu tiêu chí và hỏi đáp](07_tu_cham_va_hoi_dap.md) · [Kịch bản thuyết trình](08_kich_ban_thuyet_trinh.md)
 
 Các ghi chú theo ngày mô tả từng giai đoạn. Khi đối chiếu kết quả cuối cùng, dùng [báo cáo](../reports/report/report.pdf) và [lượt 2](../experiment/repeat/RESULTS.md).
 

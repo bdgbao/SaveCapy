@@ -86,7 +86,7 @@ $$
 DFL được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia $T$.
 
 ### 2.5 Hậu xử lý
-Lọc theo confidence rồi NMS. Mặc định của Ultralytics 8.4.226: NMS IoU 0,7 khi validate và 0,5 khi predict; confidence 0,001 khi validate và 0,25 khi predict; tối đa 300 box.
+Trong thực nghiệm lượt 2 và demo, nhóm đặt NMS IoU 0,70 cho YOLOv8s, confidence ban đầu 0,001 và tối đa 300 khung. Ứng dụng lọc tiếp theo ngưỡng F1 của từng checkpoint. Các ảnh xếp hạng minh họa dùng confidence 0,25.
 
 ## 3. RT-DETR-L
 
@@ -150,7 +150,7 @@ $$
 
 L1 và GIoU chỉ tính trên cặp đã ghép, chia cho số box thật. Tổng loss còn gồm cùng các thành phần trên cho output encoder, các lớp decoder trung gian (auxiliary) và nhánh denoising.
 
-> **Khác biệt paper – thư viện:** paper ghi $\alpha = 0.75$, $\gamma = 2.0$ cho loss phân loại (chưa đối chiếu trực tiếp với paper); Ultralytics 8.4.226 truyền $\alpha = 0.25$, $\gamma = 1.5$ vào VFL (`use_vfl=True`). Chi phí ghép cặp Hungarian dùng $\gamma = 2.0$, nên không viết chung một $\gamma$.
+> Ultralytics 8.4.226 dùng α = 0,25 và γ = 1,5 cho VFL (`use_vfl=True`). Chi phí ghép Hungarian dùng γ = 2,0.
 
 ## 4. Khác biệt chính
 

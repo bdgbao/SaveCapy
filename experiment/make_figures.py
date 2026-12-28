@@ -1,4 +1,4 @@
-"""Rebuild five experiment figures from archived measurements and FCU labels."""
+"""Rebuild five experiment figures and the report chart from archived measurements and FCU labels."""
 import csv
 import statistics
 import zipfile
@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from pipeline.label_versions import IMAGE_16, ORIGINAL, CORRECTED, label16_version
 
 ROOT = Path(__file__).resolve().parents[1]
 EXP = ROOT / "experiment"
@@ -95,14 +96,21 @@ plt.close(fig)
 # ---- Fig 5: where do the models miss? (run 2, 100% data, per-box CSV) -------------------
 # Denominators come from the test labels. Image paths in the CSV use Windows separators.
 edges = [0, .02, .10, .30, float("inf")]
-labels = ["<2%", "2-10%", "10-30%", "30%+"]
+labels = ["<2%", "2–10%", "10–30%", "≥30%"]
+version = (EXP / "repeat/error_labels.txt").read_text().strip()
+annotation = {"original": ORIGINAL, "corrected": CORRECTED}[version]
 counts = {}
 areas = []
 with zipfile.ZipFile(ROOT / "data/capybara.zip") as zf:
     for line in (ROOT / "data/protocol/test.txt").read_text().splitlines():
         image = Path(line)
         lab = f"capybara/{image.parent.parent.name}/labels/{image.stem}.txt"
-        boxes = [row.split() for row in zf.read(lab).decode().splitlines() if row.strip()]
+        text = zf.read(lab).decode()
+        if image.stem == IMAGE_16:
+            # The ZIP and the saved FN coordinates may come from different revisions.
+            label16_version(text)
+            text = annotation
+        boxes = [row.split() for row in text.splitlines() if row.strip()]
         counts[image.stem] = len(boxes)
         areas.extend(float(w)*float(h) for _, _, _, w, h in boxes)
 
@@ -116,7 +124,9 @@ def histogram(values):
 
 tot_size = histogram(areas)
 tot_crowd = np.bincount([crowd(n) for n in counts.values()], weights=list(counts.values()))
-assert len(counts) == 134 and len(areas) == 265
+expected_sizes = {"original": [20, 80, 88, 77], "corrected": [20, 79, 89, 77]}
+if len(counts) != 134 or IMAGE_16 not in counts or tot_size.tolist() != expected_sizes[version]:
+    raise ValueError(f"Unexpected test set for {version} labels: {tot_size}")
 errors = read("repeat/capybara_box_errors.csv")
 fig, axs = plt.subplots(1, 2, figsize=(7.6, 2.9), sharey=True)
 x = np.arange(4)
@@ -127,17 +137,17 @@ for k, (mod, c) in enumerate([("YOLOv8s", BLUE), ("RT-DETR-L", ORANGE)]):
     vals = 100 * histogram(box_areas) / tot_size
     axs[0].bar(x + (k - 0.5) * 0.38, vals, 0.38, color=c, label=mod)
     for xi, v in zip(x + (k - 0.5) * 0.38, vals):
-        axs[0].text(xi, v + 1, f"{v:.0f}", ha="center", fontsize=8)
+        axs[0].text(xi, v + 1, f"{v:.1f}", ha="center", fontsize=8)
     groups = [crowd(counts[Path(r["image"].replace("\\", "/")).stem]) for r in misses]
     cv = 100 * np.bincount(groups, minlength=3) / tot_crowd
     xc = np.arange(3) + (k - 0.5) * 0.38
     axs[1].bar(xc, cv, 0.38, color=c)
     for xi, v in zip(xc, cv):
-        axs[1].text(xi, v + 1, f"{v:.0f}", ha="center", fontsize=8)
+        axs[1].text(xi, v + 1, f"{v:.1f}", ha="center", fontsize=8)
 axs[0].set_xticks(x, labels)
 axs[0].set_xlabel("Box area (% of image)")
 axs[0].set_ylabel("Missed ground-truth boxes (%)")
-axs[0].set_title("By object size", fontsize=11)
+axs[0].set_title(f"By object size ({version} labels)", fontsize=11)
 fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=10)
 axs[1].set_xticks(range(3), ["1", "2-3", "4+"])
 axs[1].set_xlabel("Capybaras in the image")
@@ -163,4 +173,39 @@ for ax, field, title in zip(axes, ("inference", "wall"), ("Inference", "Full pre
     ax.set_title(title)
 fig.tight_layout()
 fig.savefig(MAIN / "03_cost/fig_cost.png", dpi=200)
+plt.close(fig)
+
+# Report Figure 7. Run 1 uses the corrected RT-DETR warmup configuration.
+prior = {("YOLOv8s", int(r["train_percent"]), r["split"]):
+         (float(r["mAP50"]), float(r["mAP50_95"]))
+         for r in read("comparison.csv") if r["model"] == "YOLOv8"}
+splits = {"capybara": "test", "hydrochoerus_hydrochaeris": "external"}
+prior.update({("RT-DETR-L", int(r["percent"]), splits[r["dataset"]]):
+              (float(r["map50"]), float(r["map50_95"]))
+              for r in read("RT-DETR/corrected/metrics.csv") if r["dataset"] in splits})
+fig, axes = plt.subplots(2, 2, figsize=(9, 5.4))
+limits = [[(.76, .90), (.44, .56)], [(.88, .98), (.62, .80)]]
+for i, (split, title, current) in enumerate([("test", "FCU", test), ("external", "Hydrochoerus", ext)]):
+    for j, col in enumerate(("map50", "map50_95")):
+        ax = axes[i, j]
+        low, high = limits[i][j]
+        ax.set(ylim=(low, high), xticks=range(3), xticklabels=["25%", "50%", "100%"])
+        ax.set_title(f"{title} · {col.replace('map', 'mAP').replace('_', '–')}", fontsize=12, weight="bold")
+        ax.tick_params(labelsize=10)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", alpha=.18)
+        for k, (model, color) in enumerate([("YOLOv8s", BLUE), ("RT-DETR-L", ORANGE)]):
+            x = np.arange(3) + (k - .5) * .40
+            values = [float(current[model, p][col]) for p in FR]
+            ax.bar(x, values, .38, label=model, color=color)
+            for xi, value in zip(x, values):
+                ax.text(xi, low + (high-low)*.035, f"{value:.3f}".replace(".", ","),
+                        ha="center", va="bottom", fontsize=9, color="white", weight="bold")
+            ax.scatter(x, [prior[model, p, split][j] for p in FR], marker="D",
+                       s=28, facecolor="white", edgecolor="#202936", zorder=3,
+                       label="Lần 1" if k == 0 else None)
+handles, names = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, names, loc="upper center", ncol=3, frameon=False, fontsize=11)
+fig.tight_layout(rect=[0, 0, 1, .94])
+fig.savefig(ROOT / "reports/report/chart_map.png", dpi=240)
 plt.close(fig)

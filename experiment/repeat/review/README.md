@@ -1,6 +1,6 @@
 # Rà nhãn test capybara
 
-**Giữ đủ tập test chính thức 134 ảnh.** Chưa lập tập test sạch bằng cách lọc theo lỗi. Ngoại lệ duy nhất: nhãn ảnh 16 đã được mở rộng sang phần thân sau trong `data/capybara.zip` sau lượt 2; các bảng kết quả vẫn dùng nhãn trước khi sửa và chưa đánh giá lại (ảnh hưởng tối đa một khung trên 265). Việc loại các ảnh mà cả hai mô hình đều sai sẽ làm thay đổi độ khó của phép đo. Nếu cần phiên bản hiệu đính, rà độc lập toàn bộ 134 ảnh, ẩn dự đoán, thống nhất khung ôm sát phần cơ thể nhìn thấy, bỏ bóng phản chiếu, phân xử ca mơ hồ bằng người thứ hai rồi lưu nhãn phiên bản mới. Đánh giá lại cùng sáu checkpoint và ngưỡng đã khóa, báo song song hai phiên bản.
+**Giữ đủ 134 ảnh test.** Các hình và số đếm ở đây dùng nhãn gốc trước khi sửa ảnh 16. [Bảng 13](../label16_comparison.csv) đối chiếu hai phiên bản trên cả sáu checkpoint, giữ nguyên ngưỡng. YOLOv8s 100% và RT-DETR-L 50%, 100% đều tăng một TP, giảm một FP và một FN. Nhóm chưa tính lại mAP. Để giảm thiên lệch khi gán lại nhãn, cần rà toàn bộ tập, ẩn dự đoán và để người thứ hai phân xử trường hợp mơ hồ.
 
 Dùng [danh sách lỗi](../capybara_box_errors.csv) với ngưỡng riêng trên validation và IoU khớp 0.50. 19 ảnh có FP hoặc FN ở cả sáu cấu hình. Xếp theo tổng FP + FN giảm dần, hòa thì ưu tiên ID nhỏ. Một khung lệch có thể sinh cả FP và FN. Đây là mẫu chọn theo lỗi nên không dùng để ước lượng tỷ lệ sai nhãn toàn tập.
 
@@ -35,5 +35,5 @@ Nhấn số ảnh để xem ảnh gốc, nhãn và sáu dự đoán, theo thứ 
 
 ## Hai trường hợp được yêu cầu riêng
 
-- [16](16.jpg) sai ở YOLOv8s 100% và RT-DETR-L 50%, 100%. Khung thật dừng ở x=172,25 dù lưng còn kéo dài tới khoảng x=218. Theo quy tắc bao phần nhìn thấy, cần mở rộng sang phải. IoU ở hai bản 100% là 0,498 và 0,425.
+- [16](16.jpg) sai ở YOLOv8s 100% và RT-DETR-L 50%, 100%. Khung thật dừng ở x=172,25 dù lưng còn kéo dài tới khoảng x=218. Theo quy tắc bao phần nhìn thấy, nhóm đã mở rộng sang phải ở phiên bản sau. IoU ở hai bản 100% là 0,498 và 0,425.
 - [632](632.jpg) chỉ sai ở YOLOv8s 100%, IoU 0,491. Giữ một nhãn trên mặt nước. Dự đoán bao cả bóng phản chiếu. Một số khung khác cũng lấn xuống nước nhưng vẫn đạt IoU 0,50.

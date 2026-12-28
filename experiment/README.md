@@ -12,11 +12,23 @@
 
 ## Tái tạo hình từ kết quả đã lưu
 
-Chạy từ thư mục gốc, dùng môi trường trong [README](../README.md#demo). Chỉ cần NumPy, Matplotlib và các CSV, ZIP đã có trong Git. Không cần GPU hoặc checkpoint.
+Chạy từ thư mục gốc, dùng môi trường trong [README](../README.md#demo). Chỉ cần NumPy, Matplotlib cùng dữ liệu đã có trong Git. Không cần GPU hoặc checkpoint.
 
 ```powershell
 experiment/.venv/Scripts/python.exe experiment/make_figures.py
 ```
+
+Lệnh trên tạo năm biểu đồ thực nghiệm và [Hình 7](../reports/report/chart_map.png). [Phiên bản nhãn đi kèm CSV lỗi](repeat/error_labels.txt) chọn khung ảnh 16 trong [mã đối chiếu](pipeline/label_versions.py) ngay cả khi ZIP đã được hiệu đính. Kết quả chính dùng 20, 80, 88 và 77 khung theo kích thước. Phiên bản mới có 20, 79, 89 và 77. Trên nhãn gốc, tỉ lệ bỏ sót ở nhóm 2–10% lần lượt là 36/80 và 18/80 khi dùng đủ dữ liệu.
+
+## Tái tạo Bảng 13 và lưới ảnh 632
+
+Dùng [môi trường demo và sáu checkpoint lượt 2](../demo/README.md). Giải nén FCU vào `data/` nếu chưa có. Dùng được cả hai phiên bản nhãn ảnh 16. Chạy từ gốc repo.
+
+```powershell
+experiment/.venv/Scripts/python.exe experiment/pipeline/compare_labels.py
+```
+
+Script chạy CPU trên 134 ảnh với ngưỡng validation đã khóa. Mỗi bộ dự đoán được ghép với cả hai phiên bản nhãn. Script kiểm tra số đếm gốc với `metrics.csv` trước khi ghi [bảng đối chiếu](repeat/label16_comparison.csv) và [lưới 632](../data/demo_results/grid_fcu_632.png). Lệnh này giữ nguyên nhãn, CSV lỗi và mAP. Chỉ dùng với checkpoint và chỉ số gốc của lượt 2.
 
 ## Tái lập huấn luyện và đánh giá
 
@@ -27,7 +39,7 @@ Dùng bản clone riêng, Windows, GPU NVIDIA có CUDA và nvidia-smi. Lệnh tr
 Dùng [giao thức seed 42](../data/protocol/manifest.json). Ảnh #16 đã được sửa nhãn sau lượt 2. Để dùng đúng nhãn công bố, chạy lệnh Git đầu tiên bên dưới trên bản clone mới có lịch sử đầy đủ. Nếu nghiên cứu với nhãn mới, bỏ qua lệnh đầu tiên và ghi rõ phiên bản khi so sánh.
 
 ```powershell
-git restore --source=3594d53 -- data/capybara.zip
+git restore --source=b745b53 -- data/capybara.zip
 Expand-Archive -LiteralPath data/capybara.zip -DestinationPath data
 Expand-Archive -LiteralPath data/hydrochoerus_hydrochaeris.zip -DestinationPath data
 ```
@@ -63,8 +75,8 @@ $python = "experiment/.venv/Scripts/python.exe"
 
 - Train tạo sáu thư mục theo mẫu `experiment/<model>/runs/repeat/train_N/`. Mỗi lượt khởi tạo lại từ COCO.
 - Eval chọn ngưỡng trên validation, chấm test và bộ ngoài, xuất ảnh xếp hạng và đo tốc độ. Các ảnh xếp hạng dùng confidence 0,25, khác ngưỡng chấm Precision/Recall.
-- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md).
-- Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng năm biểu đồ.
+- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md) và [thời gian 60 epoch](repeat/train_times.csv).
+- Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng năm biểu đồ và Hình 7.
 
 ### 4. Đối chứng lượt đầu
 

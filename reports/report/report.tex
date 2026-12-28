@@ -88,7 +88,10 @@ Bùi Diên Gia Bảo & 24520143 & Chuẩn bị dữ liệu, huấn luyện và �
 \end{abstract}
 
 \newpage
+\begingroup
+\setlength{\parskip}{0.18em}
 \tableofcontents
+\endgroup
 \newpage
 
 %% ================= 1 =================
@@ -305,8 +308,8 @@ Hai kiến trúc khác nhau cả về cơ chế xử lý đặc trưng và số 
 \toprule
 Bộ dữ liệu & Nguồn & Giấy phép & Vai trò \\
 \midrule
-FCU Capybara v1 & Roboflow Universe (\texttt{fcu-4rtty/capybara-laaqx}) & CC BY 4.0 & Huấn luyện, xác thực và kiểm thử \\
-Hydrochoerus hydrochaeris v1 & Roboflow Universe (\texttt{jardim-botnico-ufjf-rcgb8}) & CC BY 4.0 & Đánh giá ngoài \\
+FCU Capybara v1 \cite{fcudata} & Roboflow Universe (\texttt{fcu-4rtty/capybara-laaqx}) & CC BY 4.0 & Huấn luyện, xác thực và kiểm thử \\
+Hydrochoerus hydrochaeris v1 \cite{hydrodata} & Roboflow Universe (\texttt{jardim-botnico-ufjf-rcgb8}) & CC BY 4.0 & Đánh giá ngoài \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -325,7 +328,7 @@ Ví dụ, trên ảnh $256\times256$ pixel, dòng nhãn \texttt{0 0.5 0.5 0.5 0.
 
 \subsection{Tiền xử lý và phân chia dữ liệu}
 \begin{enumerate}[leftmargin=1.5em]
-\item \textbf{Gộp lớp.} Sau khi kiểm tra, nhóm nhận thấy cả hai nhãn \texttt{capybara} và \texttt{15} đều chỉ capybara nên gộp chúng thành một lớp duy nhất là \texttt{capybara}.
+\item \textbf{Gộp lớp.} Nhóm kiểm tra 30 ảnh mẫu mang nhãn \texttt{15} và nhận thấy các khung bao quanh capybara. Nhóm gộp hai lớp thành \texttt{capybara} nhưng chưa xác minh độc lập toàn bộ 1.036 khung của lớp \texttt{15}.
 \item \textbf{Kiểm tra trùng lặp.} Nhóm phát hiện 145 cặp ảnh trùng khớp hoàn toàn ở cấp độ byte trong tập huấn luyện ban đầu. Qua đối chiếu tên tệp, đặc điểm hình học của bounding box và độ tương đồng hình ảnh, nhóm xác định 132 ảnh thuộc tập xác thực (validation) và 40 ảnh thuộc tập kiểm thử có khả năng là biến thể của ảnh huấn luyện.
 \item \textbf{Phân chia theo nhóm.} Với seed 42, nhóm gộp các ảnh có cùng tên gốc và đưa toàn bộ ảnh từ một trạm bẫy ảnh đã xác định vào tập huấn luyện. Nhóm kiểm tra bổ sung bằng hệ số tương quan giữa các ảnh xám đã giảm kích thước, có xét phép lật ngang và sử dụng ngưỡng 0,95. Trong mỗi tập xác thực và kiểm thử, nhóm chỉ giữ một ảnh cho mỗi tên gốc.
 \end{enumerate}
@@ -450,11 +453,12 @@ Vì vậy, với YOLOv8s, các dự đoán dùng để tính mAP có thể khác
 \subsection{Kết quả trên tập kiểm thử}
 \begin{table}[H]
 \centering
+\setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \scriptsize
 \begin{tabular}{@{}llrrrrccrr@{}}
 \toprule
-Mô hình & Dữ liệu & Ngưỡng & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
+Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
 \midrule
 YOLOv8s & 25\% & 0,351 & 209 & 51 & 56 & 0,804 [0,751; 0,848] & 0,789 [0,736; 0,834] & 0,824 & 0,482 \\
 YOLOv8s & 50\% & 0,456 & 199 & 20 & 66 & 0,909 [0,863; 0,940] & 0,751 [0,696; 0,799] & 0,827 & 0,492 \\
@@ -472,11 +476,12 @@ RT-DETR-L & 100\% & 0,632 & 224 & 33 & 41 & 0,872 [0,825; 0,907] & 0,845 [0,797;
 \subsection{Kết quả trên bộ dữ liệu đánh giá ngoài}
 \begin{table}[H]
 \centering
+\setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \scriptsize
 \begin{tabular}{@{}llrrrrccrr@{}}
 \toprule
-Mô hình & Dữ liệu & Ngưỡng & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
+Mô hình & Train & $c^*$ & TP & FP & FN & Precision [95\% CI] & Recall [95\% CI] & mAP50 & mAP50--95 \\
 \midrule
 YOLOv8s & 25\% & 0,351 & 993 & 174 & 68 & 0,851 [0,829; 0,870] & 0,936 [0,920; 0,949] & 0,937 & 0,671 \\
 YOLOv8s & 50\% & 0,456 & 1007 & 134 & 54 & 0,883 [0,863; 0,900] & 0,949 [0,934; 0,961] & 0,953 & 0,696 \\
@@ -493,16 +498,16 @@ RT-DETR-L & 100\% & 0,632 & 1023 & 168 & 38 & 0,859 [0,838; 0,878] & 0,964 [0,95
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{chart_map.png}
+\includegraphics[width=.94\textwidth]{chart_map.png}
 \caption{mAP của hai mô hình theo tỉ lệ dữ liệu huấn luyện. Các cột biểu diễn lần thực nghiệm thứ hai, các điểm hình thoi biểu diễn lần thứ nhất với cùng cấu hình. Trục tung không bắt đầu từ 0.}
 \label{fig:map}
 \end{figure}
 
 \textbf{Nhận xét.}
 \begin{enumerate}[leftmargin=1.5em]
-\item \emph{Kết quả trên tập kiểm thử.} Khi sử dụng toàn bộ dữ liệu huấn luyện, hai mô hình đạt giá trị mAP gần nhau. YOLOv8s và RT-DETR-L lần lượt đạt 0,859 và 0,866 về mAP@0.5, 0,527 và 0,528 về mAP@0.5:0.95. Ở mức 25\% và 50\%, RT-DETR-L đạt mAP@0.5 cao hơn lần lượt 0,028 và 0,035 trong lần thực nghiệm thứ hai. Độ lớn của chênh lệch thay đổi giữa hai lần thực nghiệm (mục~\ref{sec:var}). RT-DETR-L đạt Recall cao hơn ở cả ba mức. Precision của mô hình này cao hơn ở mức 25\% và thấp hơn ở hai mức còn lại. Do ngưỡng tin cậy được tối ưu riêng cho từng checkpoint, các kết quả này chưa cho phép so sánh hai mô hình tại cùng một ngưỡng.
-\item \emph{Kết quả trên bộ dữ liệu đánh giá ngoài.} RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba mức trong cả hai lần thực nghiệm. Trong lần thứ hai, RT-DETR-L đạt lần lượt 0,732, 0,751 và 0,751, so với 0,671, 0,696 và 0,726 của YOLOv8s. Các chênh lệch này (0,025--0,061) lớn hơn mức biến thiên tối đa giữa hai lần thực nghiệm của từng mô hình (0,016). Trong khi đó, chênh lệch mAP@0.5 giữa hai mô hình ở lần thứ hai không vượt quá 0,005. Kết quả gợi ý RT-DETR-L định vị chính xác hơn khi tăng ngưỡng IoU. Nhóm chưa xác định mức độ phụ thuộc của kết quả này vào kích thước bounding box.
-\item \emph{Ảnh hưởng của quy mô và thành phần dữ liệu.} Khi tăng tỉ lệ dữ liệu huấn luyện từ 25\% lên 100\%, mAP@0.5:0.95 trên tập kiểm thử tăng 0,045 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập huấn luyện lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh. Thiết kế thực nghiệm hiện tại chưa cho phép tách riêng ảnh hưởng của nhóm ảnh này khỏi ảnh hưởng của quy mô dữ liệu.
+\item \emph{Trên FCU.} Với 100\% dữ liệu, mAP@0.5 của YOLOv8s và RT-DETR-L lần lượt là 0,859 và 0,866. Hai giá trị mAP@0.5:0.95 gần nhau (0,527 và 0,528). Ở mức 25\% và 50\%, RT-DETR-L dẫn trước 0,028 và 0,035 về mAP@0.5 trong lần thứ hai. Mức chênh thay đổi giữa hai lần (mục~\ref{sec:var}). Tại ngưỡng riêng của từng checkpoint, RT-DETR-L có Recall cao hơn ở cả ba mức nhưng chỉ có Precision cao hơn ở mức 25\%.
+\item \emph{Trên Hydrochoerus.} RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba mức trong cả hai lần. Trong lần thứ hai, chênh lệch 0,025--0,061 vượt mức biến thiên lớn nhất giữa hai lần của từng mô hình (0,016). Chênh lệch mAP@0.5 không quá 0,005. Kết quả gợi ý RT-DETR-L định vị khung tốt hơn khi tăng ngưỡng IoU. Nhóm chưa tách được ảnh hưởng của kích thước đối tượng.
+\item \emph{Lượng dữ liệu.} Từ 25\% lên 100\%, mAP@0.5:0.95 trên FCU tăng 0,045 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh nên cả quy mô lẫn thành phần dữ liệu đều thay đổi.
 \end{enumerate}
 
 \clearpage
@@ -514,7 +519,9 @@ Nhóm sử dụng seed 42 và \texttt{deterministic=false} trong cả hai lần 
 \scriptsize
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Mô hình & Dữ liệu & mAP50 lần 1 & mAP50 lần 2 & $\Delta$ & mAP50--95 lần 1 & mAP50--95 lần 2 & $\Delta$ \\
+Mô hình & Train & \multicolumn{3}{c}{mAP50} & \multicolumn{3}{c}{mAP50--95} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+ & & Lần 1 & Lần 2 & $\Delta$ & Lần 1 & Lần 2 & $\Delta$ \\
 \midrule
 YOLOv8s & 25\% & 0,806 & 0,824 & +0,018 & 0,485 & 0,482 & -0,003 \\
 YOLOv8s & 50\% & 0,840 & 0,827 & -0,013 & 0,491 & 0,492 & +0,001 \\
@@ -533,7 +540,9 @@ RT-DETR-L & 100\% & 0,864 & 0,866 & +0,002 & 0,530 & 0,528 & -0,003 \\
 \scriptsize
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Mô hình & Dữ liệu & mAP50 lần 1 & mAP50 lần 2 & $\Delta$ & mAP50--95 lần 1 & mAP50--95 lần 2 & $\Delta$ \\
+Mô hình & Train & \multicolumn{3}{c}{mAP50} & \multicolumn{3}{c}{mAP50--95} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+ & & Lần 1 & Lần 2 & $\Delta$ & Lần 1 & Lần 2 & $\Delta$ \\
 \midrule
 YOLOv8s & 25\% & 0,935 & 0,937 & +0,002 & 0,687 & 0,671 & -0,016 \\
 YOLOv8s & 50\% & 0,953 & 0,953 & +0,000 & 0,698 & 0,696 & -0,002 \\
@@ -565,7 +574,7 @@ GFLOPs ước tính ($640\times640$) & 28,64 & 109,89 \\
 \end{tabular}
 \caption{Chi phí tính toán trong lần thực nghiệm thứ hai. Nhóm nạp sẵn 40 ảnh kiểm thử, khởi động bằng 12 ảnh và đo 5 lần với thứ tự mô hình luân phiên trong cùng phiên, đồng bộ CUDA và kích thước lô bằng 1. Tổng cộng có 1.200 mẫu cho sáu cấu hình. Số tham số và GFLOPs được xác định trên hai checkpoint một lớp huấn luyện với 100\% dữ liệu, trước khi hợp nhất các lớp để suy luận. GFLOPs được ước tính ở $640\times640$, còn thời gian được đo với \texttt{imgsz=256}.}
 \end{table}
-Thời gian suy luận trung vị của RT-DETR-L gấp khoảng 3,5 lần YOLOv8s. Với toàn bộ lệnh \texttt{predict()}, tỉ số này là 2,9. YOLOv8s cần nhiều thời gian hậu xử lý hơn (0,94~ms, bao gồm NMS, so với 0,34~ms). RT-DETR-L có số tham số gấp khoảng 2,95 lần và thời gian huấn luyện trên toàn bộ dữ liệu gấp khoảng 5,6 lần YOLOv8s. RT-DETR-L đạt mAP@0.5:0.95 cao hơn trên bộ dữ liệu đánh giá ngoài. Trên tập kiểm thử, hai mô hình đạt giá trị gần nhau khi sử dụng toàn bộ dữ liệu huấn luyện.
+Khi gộp ba mức huấn luyện (600 mẫu mỗi mô hình) trên RTX 5050 Laptop, thời gian suy luận trung vị của RT-DETR-L gấp khoảng 3,5 lần YOLOv8s. Với toàn bộ lệnh \texttt{predict()}, tỉ số này là 2,9. YOLOv8s cần nhiều thời gian hậu xử lý hơn (0,94~ms, bao gồm NMS, so với 0,34~ms). RT-DETR-L có số tham số gấp khoảng 2,95 lần và thời gian huấn luyện trên toàn bộ dữ liệu gấp khoảng 5,6 lần YOLOv8s. RT-DETR-L đạt mAP@0.5:0.95 cao hơn trên bộ dữ liệu đánh giá ngoài. Trên tập kiểm thử, hai mô hình đạt giá trị gần nhau khi sử dụng toàn bộ dữ liệu huấn luyện.
 
 \subsection{Phân tích lỗi}
 \textbf{Phân tích theo từng bounding box.} Dữ liệu phân tích gồm 134 ảnh kiểm thử và 265 bounding box chuẩn trước hiệu đính trong lần thực nghiệm thứ hai. Số FP và FN của cả sáu cấu hình trong tệp \texttt{capybara\_box\_errors.csv} khớp với số liệu trong \texttt{metrics.csv}. Mỗi cấu hình sử dụng ngưỡng tin cậy tối đa hóa F1 trên tập xác thực. Với ngưỡng ghép IoU $\ge 0{,}5$, số phát hiện đúng là $\mathrm{TP}=265-\mathrm{FN}$.
@@ -594,7 +603,7 @@ Diện tích tương đối & Số nhãn & YOLOv8s (25 / 50 / 100\%) & RT-DETR-L
 $<2\%$ & 20 & 18 / 18 / 19 & 14 / 13 / 13 \\
 2--10\% & 80 & 28 / 31 / 36 & 24 / 26 / 18 \\
 10--30\% & 88 & 10 / 14 / 14 & 7 / 8 / 10 \\
-$>30\%$ & 77 & 0 / 3 / 2 & 1 / 1 / 0 \\
+$\ge 30\%$ & 77 & 0 / 3 / 2 & 1 / 1 / 0 \\
 \bottomrule
 \end{tabular}
 \caption{Số trường hợp bỏ sót theo diện tích tương đối của bounding box chuẩn trước hiệu đính. Ảnh 16 thuộc nhóm 2--10\% trong bảng này.}
@@ -631,7 +640,7 @@ RT-DETR-L 100\% & 9 & 30 & 2 & 10 & 22 & 1 \\
 \caption{Phân loại lỗi theo IoU tối đa giữa mỗi FN và các bounding box dự đoán hoặc giữa mỗi FP và các bounding box chuẩn trong cùng ảnh. IoU dưới 0,1 biểu thị mức trùng khớp rất thấp. IoU từ 0,1 đến dưới 0,5 có thể phản ánh sai lệch định vị. Từ 0,5 trở lên, lỗi có thể liên quan đến ràng buộc ghép một--một hoặc dự đoán trùng lặp.}
 \end{table}
 \begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
-\item \emph{Kích thước đối tượng và số cá thể trong ảnh.} Khi sử dụng toàn bộ dữ liệu huấn luyện, trong 20 bounding box chuẩn chiếm dưới 2\% diện tích ảnh, YOLOv8s bỏ sót 19 và RT-DETR-L bỏ sót 13. Với 77 bounding box chiếm trên 30\% diện tích ảnh, số trường hợp bỏ sót tương ứng là 2 và 0. Trong nhóm ảnh chứa ít nhất 4 cá thể, YOLOv8s bỏ sót 41/88 bounding box chuẩn (46,6\%) và RT-DETR-L bỏ sót 25/88 (28,4\%). Trong nhóm ảnh chỉ có một cá thể, các tỉ lệ tương ứng là 5/75 và 1/75. Phân tích hiện tại chưa tách được ảnh hưởng riêng của kích thước đối tượng và mật độ cá thể.
+\item \emph{Kích thước đối tượng và số cá thể trong ảnh.} Khi sử dụng toàn bộ dữ liệu huấn luyện, trong 20 bounding box chuẩn chiếm dưới 2\% diện tích ảnh, YOLOv8s bỏ sót 19 và RT-DETR-L bỏ sót 13. Với 77 bounding box chiếm từ 30\% diện tích ảnh, số trường hợp bỏ sót tương ứng là 2 và 0. Trong nhóm ảnh chứa ít nhất 4 cá thể, YOLOv8s bỏ sót 41/88 bounding box chuẩn (46,6\%) và RT-DETR-L bỏ sót 25/88 (28,4\%). Trong nhóm ảnh chỉ có một cá thể, các tỉ lệ tương ứng là 5/75 và 1/75. Phân tích hiện tại chưa tách được ảnh hưởng riêng của kích thước đối tượng và mật độ cá thể.
 \item \emph{Đặc điểm của các trường hợp bỏ sót.} RT-DETR-L có ít FN hơn YOLOv8s ở cả ba mức dữ liệu (46, 48 và 41 so với 56, 66 và 71). Chênh lệch tập trung ở nhóm bounding box chiếm 2--10\% diện tích ảnh và nhóm ảnh chứa nhiều cá thể. Với YOLOv8s ở mức 50\% và 100\%, lần lượt 40/66 và 43/71 FN không có bounding box dự đoán nào đạt IoU từ 0,1 trở lên với nhãn chuẩn. Với RT-DETR-L ở mức 100\%, 30/41 FN có IoU tối đa từ 0,1 đến dưới 0,5, gợi ý sai lệch định vị.
 \item \emph{Phát hiện sai.} Chênh lệch số FP giữa hai mô hình không thể hiện xu hướng nhất quán. RT-DETR-L có ít FP hơn ở mức 25\% (39 so với 51) và nhiều hơn ở mức 50\% (28 so với 20) và 100\% (33 so với 19). Ở mức 100\%, riêng ảnh 321 có 6 FP của RT-DETR-L. Trong 33 FP của mô hình này, 22 trường hợp có IoU tối đa từ 0,1 đến dưới 0,5.
 \item \emph{Ảnh hưởng của ngưỡng tin cậy.} Việc điều chỉnh ngưỡng tin cậy có thể thay đổi sự đánh đổi giữa FP và FN. Các số liệu trên phản ánh kết quả của từng cặp mô hình và ngưỡng tương ứng trong một lần thực nghiệm.
@@ -670,11 +679,27 @@ Mỗi mô hình phát hiện đúng ba trong năm cá thể. Hai cá thể non �
 \caption{Cá thể nhỏ trên mặt nước ở ảnh 321.}\end{figure}
 YOLOv8s không giữ lại dự đoán nào sau khi lọc. RT-DETR-L giữ lại sáu dự đoán nhưng không dự đoán nào đạt ngưỡng ghép với bảy nhãn chuẩn. Một số bounding box chuẩn bao gồm cả vùng cỏ và nước, do đó phạm vi gán nhãn có thể ảnh hưởng đến IoU.
 
+
+\paragraph{Đếm cá thể trong ảnh đông.}
+Trong 18 ảnh có từ bốn cá thể trở lên, nhóm so sánh số khung giữ lại sau lọc với số nhãn của từng ảnh. Ở mức 100\% dữ liệu huấn luyện, cả hai mô hình thường đếm thiếu, nhưng cũng có ảnh đếm thừa.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mô hình & Đếm thiếu & Đúng số lượng & Đếm thừa & Tổng số khung \\
+\midrule
+YOLOv8s & 13 & 4 & 1 & 51 \\
+RT-DETR-L & 9 & 5 & 4 & 80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ba cột đầu đếm số ảnh. Cột cuối cộng số khung dự đoán trên cả 18 ảnh, so với 88 nhãn chuẩn. Ngoài nhóm ảnh đông, ảnh 632 minh họa cách một FP và một FN bù nhau về số lượng. Vì vậy, số khung bằng số nhãn vẫn chưa đủ để xác nhận mô hình định vị đúng từng cá thể.
+
 \clearpage
 \subsection{Đối chiếu kết quả sau khi hiệu đính nhãn ảnh 16}\label{sec:label16}
 Sau lần thực nghiệm thứ hai, nhóm mở rộng bounding box chuẩn của ảnh 16 để bao gồm phần thân sau của cá thể. Theo định dạng XYXY, tọa độ tính bằng pixel thay đổi từ $(102{,}75;\,104;\,172{,}25;\,182)$ thành $(102;\,108;\,219;\,183)$. Diện tích tương đối tăng từ 8,27\% lên 13,39\%. Vì vậy, số bounding box chuẩn trong nhóm 2--10\% giảm từ 80 xuống 79 và trong nhóm 10--30\% tăng từ 88 lên 89. Tổng số nhãn vẫn là 265.
 
-Nhóm chạy lại \texttt{predict()} trên CPU cho cả 134 ảnh kiểm thử với sáu checkpoint của lần thực nghiệm thứ hai. Ngưỡng $c^*$ của từng checkpoint được giữ nguyên theo \texttt{experiment/repeat/metrics.csv}. Quy tắc ghép một--một tại IoU $\ge 0{,}5$ và kích thước đầu vào giữ nguyên như trong đánh giá gốc. Nhóm không huấn luyện lại hoặc chọn lại ngưỡng theo nhãn mới.
+Nhóm chạy lại \texttt{predict()} trên CPU cho cả 134 ảnh kiểm thử với sáu checkpoint của lần thực nghiệm thứ hai. Ngưỡng $c^*$ của từng checkpoint được giữ nguyên theo \texttt{experiment/repeat/metrics.csv}. Quy tắc ghép một--một tại IoU $\ge 0{,}5$ và kích thước đầu vào giữ nguyên như trong đánh giá gốc. Nhóm giữ nguyên trọng số và ngưỡng. Tệp \texttt{compare\_labels.py} tái tạo bảng dưới đây từ cùng dự đoán cho cả hai phiên bản nhãn.
 
 \begin{table}[H]
 \centering
@@ -703,12 +728,13 @@ Với YOLOv8s ở mức 100\%, IoU trên ảnh 16 tăng từ 0,498 lên 0,827. V
 
 Kết quả đối chiếu cho thấy phạm vi gán nhãn có thể làm thay đổi quyết định ghép tại cùng ngưỡng IoU. Do nhãn được hiệu đính sau khi xem dự đoán, nhóm giữ kết quả gốc làm cơ sở so sánh hai mô hình. Lần đối chiếu này chỉ đánh giá các dự đoán tại $c^*$ và chưa tính lại mAP bằng \texttt{val()}.
 
+\clearpage
 \subsection{Ứng dụng minh họa}
-Mã nguồn và hướng dẫn cài đặt ứng dụng được cung cấp trên GitHub tại \url{https://github.com/bdgbao/SaveCapy}.
+Mã nguồn và hướng dẫn cài đặt tại \url{https://github.com/bdgbao/SaveCapy}.
 
-Ứng dụng sử dụng Tkinter để hiển thị kết quả phát hiện capybara trên ảnh tĩnh. Môi trường thử nghiệm gồm Python 3.12 với Tcl/Tk, PyTorch 2.11.0, torchvision 0.26.0, Ultralytics 8.4.226, Pillow 13.0.0 và GPU NVIDIA GeForce RTX 5050 Laptop. Hướng dẫn cài đặt trong README hỗ trợ CUDA 12.8 hoặc CPU.
+Ứng dụng Tkinter xử lý ảnh tĩnh. Nhóm thử nghiệm với Python 3.12 với Tcl/Tk, PyTorch 2.11.0, torchvision 0.26.0, Ultralytics 8.4.226, Pillow 13.0.0 và GPU NVIDIA GeForce RTX 5050 Laptop. Hướng dẫn cài đặt trong README hỗ trợ CUDA 12.8 hoặc CPU.
 
-\textbf{Tệp trọng số và cấu hình triển khai.} Gói \texttt{SaveCapy-checkpoints.zip} được bàn giao riêng và cần đặt trong thư mục \texttt{demo/}. Từ thư mục gốc của dự án, chạy lệnh sau trong PowerShell để cài đặt sáu tệp trọng số. Trình cài đặt chỉ trích xuất các tệp \texttt{best.pt}, tránh ghi đè mã nguồn hiện tại bằng phiên bản cũ trong gói.
+\textbf{Tệp trọng số và cấu hình triển khai.} Gói \texttt{SaveCapy-checkpoints.zip} được bàn giao riêng và cần đặt trong thư mục \texttt{demo/}. Từ thư mục gốc của dự án, chạy lệnh sau trong PowerShell để cài đặt sáu tệp trọng số. Trình cài đặt chỉ trích xuất sáu tệp \texttt{best.pt} và bỏ qua các tệp khác nếu dùng gói bàn giao cũ.
 \begin{verbatim}
 experiment/.venv/Scripts/python.exe demo/install_checkpoints.py
 \end{verbatim}
@@ -733,8 +759,8 @@ Thư mục mô hình & Kích thước (byte) & 25\% & 50\% & 100\%\\
 experiment/.venv/Scripts/python.exe demo/demo.py
 \end{verbatim}
 \end{samepage}
-Chức năng \emph{Chọn ảnh} thực hiện suy luận với sáu cấu hình. Giao diện hiển thị kết quả theo hai hàng tương ứng với hai mô hình và ba cột tương ứng với ba tỉ lệ dữ liệu huấn luyện. Chức năng \emph{Lưu bảng PNG} xuất toàn bộ kết quả dưới dạng ảnh.
-\par Trong phiên bản ứng dụng trước đây, nhóm đo riêng từng cấu hình trên ảnh 632 sau khi nạp mô hình huấn luyện với 100\% dữ liệu. Trung vị thời gian từ khi nhấn nút đến khi hiển thị kết quả qua 5 lần đo là 165~ms với YOLOv8s và 238~ms với RT-DETR-L. Phép đo bao gồm thời gian vẽ bounding box và cập nhật giao diện.
+Chức năng \emph{Chọn ảnh} thực hiện suy luận với sáu cấu hình. Giao diện hiển thị kết quả theo hai hàng tương ứng với hai mô hình và ba cột tương ứng với ba tỉ lệ dữ liệu huấn luyện. Chức năng \emph{Lưu bảng PNG} xuất toàn bộ kết quả dưới dạng ảnh. Ứng dụng lưu tối đa sáu mô hình trong bộ nhớ để dùng lại khi chuyển ảnh.
+\par Ở giao diện cũ, sau khi nạp mô hình 100\%, thời gian trung vị từ khi nhấn nút đến khi thấy kết quả ảnh 632 qua 5 lần đo là 165~ms với YOLOv8s và 238~ms với RT-DETR-L. Phép đo này chỉ tính một ô, kể cả thời gian vẽ và cập nhật giao diện.
 
 \begin{figure}[H]
 \centering
@@ -749,10 +775,53 @@ Chức năng \emph{Chọn ảnh} thực hiện suy luận với sáu cấu hình
 \label{fig:demo-herd}
 \end{figure}
 
+\clearpage
+\subsection{Lập trình và tái lập thực nghiệm}
+
+Nhóm dùng Python 3.12, PyTorch 2.11.0 và Ultralytics 8.4.226. Thư viện cung cấp kiến trúc, hàm mất mát, cơ chế cập nhật trọng số và phép tính mAP. Nhóm viết mã để tổ chức sáu cấu hình, chọn ngưỡng trên tập xác thực, ghép khung khi tính Precision và Recall, đo thời gian và phân tích lỗi. Các chương trình chính nằm trong \texttt{experiment/pipeline/}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{9.9cm}@{}}
+\toprule
+\textbf{Chương trình} & \textbf{Cách xử lý và kết quả đầu ra}\\
+\midrule
+\texttt{repeat\_train.py} & Đọc cấu hình và danh sách ảnh theo từng mức dữ liệu, nạp trọng số COCO và lưu \texttt{best.pt} theo kết quả xác thực.\\
+\addlinespace
+\texttt{repeat\_eval.py} và \texttt{evaluate\_corrected.py} & Chọn ngưỡng cho từng checkpoint, đánh giá trên ba tập và lưu 18 dòng chỉ số trong \texttt{metrics.csv}. Ghi từng lần đo thời gian vào \texttt{latency\_raw.csv}.\\
+\addlinespace
+\texttt{export\_repeat\_errors.py} & Ghép khung tại ngưỡng đã chọn, đối chiếu TP, FP, FN với kết quả gốc và xuất \texttt{capybara\_box\_errors.csv}.\\
+\addlinespace
+\texttt{compare\_labels.py} & Chạy lại trên CPU, dùng cùng dự đoán để đối chiếu hai phiên bản nhãn ảnh 16 và lưu \texttt{label16\_comparison.csv}.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\paragraph{Cách chọn ngưỡng trong chương trình.}
+Sau khi ghép khung theo từng ảnh xác thực, chương trình sắp xếp các dự đoán của cả tập theo điểm tin cậy giảm dần. Gọi $G$ là số nhãn chuẩn và $T_k$ là số dự đoán đúng trong $k$ dự đoán đầu tiên. Khi giữ $k$ dự đoán, ta có $\mathrm{FP}=k-T_k$, $\mathrm{FN}=G-T_k$ và
+\[
+F_1(k)=\frac{2T_k}{G+k}.
+\]
+Chương trình chỉ xét cuối mỗi nhóm có cùng điểm để một ngưỡng không tách các dự đoán đồng điểm. Nếu nhiều ngưỡng cho cùng $F_1$ cao nhất, chương trình chọn ngưỡng cao nhất.
+
+\paragraph{Ví dụ kiểm tra kết quả.}
+Với RT-DETR-L ở mức 100\%, ngưỡng chọn trên tập xác thực xấp xỉ 0,6316. Trên 265 nhãn gốc của FCU test, mô hình trả về 257 khung, trong đó 224 khung được ghép đúng. Từ đó, $\mathrm{FP}=33$, $\mathrm{FN}=41$, Precision $=224/257\approx0{,}872$ và Recall $=224/265\approx0{,}845$, khớp Bảng~\ref{tab:test}.
+
+Để dựng lại các biểu đồ, chạy \texttt{experiment/make\_figures.py}. \href{https://github.com/bdgbao/SaveCapy/blob/main/experiment/README.md}{Hướng dẫn thực nghiệm} nêu cách chọn phiên bản nhãn và thứ tự chạy các chương trình.
+
+\clearpage
 %% ================= 5 =================
 \section{Kết luận và hướng phát triển}
 
-\subsection{Hạn chế}
+\subsection{Ưu điểm và hạn chế}
+
+\textbf{Ưu điểm của từng mô hình.} Khi cần sàng lọc nhiều ảnh, YOLOv8s có lợi thế về tốc độ và số tham số. Nếu ưu tiên giảm bỏ sót, RT-DETR-L phát hiện thêm 30 cá thể trên FCU ở mức 100\% dữ liệu trong lần thực nghiệm thứ hai, nhưng tạo thêm 14 FP. Chênh lệch này tính tại ngưỡng riêng của từng mô hình và với nhãn gốc.
+
+\textbf{Ưu điểm của cách đánh giá.} Việc giữ các biến thể của một ảnh gốc trong cùng tập giúp giảm nguy cơ rò rỉ dữ liệu. Cố định ngưỡng từ tập xác thực cho phép kiểm tra khả năng chuyển sang nguồn ảnh khác mà không điều chỉnh theo kết quả kiểm thử.
+
+\textbf{Hạn chế.}
 \begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
 \item \textbf{Quy mô mẫu và số lần thực nghiệm.} Tập kiểm thử gồm 134 ảnh với 265 bounding box. Hai lần thực nghiệm cho mỗi cấu hình chưa đủ để đánh giá độ ổn định của các chênh lệch nhỏ giữa hai mô hình.
 \item \textbf{Thời lượng huấn luyện.} Kết quả phản ánh hiệu năng sau 10 epoch. Nhóm chưa đánh giá hiệu năng khi tăng thời lượng huấn luyện.
@@ -773,6 +842,8 @@ Với nhãn gốc ở lần thực nghiệm thứ hai, cả hai mô hình có t�
 Để đánh giá độ ổn định, nhóm đề xuất lặp lại thực nghiệm với nhiều giá trị khởi tạo ngẫu nhiên (seed), tăng thời lượng huấn luyện và đối chứng tham số \texttt{warmup\_bias\_lr} trên YOLOv8s. Việc bổ sung ảnh âm tính và xây dựng tập kiểm thử được gán nhãn lại độc lập sẽ hỗ trợ đánh giá tỉ lệ báo động giả và ảnh hưởng của chất lượng nhãn. Các hướng ứng dụng tiếp theo gồm xuất mô hình sang ONNX, phát hiện nhiều loài trên video và ước lượng số lượng cá thể trong đàn.
 
 \clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
 \begin{thebibliography}{99}\small\raggedright
 \bibitem{norouzzadeh2018} M. S. Norouzzadeh et al., ``Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning,'' \textit{PNAS} 115(25), 2018. doi:10.1073/pnas.1719367115
 \bibitem{ramos2025} G. C. F. Ramos, M. J. Araújo, M. Marinho, ``Road ecology impact on capybara species\dots,'' \textit{Arq. Bras. Med. Vet. Zootec.} 77(2), 2025. doi:10.1590/1678-4162-13312
@@ -790,6 +861,8 @@ Với nhãn gốc ở lần thực nghiệm thứ hai, cả hai mô hình có t�
 \bibitem{li2020} X. Li et al., ``Generalized Focal Loss,'' NeurIPS 2020.
 \bibitem{zhang2021} H. Zhang et al., ``VarifocalNet: An IoU-aware Dense Object Detector,'' CVPR 2021.
 \bibitem{rezatofighi2019} H. Rezatofighi et al., ``Generalized Intersection over Union,'' CVPR 2019.
+\bibitem{fcudata} FCU, \href{https://universe.roboflow.com/fcu-4rtty/capybara-laaqx/dataset/1}{\textit{Capybara}, phiên bản 1}. Roboflow Universe, CC BY 4.0.
+\bibitem{hydrodata} Jardim Botânico UFJF, \href{https://universe.roboflow.com/jardim-botnico-ufjf-rcgb8/hydrochoerus-hydrochaeris/dataset/1}{\textit{Hydrochoerus hydrochaeris}, phiên bản 1}. Roboflow Universe, CC BY 4.0.
 \end{thebibliography}
 
 \medskip

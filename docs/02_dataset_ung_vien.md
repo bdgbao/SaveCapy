@@ -1,6 +1,6 @@
 # Dataset ứng viên (tra cứu 27/11/2026)
 
-Chưa tải bộ nào. Số liệu lấy từ trang công bố, BDGB cần kiểm tra lại sau khi tải.
+> Tư liệu khảo sát trước khi chọn dữ liệu. Thí nghiệm chính dùng FCU Capybara v1 và chỉ đánh giá ngoài trên Hydrochoerus hydrochaeris v1. Xem [giao thức cuối cùng](05_dataset_va_do_do.md).
 
 ## Có sẵn bounding box
 | Bộ | Ảnh | Lớp | License | Ghi chú |

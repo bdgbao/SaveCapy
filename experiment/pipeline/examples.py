@@ -11,10 +11,10 @@ listing = root / "data/protocol/test.txt"
 images = [str((listing.parent / row).resolve()) for row in listing.read_text().splitlines() if row]
 
 
-def ground_truth(image, width, height):
+def ground_truth(image, width, height, label_text=None):
     label = image.parent.parent / "labels" / (image.stem + ".txt")
     boxes = []
-    for row in label.read_text().splitlines():
+    for row in (label.read_text() if label_text is None else label_text).splitlines():
         _, x, y, w, h = map(float, row.split())
         boxes.append([(x-w/2)*width, (y-h/2)*height, (x+w/2)*width, (y+h/2)*height])
     return np.array(boxes).reshape(-1, 4)

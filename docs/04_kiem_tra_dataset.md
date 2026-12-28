@@ -1,6 +1,8 @@
 # Kiểm tra dataset — commit `b745b53` (kiểm tra 28/11/2026)
 
-## Kết luận
+> Ghi chép lịch sử về lần chia ban đầu. Nhóm đã chia lại theo nhóm ảnh và trạm bẫy ảnh vào 30/11. Xem [thống kê chính thức](05_dataset_va_do_do.md).
+
+## Kết luận của lần kiểm tra ban đầu
 Số liệu kiểm kê khớp, nhưng **split chưa dùng được để đánh giá**: cùng một trạm camera trap xuất hiện ở train, validation và test.
 
 ## 1. Số liệu đã đếm lại (khớp `data/DATASET_SUMMARY.md`)
@@ -33,8 +35,8 @@ Trung bình khoảng 5 ảnh cho mỗi tên gốc. Số mẫu độc lập ít h
 - Gộp lớp `15` vào `capybara` mới dựa trên xem 30 trong 1.036 box.
 - Gần như không có ảnh âm (primary 3, external 0): không đo được báo động giả trên ảnh không có capybara.
 - `data.yaml` của external trỏ `../valid/images`, `../test/images` không tồn tại; tên lớp `capivara`.
-- Summary dẫn tới ZIP gốc không có trong repo và tới thư mục `data/capybara/` trong khi repo chỉ có file zip.
-- External: ảnh 500 px, primary bị kéo giãn 256×256; box trung vị 19,9% so với 12,0%. Cần nêu khi phân tích.
+- Bản hiện tại cung cấp hai ZIP trong `data/`. Các đường dẫn đến ảnh sử dụng cấu trúc sau khi giải nén.
+- Thống kê 28/11 ghi nhận trung vị 19,9% trên bộ ngoài và 12,0% ở tập huấn luyện cũ. Ở cách chia cuối, train là 11,0% và test là 15,4%.
 - External: 6 cặp giống nhất với primary (r khoảng 0,90–0,91) là cảnh khác nhau khi xem mắt.
 
 ## 3. Đề xuất cho BDGB (trước khi train)
@@ -45,9 +47,6 @@ Trung bình khoảng 5 ảnh cho mỗi tên gốc. Số mẫu độc lập ít h
 5. Xem thêm mẫu box của lớp `15` cũ.
 6. Cân nhắc thêm ảnh không có capybara vào test.
 
-## Handoff cho BDGB
-- Việc cần làm: mục 3, đề xuất 1–4 trước khi train; 5–6 nếu kịp.
-- Sau khi chia lại: gửi NHH số ảnh, box, tên gốc, nhóm theo split và manifest mới.
-- Script kiểm tra chưa đưa vào repo.
+## Kết quả sau khi chia lại
 
-Ảnh trong `dataset_check/` ghép từ FCU Capybara v1 (https://universe.roboflow.com/fcu-4rtty/capybara-laaqx/dataset/1) và Hydrochoerus hydrochaeris v1 (https://universe.roboflow.com/jardim-botnico-ufjf-rcgb8/hydrochoerus-hydrochaeris/dataset/1), CC BY 4.0; đã đổi kích thước, ghép cặp và vẽ box.
+Xem [các tập thực nghiệm](../data/DATASET_SUMMARY.md) và [manifest](../data/protocol/manifest.json).
