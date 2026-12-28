@@ -111,7 +111,7 @@ flowchart LR
   E --> F[Tập box và lớp, không NMS]
 ```
 
-**Đầu vào.** RT-DETR-L nhận tensor RGB số thực B × 3 × 256 × 256 với `imgsz=256`. B là số ảnh trong lô. Thư viện chia giá trị pixel cho 255 để đưa về [0, 1]. Khi gọi `predict()` cho từng ảnh, ảnh FCU 256 × 256 và ảnh Hydrochoerus 375 × 500 đều cho tensor 1 × 3 × 256 × 256. Thư viện đổi kích thước trực tiếp, không đệm, nên ảnh chữ nhật thay đổi tỉ lệ.
+**Đầu vào.** RT-DETR-L nhận tensor RGB số thực B × 3 × 256 × 256 với `imgsz=256`. B là số ảnh trong batch. Thư viện chia giá trị pixel cho 255 để đưa về [0, 1]. Khi gọi `predict()` cho từng ảnh, ảnh FCU 256 × 256 và ảnh Hydrochoerus 375 × 500 đều cho tensor 1 × 3 × 256 × 256. Thư viện đổi kích thước trực tiếp, không đệm, nên ảnh chữ nhật thay đổi tỉ lệ.
 
 **Đầu ra.** Mỗi ảnh có 300 ứng viên dạng (cx, cy, w, h, s, 0) với tọa độ và kích thước chuẩn hóa, confidence s và mã lớp 0. Thư viện lọc theo confidence, không dùng NMS. Kết quả `boxes.data` có N hàng dạng (x1, y1, x2, y2, s, 0) với tọa độ hai góc theo pixel trên ảnh gốc.
 

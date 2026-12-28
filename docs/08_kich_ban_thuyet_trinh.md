@@ -56,7 +56,7 @@ Ví dụ, RT-DETR-L ở mức 100% trả về 257 khung trên FCU, trong đó 22
 
 ### Gợi ý chuyển ý cho người trình bày kết quả ở trang 15–22
 
-- **Trang 15.** Cả hai mô hình đạt mAP xác thực tốt nhất ở epoch 10 khi dùng toàn bộ dữ liệu. Nhóm chưa thể kết luận mô hình đã hội tụ. Cùng 10 epoch, số lô xử lý ở ba mức là 980, 1.950 và 3.890.
+- **Trang 15.** Cả hai mô hình đạt mAP xác thực tốt nhất ở epoch 10 khi dùng toàn bộ dữ liệu. Nhóm chưa thể kết luận mô hình đã hội tụ. Cùng 10 epoch, số batch xử lý ở ba mức là 980, 1.950 và 3.890.
 - **Trang 16–18.** Chênh lệch mAP50–95 trên FCU ở mức 100% rất nhỏ. Khi giữ ngưỡng từ validation, F1 của RT-DETR-L cao hơn trên FCU, còn YOLOv8s cao hơn trên tập ngoài. F1 phản ánh một ngưỡng, còn mAP tổng hợp nhiều mức Recall.
 - **Trang 19–22.** Đối chiếu cùng nhãn cho thấy 34 khung chỉ RT-DETR-L phát hiện đúng và 4 khung chỉ YOLOv8s phát hiện đúng. Trong 20 khung nhỏ, 17 nằm ở ba ảnh 212, 304 và 321, nên khó tách tác động của kích thước khỏi mật độ.
 

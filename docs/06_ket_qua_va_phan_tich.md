@@ -21,13 +21,13 @@ Cả sáu tệp args.yaml của lượt 2 ghi nhận cùng các giá trị dư�
 | Nhóm | Cấu hình |
 |---|---|
 | AdamW | beta1 = 0,937, beta2 = 0,999, weight decay = 0,0005, lịch giảm tuyến tính, lrf = 0,01 |
-| Tích lũy gradient | batch 8, nbs 64, tăng từ 1 đến 8 lô trong epoch khởi động |
+| Tích lũy gradient | batch 8, nbs 64, tăng từ 1 đến 8 batch trong epoch khởi động |
 | Mosaic | mosaic = 1,0 và close_mosaic = 0, bật cả 10 epoch |
 | Hình học | fliplr = 0,5, scale = 0,5, translate = 0,1 |
 | Màu sắc | hsv_h = 0,015, hsv_s = 0,7, hsv_v = 0,4 |
 | Tắt | Lật dọc, xoay, MixUp, CutMix, Copy-Paste |
 
-Ba mức 25%, 50%, 100% tương ứng 98, 195, 389 lô mỗi epoch hay 980, 1.950, 3.890 lô sau 10 epoch. Tích lũy gradient khiến số bước cập nhật nhỏ hơn số lô. Cả hai đều tăng khi tăng dữ liệu.
+Ba mức 25%, 50%, 100% tương ứng 98, 195, 389 batch mỗi epoch hay 980, 1.950, 3.890 batch sau 10 epoch. Tích lũy gradient khiến số bước cập nhật nhỏ hơn số batch. Cả hai đều tăng khi tăng dữ liệu.
 
 ![mAP xác thực qua 10 epoch](../experiment/repeat/validation.png)
 

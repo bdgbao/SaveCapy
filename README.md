@@ -70,7 +70,7 @@ Các biến thể của cùng ảnh gốc được giữ chung tập. Dùng [dan
 
 Các biểu đồ chính dùng [kết quả lượt 2](experiment/repeat/metrics.csv). Các vòng chạy trước phục vụ đối chứng. Các bảng chính dùng nhãn gốc trước khi sửa ảnh 16. [Bảng 13](experiment/repeat/label16_comparison.csv) ghi riêng kết quả chấm lại cả sáu checkpoint ở ngưỡng cố định, chưa tính lại mAP.
 
-Ở mức 100%, cả hai mô hình đạt mAP50–95 validation cao nhất ở epoch cuối. [Nhật ký 60 epoch](experiment/repeat/train_times.csv) chưa đủ để kết luận từng mô hình đã hội tụ. Cùng huấn luyện 10 epoch, ba mức dữ liệu cần 980, 1.950 và 3.890 lô. Thành phần cảnh và số bước cập nhật cũng thay đổi theo quy mô tập train.
+Ở mức 100%, cả hai mô hình đạt mAP50–95 validation cao nhất ở epoch cuối. [Nhật ký 60 epoch](experiment/repeat/train_times.csv) chưa đủ để kết luận từng mô hình đã hội tụ. Cùng huấn luyện 10 epoch, ba mức dữ liệu cần 980, 1.950 và 3.890 batch. Thành phần cảnh và số bước cập nhật cũng thay đổi theo quy mô tập train.
 
 ![Quá trình huấn luyện ở ba mức dữ liệu](experiment/repeat/validation.png)
 

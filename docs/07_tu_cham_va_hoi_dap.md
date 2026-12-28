@@ -40,7 +40,7 @@ Dùng kết quả chính của lượt 2, trừ khi câu hỏi yêu cầu đối
 
 **Chênh lệch 30 TP có nghĩa gì?** Ở 100% trên FCU test, 190 khung cả hai cùng phát hiện đúng, 34 chỉ RT-DETR-L phát hiện đúng, 4 chỉ YOLOv8s phát hiện đúng và 37 cả hai cùng bỏ sót. Có 17/20 khung nhỏ nằm trong ba ảnh đông cá thể.
 
-**Lượng dữ liệu ảnh hưởng thế nào?** Từ 25% lên 100%, mAP@0.5:0.95 trên test tăng khoảng 0,046 (YOLOv8s) và 0,040 (RT-DETR-L). Cùng 10 epoch, số lô tăng từ 980 qua 1.950 đến 3.890. Số bước tối ưu tăng theo. Mức 50% và 100% có thêm 470 ảnh trạm bẫy ảnh mà 25% không có, trong khi test không có loại ảnh này.
+**Lượng dữ liệu ảnh hưởng thế nào?** Từ 25% lên 100%, mAP@0.5:0.95 trên test tăng khoảng 0,046 (YOLOv8s) và 0,040 (RT-DETR-L). Cùng 10 epoch, số batch tăng từ 980 qua 1.950 đến 3.890. Số bước tối ưu tăng theo. Mức 50% và 100% có thêm 470 ảnh trạm bẫy ảnh mà 25% không có, trong khi test không có loại ảnh này.
 
 **Sai ở đâu?** Khi dùng toàn bộ tập train, YOLOv8s và RT-DETR-L bỏ sót 19/20 và 13/20 cá thể nhỏ dưới 2% diện tích ảnh. Với nhóm ít nhất 4 con, số bỏ sót là 41/88 và 25/88. Chưa tách được ảnh hưởng riêng của kích thước và mật độ.
 

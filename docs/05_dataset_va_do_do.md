@@ -147,7 +147,7 @@ Các số [đối chứng lượt đầu](../experiment/recheck/RESULTS.md) đư
 - Ba mức lồng nhau 25% ⊂ 50% ⊂ 100% (778 / 1.556 / 3.111 ảnh), lấy mẫu theo nhóm, hạt giống 42; xác thực và kiểm thử giữ nguyên.
 - Cố định 10 epoch, ảnh 256, batch 8, AdamW 1e-4 và seed 42. Hai mô hình khác cách xử lý ảnh và tốc độ học khởi động cho bias.
 - Các biến thể phơi sáng có sẵn trong FCU khác với tăng cường trực tuyến khi train. Cả sáu cấu hình lượt 2 bật Mosaic suốt 10 epoch, lật ngang, thay đổi tỉ lệ, tịnh tiến và biến đổi HSV. [Cấu hình và lịch sử validation](06_ket_qua_va_phan_tich.md) nêu chi tiết.
-- Ba mức dữ liệu tương ứng 980, 1.950 và 3.890 lô trong 10 epoch. Số bước tối ưu cũng tăng, nên phép so sánh chưa kiểm soát chi phí tính toán.
+- Ba mức dữ liệu tương ứng 980, 1.950 và 3.890 batch trong 10 epoch. Số bước tối ưu cũng tăng, nên phép so sánh chưa kiểm soát chi phí tính toán.
 - Chọn checkpoint theo fitness của Ultralytics trên xác thực; kiểm thử không dùng để chỉnh mô hình.
 - Hai lượt cùng seed 42 với `deterministic=false` cho thấy mức dao động quan sát được, chưa đủ để suy ra ngưỡng ý nghĩa thống kê.
 - Ở mức 25% và 50%, hạ `warmup_bias_lr` từ 0,1 xuống 0,0001 làm mAP50–95 validation của RT-DETR-L trong [đối chứng](../experiment/recheck/RESULTS.md) tăng từ 0,035 và 0,047 lên 0,469 và 0,484. YOLOv8s giữ 0,1 và chưa có đối chứng tương ứng.

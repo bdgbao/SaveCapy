@@ -138,7 +138,7 @@ Các mô tả về cài đặt dựa trên mã nguồn Ultralytics 8.4.226 (tag 
 \textbf{Từ 80 lớp COCO đến một lớp capybara.} Hai mô hình được huấn luyện trước trên 80 lớp của COCO, trong đó không có capybara. Để định vị từng cá thể của loài này, nhóm tinh chỉnh cả hai mô hình trên dữ liệu có một lớp \texttt{capybara} (mã $0$). Ultralytics điều chỉnh nhánh phân loại để mỗi bounding box ứng viên có một điểm tin cậy cho lớp capybara thay cho 80 điểm lớp. Số lớp độc lập với số cá thể cần phát hiện. Ví dụ, với ba cá thể trong ảnh, đầu ra mong muốn gồm ba bounding box riêng biệt cùng mang mã $0$.
 
 \subsection{YOLOv8s}
-\textbf{Đầu vào.} YOLOv8s nhận tensor RGB số thực $B\times3\times H_{\mathrm{in}}\times W_{\mathrm{in}}$. Bốn chiều lần lượt là số ảnh trong lô, ba kênh màu, chiều cao và chiều rộng sau tiền xử lý. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$.
+\textbf{Đầu vào.} YOLOv8s nhận tensor RGB số thực $B\times3\times H_{\mathrm{in}}\times W_{\mathrm{in}}$. Bốn chiều lần lượt là số ảnh trong batch, ba kênh màu, chiều cao và chiều rộng sau tiền xử lý. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$.
 
 Khi gọi \texttt{predict()} cho từng ảnh với \texttt{imgsz=256}, thư viện giữ tỉ lệ ảnh và đưa cạnh dài nhất về 256 pixel. Sau đó, thư viện thêm số hàng hoặc cột pixel ít nhất cần thiết để cả hai chiều chia hết cho 32 (\emph{minimum padding}). Cách đổi kích thước kết hợp thêm đệm này gọi là \emph{letterbox}.
 
@@ -217,7 +217,7 @@ Giá trị này được lấy trung bình trên bốn cạnh, nhân trọng s�
 Ultralytics chuyển các khung sang dạng hai góc, lọc theo confidence và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 khung, loại phần đệm nếu có và quy đổi tọa độ về ảnh gốc. Sau hậu xử lý, \texttt{boxes.data} có kích thước $N\times6$, với $N$ là số khung còn lại. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ hai góc trên ảnh gốc tính bằng pixel, confidence $s$ và mã lớp capybara bằng 0.
 
 \subsection{RT-DETR-L}
-\textbf{Đầu vào.} RT-DETR-L nhận tensor RGB số thực $B\times3\times256\times256$ với \texttt{imgsz=256}. Bốn chiều lần lượt là số ảnh trong lô, ba kênh màu, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$.
+\textbf{Đầu vào.} RT-DETR-L nhận tensor RGB số thực $B\times3\times256\times256$ với \texttt{imgsz=256}. Bốn chiều lần lượt là số ảnh trong batch, ba kênh màu, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$.
 
 Khi gọi \texttt{predict()} cho từng ảnh, thư viện đổi kích thước trực tiếp về $256\times256$ pixel, không thêm đệm. Ảnh FCU $256\times256$ giữ nguyên kích thước, còn ảnh Hydrochoerus $375\times500$ bị thay đổi tỉ lệ. Cả hai đều cho tensor $1\times3\times256\times256$ (mục~\ref{sec:input-shapes}).
 
@@ -446,7 +446,7 @@ mAP@0.5 đánh giá khả năng phát hiện ở ngưỡng IoU 0,5. mAP@0.5:0.95
 \subsection{Thiết lập thực nghiệm}\label{sec:input-shapes}
 \textbf{Phạm vi tinh chỉnh (fine-tuning).} Chương trình \texttt{repeat\_train.py} sử dụng hai lớp \texttt{YOLO} và \texttt{RTDETR} của Ultralytics 8.4.226. Nhóm giữ nguyên kiến trúc cơ sở, cơ chế gán nhãn và hàm mất mát của thư viện. Ultralytics cấu hình nhánh phân loại theo tệp YAML của bộ dữ liệu một lớp capybara. Mỗi lần tinh chỉnh một kiến trúc đều bắt đầu từ cùng bộ trọng số đã huấn luyện trên COCO của kiến trúc đó.
 
-\textbf{Dữ liệu và huấn luyện.} Ba tỉ lệ 25\%, 50\% và 100\% tương ứng với 778, 1.556 và 3.111 ảnh huấn luyện. Mọi cấu hình sử dụng cùng tập xác thực (134 ảnh), tập kiểm thử (134 ảnh) và bộ dữ liệu đánh giá ngoài (912 ảnh). Nhóm huấn luyện mỗi mô hình trong 10 epoch với ảnh $256\times256$ pixel, kích thước lô 8, bộ tối ưu AdamW, tốc độ học ban đầu $10^{-4}$, một epoch khởi động (warm-up), seed 42 và độ chính xác FP32. Ở phiên bản thư viện này, fitness của bộ phát hiện bằng mAP@0.5:0.95 trên tập xác thực. Nhóm chọn \texttt{best.pt} theo fitness và không dùng tập kiểm thử để điều chỉnh mô hình.
+\textbf{Dữ liệu và huấn luyện.} Ba tỉ lệ 25\%, 50\% và 100\% tương ứng với 778, 1.556 và 3.111 ảnh huấn luyện. Mọi cấu hình sử dụng cùng tập xác thực (134 ảnh), tập kiểm thử (134 ảnh) và bộ dữ liệu đánh giá ngoài (912 ảnh). Nhóm huấn luyện mỗi mô hình trong 10 epoch với ảnh $256\times256$ pixel, kích thước batch 8, bộ tối ưu AdamW, tốc độ học ban đầu $10^{-4}$, một epoch khởi động (warm-up), seed 42 và độ chính xác FP32. Ở phiên bản thư viện này, fitness của bộ phát hiện bằng mAP@0.5:0.95 trên tập xác thực. Nhóm chọn \texttt{best.pt} theo fitness và không dùng tập kiểm thử để điều chỉnh mô hình.
 
 \paragraph{Cấu hình tối ưu và tăng cường dữ liệu.}
 Ảnh FCU đã có các biến thể phơi sáng từ Roboflow. Trong lúc huấn luyện, Ultralytics tiếp tục biến đổi ngẫu nhiên các ảnh của tập train. Nhóm đối chiếu các tham số dưới đây với \texttt{args.yaml} của cả sáu cấu hình trong lần thứ hai.
@@ -456,7 +456,7 @@ mAP@0.5 đánh giá khả năng phát hiện ở ngưỡng IoU 0,5. mAP@0.5:0.95
 Thành phần & Giá trị chung cho hai mô hình \\
 \midrule
 AdamW & $\beta_1=0{,}937$, $\beta_2=0{,}999$, weight decay $=0{,}0005$, hệ số tốc độ học cuối $=0{,}01$, lịch giảm tuyến tính sau khởi động \\
-Kích thước lô & 8 ảnh, lô danh định 64 ảnh (\texttt{nbs=64}) \\
+Kích thước batch & 8 ảnh, batch danh định 64 ảnh (\texttt{nbs=64}) \\
 Tính tất định & \texttt{deterministic=false}, seed 42 \\
 Mosaic & Xác suất 1,0 và \texttt{close\_mosaic=0}, bật cả 10 epoch \\
 Biến đổi hình học & Lật ngang với xác suất 0,5, \texttt{scale=0.5}, \texttt{translate=0.1} \\
@@ -465,10 +465,10 @@ Phép biến đổi tắt & Lật dọc, xoay, MixUp, CutMix và Copy-Paste \\
 \bottomrule
 \end{tabular}
 \end{center}
-Các phép tăng cường trực tuyến chỉ áp dụng khi huấn luyện. Ở ba mức dữ liệu, số lô mỗi epoch là 98, 195 và 389, tương ứng 980, 1.950 và 3.890 lô trong 10 epoch. Trong epoch khởi động, số lô tích lũy gradient tăng từ 1 lên 8. Sau đó, bộ tối ưu thường cập nhật trọng số sau mỗi 8 lô. Vì vậy số lô xử lý khác số lần cập nhật trọng số.
+Các phép tăng cường trực tuyến chỉ áp dụng khi huấn luyện. Ở ba mức dữ liệu, số batch mỗi epoch là 98, 195 và 389, tương ứng 980, 1.950 và 3.890 batch trong 10 epoch. Trong epoch khởi động, số batch tích lũy gradient tăng từ 1 lên 8. Sau đó, bộ tối ưu thường cập nhật trọng số sau mỗi 8 batch. Vì vậy số batch xử lý khác số lần cập nhật trọng số.
 
 \paragraph{Kích thước đầu vào khi đánh giá.}
-Với \texttt{imgsz=256}, YOLOv8s giữ tỉ lệ ảnh và thêm đệm để hai chiều chia hết cho 32. Khi đánh giá từng ảnh, \texttt{val()} thêm đệm trước khi làm tròn kích thước của lô theo bước trượt, còn \texttt{predict()} chỉ thêm lượng đệm tối thiểu. RT-DETR-L thay đổi kích thước ảnh trực tiếp về $256\times256$ pixel. Bảng dưới trình bày kích thước tensor đo trên hai ảnh mẫu với checkpoint huấn luyện trên 100\% dữ liệu trong lần thực nghiệm thứ hai.
+Với \texttt{imgsz=256}, YOLOv8s giữ tỉ lệ ảnh và thêm đệm để hai chiều chia hết cho 32. Khi đánh giá từng ảnh, \texttt{val()} thêm đệm trước khi làm tròn kích thước của batch theo bước trượt, còn \texttt{predict()} chỉ thêm lượng đệm tối thiểu. RT-DETR-L thay đổi kích thước ảnh trực tiếp về $256\times256$ pixel. Bảng dưới trình bày kích thước tensor đo trên hai ảnh mẫu với checkpoint huấn luyện trên 100\% dữ liệu trong lần thực nghiệm thứ hai.
 \begin{center}
 \small
 \begin{tabular}{@{}lccc@{}}
@@ -572,7 +572,7 @@ RT-DETR-L & 100\% & 0,632 & 1023 & 168 & 38 & 0,859 [0,838; 0,878] & 0,964 [0,95
 \item \emph{Trên FCU.} Với 100\% dữ liệu, mAP@0.5 của YOLOv8s và RT-DETR-L lần lượt là 0,859 và 0,866. Hai giá trị mAP@0.5:0.95 gần nhau (0,527 và 0,528). Ở mức 25\% và 50\%, RT-DETR-L dẫn trước 0,028 và 0,035 về mAP@0.5 trong lần thứ hai. Mức chênh thay đổi giữa hai lần (mục~\ref{sec:var}). Tại ngưỡng riêng của từng checkpoint, RT-DETR-L có Recall cao hơn ở cả ba mức nhưng chỉ có Precision cao hơn ở mức 25\%.
 \item \emph{Trên Hydrochoerus.} RT-DETR-L đạt mAP@0.5:0.95 cao hơn ở cả ba mức trong cả hai lần. Trong lần thứ hai, chênh lệch 0,025--0,061 vượt mức biến thiên lớn nhất giữa hai lần của từng mô hình (0,016). Chênh lệch mAP@0.5 không quá 0,005. Kết quả gợi ý RT-DETR-L định vị khung tốt hơn khi tăng ngưỡng IoU. Nhóm chưa tách được ảnh hưởng của kích thước đối tượng.
 \item \emph{F1 tại ngưỡng đã chọn.} Trong lần thứ hai, RT-DETR-L có F1 cao hơn ở cả ba mức trên FCU, còn YOLOv8s có F1 cao hơn ở cả ba mức trên Hydrochoerus. Với 100\% dữ liệu, RT-DETR-L và YOLOv8s đạt F1 trên FCU lần lượt là 0,858 và 0,812. Trên Hydrochoerus, các giá trị là 0,909 và 0,920. YOLOv8s có ít hơn 74 FP nhưng nhiều hơn 40 FN trên tập ngoài. F1 đo sự cân bằng Precision và Recall tại một ngưỡng. mAP tổng hợp nhiều mức Recall và mAP50--95 còn xét nhiều mức IoU, nên thứ hạng có thể thay đổi.
-\item \emph{Lượng dữ liệu.} Từ 25\% lên 100\%, mAP@0.5:0.95 trên FCU tăng 0,046 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh nên cả quy mô lẫn thành phần dữ liệu đều thay đổi. Việc cố định 10 epoch cũng làm số lô và số bước tối ưu tăng theo quy mô tập train. Do đó chưa thể tách riêng tác động của lượng dữ liệu khỏi thành phần cảnh và chi phí tính toán.
+\item \emph{Lượng dữ liệu.} Từ 25\% lên 100\%, mAP@0.5:0.95 trên FCU tăng 0,046 với YOLOv8s và 0,040 với RT-DETR-L. Hai tập lớn hơn đều có thêm 470 ảnh từ trạm bẫy ảnh nên cả quy mô lẫn thành phần dữ liệu đều thay đổi. Việc cố định 10 epoch cũng làm số batch và số bước tối ưu tăng theo quy mô tập train. Do đó chưa thể tách riêng tác động của lượng dữ liệu khỏi thành phần cảnh và chi phí tính toán.
 \end{enumerate}
 
 \clearpage
@@ -637,7 +637,7 @@ Số tham số sau tinh chỉnh & 11.135.987 & 32.808.131 \\
 GFLOPs ước tính ($640\times640$) & 28,64 & 109,89 \\
 \bottomrule
 \end{tabular}
-\caption{Chi phí tính toán trong lần thực nghiệm thứ hai. Nhóm nạp sẵn 40 ảnh kiểm thử, khởi động bằng 12 ảnh và đo 5 lần với thứ tự mô hình luân phiên trong cùng phiên, đồng bộ CUDA và kích thước lô bằng 1. Tổng cộng có 1.200 mẫu cho sáu cấu hình. Số tham số và GFLOPs được xác định trên hai checkpoint một lớp huấn luyện với 100\% dữ liệu, trước khi hợp nhất các lớp để suy luận. GFLOPs được ước tính ở $640\times640$, còn thời gian được đo với \texttt{imgsz=256}.}
+\caption{Chi phí tính toán trong lần thực nghiệm thứ hai. Nhóm nạp sẵn 40 ảnh kiểm thử, khởi động bằng 12 ảnh và đo 5 lần với thứ tự mô hình luân phiên trong cùng phiên, đồng bộ CUDA và kích thước batch bằng 1. Tổng cộng có 1.200 mẫu cho sáu cấu hình. Số tham số và GFLOPs được xác định trên hai checkpoint một lớp huấn luyện với 100\% dữ liệu, trước khi hợp nhất các lớp để suy luận. GFLOPs được ước tính ở $640\times640$, còn thời gian được đo với \texttt{imgsz=256}.}
 \end{table}
 Khi gộp ba mức huấn luyện (600 mẫu mỗi mô hình) trên RTX 5050 Laptop, thời gian suy luận trung vị của RT-DETR-L gấp khoảng 3,5 lần YOLOv8s. Với toàn bộ lệnh \texttt{predict()}, tỉ số này là 2,9. YOLOv8s cần nhiều thời gian hậu xử lý hơn (0,94~ms, bao gồm NMS, so với 0,34~ms). RT-DETR-L có số tham số gấp khoảng 2,95 lần và thời gian huấn luyện trên toàn bộ dữ liệu gấp khoảng 5,6 lần YOLOv8s. RT-DETR-L đạt mAP@0.5:0.95 cao hơn trên bộ dữ liệu đánh giá ngoài. Trên tập kiểm thử, hai mô hình đạt giá trị gần nhau khi sử dụng toàn bộ dữ liệu huấn luyện.
 
