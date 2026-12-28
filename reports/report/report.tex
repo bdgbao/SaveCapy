@@ -137,8 +137,6 @@ Các mô tả về cài đặt dựa trên mã nguồn Ultralytics 8.4.226 (tag 
 
 \textbf{Từ 80 lớp COCO đến một lớp capybara.} Hai mô hình được huấn luyện trước trên 80 lớp của COCO, trong đó không có capybara. Để định vị từng cá thể của loài này, nhóm tinh chỉnh cả hai mô hình trên dữ liệu có một lớp \texttt{capybara} (mã $0$). Ultralytics điều chỉnh nhánh phân loại để mỗi bounding box ứng viên có một điểm tin cậy cho lớp capybara thay cho 80 điểm lớp. Số lớp độc lập với số cá thể cần phát hiện. Ví dụ, với ba cá thể trong ảnh, đầu ra mong muốn gồm ba bounding box riêng biệt cùng mang mã $0$.
 
-\textbf{Quy ước khi suy luận.} Với từng ảnh, \texttt{predict()} chuyển ảnh thành tensor RGB số thực theo thứ tự (số ảnh, số kênh, chiều cao, chiều rộng) và chia giá trị pixel cho 255 để đưa về $[0,1]$. Sau hậu xử lý, cả hai mô hình trả về \texttt{boxes.data} kích thước $N\times6$. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ trên ảnh gốc, điểm tin cậy và mã lớp. $N$ là số bounding box còn lại sau lọc.
-
 \subsection{YOLOv8s}
 \textbf{Đầu vào.} Với \texttt{imgsz=256}, YOLOv8s giữ tỉ lệ ảnh và thêm đệm tối thiểu để hai chiều chia hết cho 32 (letterbox). Khi gọi \texttt{predict()} cho một ảnh FCU, tensor có dạng $1\times3\times256\times256$. Với ảnh cao 375 và rộng 500 pixel, tensor có dạng $1\times3\times192\times256$ (mục~\ref{sec:input-shapes}).
 
@@ -210,7 +208,9 @@ $$
 $$
 Giá trị này được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia cho $T$.
 
-\textbf{Đầu ra.} Với ảnh $256\times256$, tại mỗi vị trí, head sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao \emph{tính bằng pixel trên ảnh đã thêm đệm}, cùng điểm lớp sau sigmoid. Số cột phụ thuộc kích thước đầu vào. Ultralytics chuyển bounding box sang dạng hai góc, lọc theo điểm và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 bounding box, trừ phần đệm và quy đổi tọa độ về ảnh gốc.
+\textbf{Đầu ra.} Khi xử lý từng ảnh, \texttt{predict()} tạo tensor RGB số thực với các chiều lần lượt là số ảnh, số kênh, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$. Với đầu vào $1\times3\times256\times256$, head của YOLOv8s sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara tại mỗi vị trí. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao tính bằng pixel trên ảnh đã thêm đệm, cùng điểm lớp sau sigmoid. Số cột phụ thuộc kích thước đầu vào.
+
+Ultralytics chuyển các khung sang dạng hai góc, lọc theo điểm và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 khung, loại phần đệm và quy đổi tọa độ về ảnh gốc. Sau hậu xử lý, \texttt{boxes.data} có kích thước $N\times6$, với $N$ là số khung còn lại. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ hai góc trên ảnh gốc tính bằng pixel, điểm tin cậy $s$ và mã lớp capybara bằng 0.
 
 \subsection{RT-DETR-L}
 \textbf{Đầu vào.} Với \texttt{imgsz=256}, RT-DETR-L đổi kích thước ảnh trực tiếp về $256\times256$ mà không thêm đệm. Cả ảnh FCU và ảnh $375\times500$ đều cho tensor $1\times3\times256\times256$. Ảnh chữ nhật vì thế bị thay đổi tỉ lệ.
@@ -260,7 +260,9 @@ Theo chiều từ trên xuống, CCFF tăng độ phân giải của đặc trư
 \paragraph{Cơ chế cập nhật query qua các lớp decoder.}
 Mô hình chọn 300 vị trí có điểm phân loại cao nhất để khởi tạo các query và bounding box tham chiếu. Trong mỗi lớp decoder, cơ chế self-attention cho phép các query trao đổi thông tin. Deformable cross-attention lấy mẫu tại một số điểm quanh vùng tham chiếu trên các bản đồ đặc trưng đa tỉ lệ. Sau khi cập nhật đặc trưng, nhánh hồi quy tinh chỉnh bounding box trước khi chuyển sang lớp tiếp theo.
 
-\textbf{Đầu ra.} Ở lớp decoder cuối, mỗi query dự đoán một bounding box và một logit lớp. Sau sigmoid và bước chọn top-$k$, tensor có dạng $1\times300\times6$. Mỗi hàng $(c_x,c_y,w,h,s,0)$ biểu diễn một ứng viên với \emph{tọa độ chuẩn hóa} trong $[0,1]$, điểm tin cậy và mã lớp. Tâm theo chiều ngang $c_x$ và chiều rộng $w$ được chuẩn hóa theo chiều rộng ảnh, còn $c_y$ và $h$ theo chiều cao ảnh. Ultralytics lọc 300 ứng viên theo điểm, chuyển bounding box sang dạng hai góc và nhân tọa độ $x$ với $W$, $y$ với $H$ để thu được đơn vị pixel trên ảnh gốc. RT-DETR-L không dùng NMS.
+\textbf{Đầu ra.} Với từng ảnh, \texttt{predict()} tạo tensor RGB số thực $1\times3\times256\times256$ theo thứ tự số ảnh, số kênh, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$. Ở lớp decoder cuối, mỗi query dự đoán một khung và một logit lớp. Sau sigmoid và bước chọn top-$k$, tensor có dạng $1\times300\times6$. Mỗi hàng $(c_x,c_y,w,h,s,0)$ chứa tọa độ tâm và kích thước khung chuẩn hóa trong $[0,1]$, điểm tin cậy và mã lớp.
+
+RT-DETR-L lọc 300 ứng viên theo điểm mà không dùng NMS. Ultralytics chuyển khung sang dạng hai góc rồi nhân tọa độ ngang với chiều rộng $W$ và tọa độ dọc với chiều cao $H$ của ảnh gốc. Sau hậu xử lý, \texttt{boxes.data} có kích thước $N\times6$, với $N$ là số khung qua ngưỡng lọc. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ hai góc trên ảnh gốc tính bằng pixel, điểm tin cậy $s$ và mã lớp capybara bằng 0.
 
 \textbf{Hungarian matching (one-to-one).} Với $M$ bounding box chuẩn và $\sigma(i)$ là query ghép với bounding box $i$:
 $$
