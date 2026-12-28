@@ -7,7 +7,7 @@
 | [Quá trình huấn luyện](repeat/validation.png) | 15 | [mAP50–95 validation qua 60 epoch](repeat/train_times.csv) |
 | [1. Kiểm thử FCU](experiments/01_fcu/) | 16 | Cột dataset = capybara trong [metrics.csv](repeat/metrics.csv) |
 | [2. Đánh giá ngoài](experiments/02_external/) | 17 | Cột dataset = hydrochoerus_hydrochaeris |
-| [F1 tại ngưỡng validation](repeat/RESULTS.md) | 18 | Cột f1 của cả ba tập trong metrics.csv |
+| [F1 tại ngưỡng chọn trên tập validation](repeat/RESULTS.md) | 18 | Cột f1 của cả ba tập trong metrics.csv |
 | [3. Chất lượng và chi phí](experiments/03_cost/) | 19 | [1.200 lần đo](repeat/latency_raw.csv) |
 | [4. Độ ổn định](beyond_analysis/01_repeatability/) | 20 | Lượt 1 và lượt 2, đối chứng warmup |
 | [5. Phân tích lỗi](beyond_analysis/02_errors/) | 21 | [FP và FN theo khung](repeat/capybara_box_errors.csv) |
@@ -30,7 +30,7 @@ Dùng [môi trường demo và sáu checkpoint lượt 2](../demo/README.md). Gi
 experiment/.venv/Scripts/python.exe experiment/pipeline/compare_labels.py
 ```
 
-Script chạy CPU trên 134 ảnh với ngưỡng validation đã khóa. Mỗi bộ dự đoán được ghép với cả hai phiên bản nhãn. Script kiểm tra số đếm gốc với `metrics.csv` trước khi ghi [bảng đối chiếu](repeat/label16_comparison.csv) và [lưới 632](../data/demo_results/grid_fcu_632.png). Lệnh này giữ nguyên nhãn, CSV lỗi và mAP. Chỉ dùng với checkpoint và chỉ số gốc của lượt 2.
+Script chạy CPU trên 134 ảnh với ngưỡng đã cố định trên tập validation. Mỗi bộ dự đoán được ghép với cả hai phiên bản nhãn. Script kiểm tra số đếm gốc với `metrics.csv` trước khi ghi [bảng đối chiếu](repeat/label16_comparison.csv) và [lưới 632](../data/demo_results/grid_fcu_632.png). Lệnh này giữ nguyên nhãn, CSV lỗi và mAP. Chỉ dùng với checkpoint và chỉ số gốc của lượt 2.
 
 ## Tái lập huấn luyện và đánh giá
 
@@ -77,7 +77,7 @@ $python = "experiment/.venv/Scripts/python.exe"
 
 - Train tạo sáu thư mục theo mẫu `experiment/<model>/runs/repeat/train_N/`. Mỗi lượt khởi tạo lại từ COCO.
 - Eval chọn ngưỡng trên validation, chấm test và bộ ngoài, xuất ảnh xếp hạng và đo tốc độ. Các ảnh xếp hạng dùng confidence 0,25, khác ngưỡng chấm Precision/Recall.
-- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md) và [thời gian và mAP xác thực của 60 epoch](repeat/train_times.csv).
+- Report đối chiếu SHA-256, nhật ký train, 18 hàng metrics và 1.200 lần đo trước khi viết [RESULTS.md](repeat/RESULTS.md) và [thời gian và mAP trên tập validation của 60 epoch](repeat/train_times.csv).
 - Hai lệnh phân tích lỗi xuất CSV và [ảnh đối chiếu](repeat/review/README.md). Lệnh cuối dựng bảy biểu đồ và hai CSV phân tích lỗi.
 
 ### 4. Đối chứng lượt đầu

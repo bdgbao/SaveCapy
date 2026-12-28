@@ -9,8 +9,8 @@ Hai mô hình được tinh chỉnh tuần tự trong cùng phiên ở lượt 2
 ## 1. Thiết lập so sánh
 
 - Cùng dữ liệu: 3 mức huấn luyện lồng nhau (778 / 1.556 / 3.111 ảnh), cùng 134 ảnh validation, 134 ảnh test (265 box) và 912 ảnh ngoài (1.061 box); test không dùng để chỉnh mô hình.
-- Cố định 10 epoch, ảnh 256, batch 8, AdamW, lr0 = 0,0001, một epoch khởi động, seed 42, FP32 và `deterministic=false`. Mỗi mức tinh chỉnh từ trọng số COCO.
-- RT-DETR-L dùng `warmup_bias_lr=0.0001` sau thử nghiệm đối chứng ở 25% và 50%. YOLOv8s giữ 0,1. Hai mô hình khác cách thay đổi kích thước và đệm ảnh (báo cáo §4.1).
+- Cố định 10 epoch, ảnh 256, batch 8, AdamW, lr0 = 0,0001, 1 epoch warmup, seed 42, FP32 và `deterministic=false`. Mỗi mức tinh chỉnh từ trọng số COCO.
+- RT-DETR-L dùng `warmup_bias_lr=0.0001` sau thử nghiệm đối chứng ở 25% và 50%. YOLOv8s giữ 0,1. Hai mô hình khác nhau về cách đổi kích thước ảnh và sử dụng padding (báo cáo §4.1).
 - Precision và Recall: ngưỡng confidence chọn để F1 cao nhất trên validation rồi giữ nguyên cho test và bộ ngoài; ghép một–một theo confidence, IoU ≥ 0,5. mAP tính bằng Ultralytics (conf 0,001, NMS IoU 0,7 cho YOLOv8s).
 - Ngưỡng của hai mô hình **không so sánh trực tiếp được** vì thang điểm khác nhau; ngưỡng còn thay đổi theo lượt chạy (YOLOv8s ở 100%: 0,426 ở lượt 1, 0,603 ở lượt 2).
 
@@ -20,16 +20,21 @@ Cả sáu tệp args.yaml của lượt 2 ghi nhận cùng các giá trị dư�
 
 | Nhóm | Cấu hình |
 |---|---|
-| AdamW | beta1 = 0,937, beta2 = 0,999, weight decay = 0,0005, lịch giảm tuyến tính, lrf = 0,01 |
-| Tích lũy gradient | batch 8, nbs 64, tăng từ 1 đến 8 batch trong epoch khởi động |
-| Mosaic | mosaic = 1,0 và close_mosaic = 0, bật cả 10 epoch |
-| Hình học | fliplr = 0,5, scale = 0,5, translate = 0,1 |
-| Màu sắc | hsv_h = 0,015, hsv_s = 0,7, hsv_v = 0,4 |
-| Tắt | Lật dọc, xoay, MixUp, CutMix, Copy-Paste |
+| AdamW | β₁ = 0,937, β₂ = 0,999, weight decay = 0,0005 |
+| LR schedule | 1 epoch warmup, sau đó áp dụng linear decay |
+| Tốc độ học ban đầu | `lr0=0.0001` |
+| Final LR factor | `lrf=0.01` (1% tốc độ học ban đầu) |
+| Batch size | 8 ảnh, nominal batch size 64 ảnh (`nbs=64`) |
+| Deterministic training | `deterministic=false`, seed 42 |
+| Tích lũy gradient | Tăng từ 1 đến 8 batch trong epoch warmup |
+| Mosaic | `mosaic=1.0`, `close_mosaic=0` (bật cả 10 epoch) |
+| Biến đổi hình học | `fliplr=0.5`, `scale=0.5`, `translate=0.1` |
+| Màu sắc HSV | `hsv_h=0.015`, `hsv_s=0.7`, `hsv_v=0.4` |
+| Disabled augmentations | Vertical flip, rotation, MixUp, CutMix, Copy-Paste |
 
 Ba mức 25%, 50%, 100% tương ứng 98, 195, 389 batch mỗi epoch hay 980, 1.950, 3.890 batch sau 10 epoch. Tích lũy gradient khiến số bước cập nhật nhỏ hơn số batch. Cả hai đều tăng khi tăng dữ liệu.
 
-![mAP xác thực qua 10 epoch](../experiment/repeat/validation.png)
+![mAP trên tập validation qua 10 epoch](../experiment/repeat/validation.png)
 
 Vòng tròn đánh dấu cực đại của từng đường trên [nhật ký huấn luyện](../experiment/repeat/train_times.csv). Fitness chọn best.pt bằng mAP50–95 validation. F1 được tính riêng sau khi chọn checkpoint và tối ưu ngưỡng trên validation. Chỉ số validation khi chạy lại val() với batch 1 trong metrics.csv có thể khác nhẹ so với nhật ký từng epoch.
 
@@ -70,7 +75,7 @@ Khoảng tin cậy 95% (Wilson) tính theo số box, coi các box độc lập. 
 | RT-DETR-L | 50% | 0,659 | 1023 | 166 | 38 | 0,860 [0,840; 0,879] | 0,964 [0,951; 0,974] | 0,909 | 0,952 | 0,751 |
 | RT-DETR-L | 100% | 0,632 | 1023 | 168 | 38 | 0,859 [0,838; 0,878] | 0,964 [0,951; 0,974] | 0,909 | 0,948 | 0,751 |
 
-mAP được tính từ đường cong Precision–Recall với ngưỡng ban đầu 0,001. Ngưỡng chọn trên validation áp dụng cho P, R, F1 và phân tích lỗi. F1 = 2TP / (2TP + FP + FN).
+mAP được tính từ đường cong Precision–Recall với ngưỡng confidence ban đầu 0,001. Ngưỡng chọn trên validation áp dụng cho P, R, F1 và phân tích lỗi. F1 = 2TP / (2TP + FP + FN).
 
 ### 2.3 Nhận xét có căn cứ
 
@@ -121,7 +126,7 @@ Mỗi lượt tinh chỉnh lại từ cùng trọng số COCO với seed 42 và 
 
 ### 5.1 Phân tích định lượng theo từng box (lượt 2, cả hai mô hình)
 
-Nguồn: `experiment/repeat/capybara_box_errors.csv` do BDGB xuất (commit `25ebf8a`, script `export_repeat_errors.py`), 134 ảnh test, 265 box thật. Mỗi dòng là một dự đoán thừa (FP) hoặc một box thật bị bỏ sót (FN) của một cấu hình. Số FP và FN của cả sáu cấu hình **khớp với `metrics.csv`**, nên file này nhất quán với bảng mục 2.1. Ngưỡng confidence là ngưỡng F1-max chọn trên validation (cột `threshold`), không phải 0,25 như ảnh đúng/sai ở 5.2; đối chiếu TP/FP/FN dùng IoU ≥ 0,5. TP = 265 − FN.
+Nguồn: `experiment/repeat/capybara_box_errors.csv` do BDGB xuất (commit `25ebf8a`, script `export_repeat_errors.py`), 134 ảnh test, 265 bounding box chuẩn. Mỗi dòng là một dự đoán thừa (FP) hoặc một bounding box chuẩn bị bỏ sót (FN) của một cấu hình. Số FP và FN của cả sáu cấu hình **khớp với `metrics.csv`**, nên file này nhất quán với bảng mục 2.1. Ngưỡng confidence là ngưỡng F1-max chọn trên validation (cột `threshold`), không phải 0,25 như ảnh đúng/sai ở 5.2; đối chiếu TP/FP/FN dùng IoU ≥ 0,5. TP = 265 − FN.
 
 | Mô hình | Train | FP | FN | Ảnh có lỗi (trên 134) |
 |---|---:|---:|---:|---:|
@@ -143,9 +148,9 @@ Nguồn: `experiment/repeat/capybara_box_errors.csv` do BDGB xuất (commit `25e
 | 321 | 7 | 3 | 3 | 3 |
 | 508 | 1 | 1 | 1 | 0 |
 
-**Bỏ sót theo diện tích box thật** (số box bị sót; tổng số box trong ngoặc):
+**Bỏ sót theo diện tích bounding box chuẩn** (số box bị sót; tổng số box trong ngoặc):
 
-| Diện tích box thật | Box | YOLOv8s 25/50/100% | RT-DETR-L 25/50/100% |
+| Diện tích bounding box chuẩn | Box | YOLOv8s 25/50/100% | RT-DETR-L 25/50/100% |
 |---|---:|---:|---:|
 | Dưới 2% diện tích ảnh | 20 | 18 / 18 / 19 | 14 / 13 / 13 |
 | 2% đến 10% | 80 | 28 / 31 / 36 | 24 / 26 / 18 |
@@ -154,7 +159,7 @@ Nguồn: `experiment/repeat/capybara_box_errors.csv` do BDGB xuất (commit `25e
 
 **Bỏ sót theo số capybara trong ảnh:**
 
-| Số box thật trong ảnh | Box | YOLOv8s 25/50/100% | RT-DETR-L 25/50/100% |
+| Số bounding box chuẩn trong ảnh | Box | YOLOv8s 25/50/100% | RT-DETR-L 25/50/100% |
 |---|---:|---:|---:|
 | 1 | 75 | 3 / 5 / 5 | 2 / 4 / 1 |
 | 2–3 | 102 | 21 / 20 / 25 | 14 / 16 / 15 |
@@ -194,7 +199,7 @@ Nguồn: `repeat/YOLOv8_100.jpg`, `repeat/RT-DETR_100.jpg` (5 ảnh tốt nhất
 - **Thời gian huấn luyện ngắn** (10 epoch). Kết quả áp dụng cho cấu hình và ngân sách này.
 - **Cấu hình không đối xứng:** chỉ `warmup_bias_lr` của RT-DETR-L được sửa; chưa đối chứng YOLOv8s (xem mục 1). Có thể chạy thêm nếu còn thời gian GPU.
 - **Tốc độ chỉ có nghĩa tương đối** vì GPU laptop; chỉ dùng tỉ lệ đo cùng phiên.
-- **Không có ảnh nền** nên không đo được báo động giả trên cảnh vắng capybara; **mọi ảnh ngoài đều có capybara.**
+- **Ảnh không chứa capybara.** Tập kiểm thử và tập ngoài chỉ gồm ảnh có capybara nên chưa thể đánh giá tỉ lệ báo động giả trên cảnh vắng capybara.
 - **Nhãn chưa được gán lại độc lập;** phạm vi khung không nhất quán ở một số ảnh (thân sau ở ảnh 16, bóng phản chiếu ở ảnh 632; mục 5.2), chưa có rà soát toàn bộ.
 - **Thành phần cảnh thay đổi giữa các mức dữ liệu** (470 ảnh trạm bẫy ảnh chỉ có từ 50%).
 - **Chưa đối chứng tính tổng quát giữa các nguồn dữ liệu ngoài một bộ ngoài;** không kết luận về miền khác (video, loài khác, camera khác).
@@ -205,7 +210,7 @@ Nguồn: `repeat/YOLOv8_100.jpg`, `repeat/RT-DETR_100.jpg` (5 ảnh tốt nhất
 - Ở mức 100%, hai mô hình có mAP gần nhau trên FCU. RT-DETR-L có mAP50–95 cao hơn trên bộ ngoài ở cả ba mức trong cả hai lượt. YOLOv8s suy luận nhanh hơn khoảng 3,5 lần khi gộp ba mức và huấn luyện nhanh hơn khoảng 5,6 lần ở mức 100%.
 - Cả hai bỏ sót nhiều ở nhóm khung nhỏ và ảnh đông. RT-DETR-L có ít FN hơn ở cả ba mức trong lượt 2. Các khoảng IoU mô tả mức chồng lấp, chưa xác định nguyên nhân từng lỗi.
 - Hai lượt cùng seed chưa đủ để xác định mô hình có ưu thế ổn định trên FCU. Nhóm chưa đánh giá thời lượng huấn luyện dài hơn, báo động giả trên cảnh trống hoặc khả năng chuyển sang video và các loài khác.
-- Hướng phát triển: video và đếm đàn, thêm ảnh nền, tập kiểm thử gán nhãn lại độc lập, nhiều seed và huấn luyện lâu hơn, đối chứng `warmup_bias_lr` cho YOLOv8s, xuất ONNX.
+- Hướng phát triển: video và đếm đàn, thêm ảnh không chứa capybara, tập kiểm thử gán nhãn lại độc lập, nhiều seed và huấn luyện lâu hơn, đối chứng `warmup_bias_lr` cho YOLOv8s, xuất ONNX.
 
 ## 8. Bàn giao và tái lập
 

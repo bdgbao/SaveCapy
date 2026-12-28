@@ -11,8 +11,8 @@ Xem thêm [lời thoại và câu hỏi chi tiết](08_kich_ban_thuyet_trinh.md)
 | 1. Động cơ | 5 | §1.1, slide 3 | Ứng dụng tiềm năng và giới hạn triển khai |
 | 2.1 Bài toán | 15 | §1.2–1.3, slide 4–5 | Đầu vào, đầu ra, trường hợp tập rỗng |
 | 2.2 Minh họa | 5 | Hình 1, slide 6 | Phân biệt nhãn chuẩn và dự đoán |
-| 3. Phương pháp | 30 | §2, slide 7–11 | Gán nhãn, loss, NMS, khởi tạo từ COCO |
-| 4.1 Dữ liệu | 10 | §3.1–3.5, slide 12–13 | Chia nhóm, nhãn ảnh 16, ảnh âm tính |
+| 3. Phương pháp | 30 | §2, slide 7–11 | Label assignment, hàm mất mát, NMS, khởi tạo từ COCO |
+| 4.1 Dữ liệu | 10 | §3.1–3.5, slide 12–13 | Chia nhóm, nhãn ảnh 16, ảnh không chứa capybara |
 | 4.2 Độ đo | 10 | §3.6, slide 14 | Ngưỡng F1, IoU ghép và NMS |
 | 4.3 Kết quả | 5 | §4.1–4.7, slide 15–22 | Độ biến thiên, chi phí và lỗi |
 | 4.4 Demo | 5 | §4.8–4.9, slide 23 | Thử ảnh 632, xuất lưới PNG, giải thích mã đánh giá |
@@ -28,7 +28,7 @@ Dùng kết quả chính của lượt 2, trừ khi câu hỏi yêu cầu đối
 
 **NMS khác ghép một–một thế nào?** YOLOv8s dùng NMS IoU 0,70 để loại dự đoán trùng trong cả đánh giá và demo. RT-DETR-L dùng Hungarian khi huấn luyện để ghép mỗi nhãn với một query. IoU 0,50 là ngưỡng ghép khi chấm P/R của cả hai mô hình.
 
-**mAP, mAP@0.5 và mAP@0.5:0.95 nghĩa là gì?** AP là diện tích dưới đường Precision–Recall (nội suy 101 điểm kiểu COCO); mAP@0.5 coi đúng khi IoU ≥ 0,5; mAP@0.5:0.95 lấy trung bình từ 0,5 đến 0,95 nên phạt sai số vị trí. Một lớp nên mAP bằng AP của lớp đó. mAP dùng đường cong từ ngưỡng ban đầu 0,001. P/R được tính tại ngưỡng đã chọn trên validation.
+**mAP, mAP@0.5 và mAP@0.5:0.95 nghĩa là gì?** AP là diện tích dưới đường Precision–Recall (nội suy 101 điểm kiểu COCO); mAP@0.5 coi đúng khi IoU ≥ 0,5; mAP@0.5:0.95 lấy trung bình từ 0,5 đến 0,95 nên phạt sai số vị trí. Một lớp nên mAP bằng AP của lớp đó. mAP dùng đường cong từ ngưỡng confidence ban đầu 0,001. P/R được tính tại ngưỡng đã chọn trên validation.
 
 **Chống rò rỉ dữ liệu thế nào?** Chia theo ảnh gốc: các biến thể tăng cường của cùng một ảnh gốc ở cùng một tập. Đã kiểm trên danh sách chia: 627 tên ảnh gốc ở train, 134 ở valid, 134 ở test, không có ảnh gốc nào xuất hiện ở hai tập. Ngưỡng confidence chọn trên validation và giữ nguyên cho test và bộ ngoài; test không dùng để chỉnh mô hình. Bộ ngoài Hydrochoerus là nguồn khác hẳn, không dùng khi huấn luyện.
 
@@ -48,9 +48,9 @@ Dùng kết quả chính của lượt 2, trừ khi câu hỏi yêu cầu đối
 
 **Cấu hình hai mô hình có công bằng không?** Cùng dữ liệu, 10 epoch, ảnh 256, batch 8, AdamW, lr0 1e-4, seed 42, FP32. Điểm không đối xứng: `warmup_bias_lr` của RT-DETR-L hạ xuống 1e-4 vì mặc định 0,1 làm huấn luyện sụp ở 25% và 50% dữ liệu; YOLOv8s giữ 0,1 và chưa có lượt đối chứng. Nêu rõ đây là hạn chế.
 
-**Tốc độ đo thế nào, có tin được số ms không?** Cùng phiên, batch 1, 40 ảnh, 5 lượt xoay thứ tự, khởi động 12 ảnh, đồng bộ CUDA, trên GPU laptop. Số ms tuyệt đối chỉ có nghĩa trong phiên đo; chỉ dùng tỉ lệ (khoảng 3,5 lần ở suy luận, 2,9 lần cả tiền và hậu xử lý).
+**Tốc độ đo thế nào, có tin được số ms không?** Cùng phiên, batch 1, 40 ảnh, 5 lượt xoay thứ tự, inference warmup trên 12 ảnh, đồng bộ CUDA, trên GPU laptop. Số ms tuyệt đối chỉ có nghĩa trong phiên đo; chỉ dùng tỉ lệ (khoảng 3,5 lần ở suy luận, 2,9 lần cả tiền và hậu xử lý).
 
-**Có thể nói mô hình tổng quát hóa sang loài hoặc miền khác không?** Không. Chỉ có một bộ ngoài (Hydrochoerus hydrochaeris), mọi ảnh đều có capybara, không có ảnh nền. Chưa đo báo động giả trên cảnh vắng capybara, video, loài khác hay camera khác.
+**Có thể nói mô hình tổng quát hóa sang loài hoặc miền khác không?** Không. Chỉ có một bộ ngoài (Hydrochoerus hydrochaeris), mọi ảnh đều có capybara. Chưa đo báo động giả trên cảnh vắng capybara, video, loài khác hay camera khác.
 
 **Vì sao không so với zero-shot (Grounding DINO, OWL-ViT)?** Ngoài phạm vi của đề (hai mô hình, một lớp, ảnh tĩnh); chỉ nhắc đến trong tổng quan. Không khẳng định hơn hay kém zero-shot.
 

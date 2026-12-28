@@ -1,6 +1,6 @@
 # Kiểm tra lại sáu checkpoint
 
-## Đối chứng learning rate
+## Đối chứng tốc độ học của bias khi bắt đầu warmup
 
 RT-DETR-L, seed 42, 10 epoch, cùng trọng số COCO và cấu hình. Chỉ thay warmup_bias_lr từ 0.1 xuống 0.0001. Bảng lấy epoch đạt mAP50–95 cao nhất trên validation trong từng lượt. Mỗi cấu hình chỉ có một seed, deterministic=false.
 
@@ -41,7 +41,7 @@ Với từng checkpoint gốc, chọn ngưỡng confidence cho F1 cao nhất tr�
 
 ## Thời gian chạy
 
-Chọn 40 ảnh cách đều theo thứ tự test capybara, đọc sẵn vào RAM. Năm lượt cho mỗi checkpoint, xoay thứ tự mô hình giữa các lượt. Mỗi lượt khởi động bằng 12 ảnh trước khi đo. Cùng thiết bị CUDA 0, batch 1, FP32, imgsz 256. Wall đo từ đầu đến cuối lệnh predict, đồng bộ CUDA, loại thời gian đọc ảnh và nạp checkpoint. Mỗi phân vị tổng hợp 200 quan sát của một checkpoint. Đơn vị ms/ảnh.
+Chọn 40 ảnh cách đều theo thứ tự test capybara, đọc sẵn vào RAM. Năm lượt cho mỗi checkpoint, xoay thứ tự mô hình giữa các lượt. Trước mỗi lượt đo, nhóm chạy inference warmup trên 12 ảnh. Cùng thiết bị CUDA 0, batch 1, FP32, imgsz 256. Wall đo từ đầu đến cuối lệnh predict, đồng bộ CUDA, loại thời gian đọc ảnh và nạp checkpoint. Mỗi phân vị tổng hợp 200 quan sát của một checkpoint. Đơn vị ms/ảnh.
 
 | Mô hình | Train (%) | Giai đoạn | P25 | Trung vị | P75 | P95 |
 |---|---|---|---|---|---|---|

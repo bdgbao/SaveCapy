@@ -10,19 +10,19 @@ Lời thoại dưới đây dành cho phần RT-DETR-L, dữ liệu, độ đo v
 
 “Giả sử trong ảnh có hai con capybara đứng sát nhau. Làm thế nào để mô hình tìm từng con mà hạn chế vẽ nhiều khung cho cùng một con?
 
-RT-DETR-L tiếp cận bài toán bằng cách dự đoán một tập các đối tượng. Đầu tiên, mạng HGNetv2 trích xuất đặc trưng ở ba tỉ lệ. Bộ mã hóa kết hợp thông tin về toàn cảnh với chi tiết ở từng vùng ảnh.
+RT-DETR-L tiếp cận bài toán bằng cách dự đoán một tập các đối tượng. Đầu tiên, mạng HGNetv2 trích xuất đặc trưng ở ba tỉ lệ. Hybrid encoder kết hợp thông tin về toàn cảnh với chi tiết ở từng vùng ảnh.
 
-Ở đầu vào 256 × 256, mô hình chọn 300 vị trí có điểm lớp cao nhất trong 1.344 vị trí để khởi tạo query. Có thể hình dung mỗi query là một vị trí dành cho một dự đoán. Qua sáu lớp giải mã, mô hình điều chỉnh khung và điểm tin cậy. Cuối cùng, ứng dụng chỉ hiển thị những khung đạt ngưỡng.”
+Ở đầu vào 256 × 256, mô hình chọn 300 vị trí có class score cao nhất trong 1.344 vị trí để khởi tạo query. Có thể hình dung mỗi query là một vị trí dành cho một dự đoán. Qua sáu lớp của Transformer decoder, mô hình điều chỉnh khung và confidence. Cuối cùng, ứng dụng chỉ hiển thị những khung đạt ngưỡng.”
 
 ### Trang 10 · RT-DETR-L học như thế nào? · 45 giây
 
 “Quay lại ví dụ hai con capybara. Khi huấn luyện, nhóm có hai khung nhãn nhưng mô hình có tới 300 ứng viên. Thuật toán Hungarian sẽ chọn hai ứng viên khác nhau, mỗi ứng viên ghép với một con, sao cho tổng chi phí ghép là nhỏ nhất. Các ứng viên còn lại được dạy giảm điểm cho lớp capybara.
 
-[Chỉ vào ba thành phần của hàm loss.]
+[Chỉ vào ba thành phần của hàm mất mát.]
 
-Sau khi ghép, mô hình học từ ba tín hiệu. Varifocal Loss giúp điểm tin cậy phản ánh chất lượng định vị. L1 đo sai lệch tọa độ. GIoU đánh giá mức độ khớp về hình học, kể cả khi hai khung chưa giao nhau.
+Sau khi ghép, mô hình học từ ba tín hiệu. Varifocal Loss giúp confidence phản ánh chất lượng định vị. L1 đo sai lệch tọa độ. GIoU đánh giá mức độ khớp về hình học, kể cả khi hai khung chưa giao nhau.
 
-Trong lúc huấn luyện, các query phụ học khôi phục khung bị làm nhiễu hoặc loại các mẫu nhiễu mạnh. Khi dự đoán, mô hình bỏ nhánh phụ này. Cách học một–một giúp hạn chế dự đoán trùng, nên RT-DETR-L có thể suy luận mà không cần bước lọc NMS.”
+Trong lúc huấn luyện, nhánh denoising dùng các query phụ để học cách khôi phục khung bị làm nhiễu hoặc loại các mẫu nhiễu mạnh. Khi dự đoán, mô hình bỏ nhánh phụ này. Cách học một–một giúp hạn chế dự đoán trùng, nên RT-DETR-L có thể suy luận mà không cần bước lọc NMS.”
 
 ### Trang 11 · Vì sao chọn hai mô hình? · 25 giây
 
@@ -56,7 +56,7 @@ Ví dụ, RT-DETR-L ở mức 100% trả về 257 khung trên FCU, trong đó 22
 
 ### Gợi ý chuyển ý cho người trình bày kết quả ở trang 15–22
 
-- **Trang 15.** Cả hai mô hình đạt mAP xác thực tốt nhất ở epoch 10 khi dùng toàn bộ dữ liệu. Nhóm chưa thể kết luận mô hình đã hội tụ. Cùng 10 epoch, số batch xử lý ở ba mức là 980, 1.950 và 3.890.
+- **Trang 15.** Cả hai mô hình đạt mAP trên tập validation tốt nhất ở epoch 10 khi dùng toàn bộ dữ liệu. Nhóm chưa thể kết luận mô hình đã hội tụ. Cùng 10 epoch, số batch xử lý ở ba mức là 980, 1.950 và 3.890.
 - **Trang 16–18.** Chênh lệch mAP50–95 trên FCU ở mức 100% rất nhỏ. Khi giữ ngưỡng từ validation, F1 của RT-DETR-L cao hơn trên FCU, còn YOLOv8s cao hơn trên tập ngoài. F1 phản ánh một ngưỡng, còn mAP tổng hợp nhiều mức Recall.
 - **Trang 19–22.** Đối chiếu cùng nhãn cho thấy 34 khung chỉ RT-DETR-L phát hiện đúng và 4 khung chỉ YOLOv8s phát hiện đúng. Trong 20 khung nhỏ, 17 nằm ở ba ảnh 212, 304 và 321, nên khó tách tác động của kích thước khỏi mật độ.
 
@@ -69,9 +69,9 @@ experiment/.venv/Scripts/python.exe demo/demo.py
 ```
 
 1. [Chọn ảnh #632 bằng đường dẫn bên dưới.] “Mời thầy và các bạn chú ý phần bóng dưới mặt nước. Ảnh này chỉ có một con thật. Mục tiêu là khoanh con vật và loại phần bóng.”
-2. [Chỉ ô trên cùng bên phải, YOLOv8s 100%.] “YOLOv8s cho điểm tin cậy khoảng 94,3%, nhưng khung bao cả bóng. Khi đối chiếu nhãn, IoU chỉ đạt 0,491, vừa dưới mức 0,5.”
-3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt IoU khoảng 0,758. Ví dụ này cho thấy điểm tin cậy cao chưa đảm bảo khung chính xác.”
-4. [Lưu bảng PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và xem ô RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với điểm khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh nền và các vật thể dễ nhầm.”
+2. [Chỉ ô trên cùng bên phải, YOLOv8s 100%.] “YOLOv8s cho confidence khoảng 94,3%, nhưng khung bao cả bóng. Khi đối chiếu nhãn, IoU chỉ đạt 0,491, vừa dưới mức 0,5.”
+3. [Chỉ ô dưới cùng bên phải, RT-DETR-L 100%.] “Với cùng ảnh, khung của RT-DETR-L bám sát con vật hơn và đạt IoU khoảng 0,758. Ví dụ này cho thấy confidence cao chưa đảm bảo khung chính xác.”
+4. [Lưu bảng PNG nếu cần. Nếu còn 20 giây, mở ảnh #3 và xem ô RT-DETR-L 100%.] “Đây là mèo thú bông. Mô hình vẫn báo capybara với confidence khoảng 84,6%. Đây là một báo nhầm. Trước khi dùng cho giám sát thực địa, nhóm cần kiểm tra thêm ảnh không chứa capybara và các vật thể dễ nhầm.”
 
 **Câu chốt** — “Ở mức 100% trên FCU, RT-DETR-L có tổng số TP cao hơn 30 và số FP cao hơn 14 so với YOLOv8s. Với ảnh đàn đông, em sẽ ưu tiên giảm bỏ sót và để người kiểm tra lại. Khi cần duyệt nhanh nhiều ảnh, YOLOv8s có lợi thế tốc độ.”
 
@@ -99,7 +99,7 @@ Số lớp cho biết loại đối tượng. Số query cho biết số vị tr
 
 **4. Hungarian matching khác NMS thế nào?**
 
-Hungarian ghép dự đoán với nhãn thật khi huấn luyện, tối ưu tổng chi phí cho cả ảnh. NMS so sánh các khung dự đoán với nhau khi suy luận, giữ khung điểm cao và loại khung chồng lấp quá mức. Khi chạy demo không có nhãn thật để ghép Hungarian.
+Hungarian ghép dự đoán với nhãn chuẩn khi huấn luyện, tối ưu tổng chi phí cho cả ảnh. NMS so sánh các khung dự đoán với nhau khi suy luận, giữ khung có confidence cao và loại khung chồng lấp quá mức. Khi chạy demo không có nhãn chuẩn để ghép Hungarian.
 
 **5. Ghép một–một có đảm bảo không bao giờ trùng khung?**
 
@@ -107,11 +107,11 @@ Không. Đây là tín hiệu giám sát lúc học. Khi suy luận, mô hình v
 
 **6. Vì sao cần cả L1 và GIoU? Các hệ số 5 và 2 là gì?**
 
-L1 phạt sai lệch tọa độ. GIoU bổ sung thông tin hình học bằng cách trừ khỏi IoU tỉ lệ diện tích trống trong hình chữ nhật nhỏ nhất bao cả hai khung. Khi hai khung rời nhau, IoU bằng 0 nhưng GIoU vẫn phân biệt được nhiều vị trí. Trong loss chính, nhóm dùng trọng số mặc định 1 cho VFL, 5 cho L1 và 2 cho GIoU. Còn có các loss phụ. Nhóm chưa tối ưu riêng các trọng số này.
+L1 phạt sai lệch tọa độ. GIoU bổ sung thông tin hình học bằng cách trừ khỏi IoU tỉ lệ diện tích trống trong hình chữ nhật nhỏ nhất bao cả hai khung. Khi hai khung rời nhau, IoU bằng 0 nhưng GIoU vẫn phân biệt được nhiều vị trí. Trong hàm mất mát chính, nhóm dùng trọng số mặc định 1 cho VFL, 5 cho L1 và 2 cho GIoU. Còn có các thành phần mất mát phụ. Nhóm chưa tối ưu riêng các trọng số này.
 
-**7. So sánh có công bằng khi hai mô hình khác kích thước và learning rate?**
+**7. So sánh có công bằng khi hai mô hình khác kích thước và tốc độ học?**
 
-Cùng dữ liệu, khởi tạo từ COCO, 10 epoch, ảnh 256, batch 8, AdamW, lr0 = 0,0001 và seed 42. Khác biệt đáng lưu ý là learning rate khởi động cho bias. RT-DETR-L dùng 0,0001 ở cả ba mức sau khi cấu hình 0,1 cho kết quả rất thấp ở 25% và 50%. YOLOv8s giữ 0,1. Nhóm chưa chạy đối chứng thay đổi này cho YOLOv8s, nên chỉ so sánh hai cấu hình cụ thể.
+Cùng dữ liệu, khởi tạo từ COCO, 10 epoch, ảnh 256, batch 8, AdamW, lr0 = 0,0001 và seed 42. Khác biệt đáng lưu ý là tốc độ học của bias khi bắt đầu warmup. RT-DETR-L dùng 0,0001 ở cả ba mức sau khi cấu hình 0,1 cho kết quả rất thấp ở 25% và 50%. YOLOv8s giữ 0,1. Nhóm chưa chạy đối chứng thay đổi này cho YOLOv8s, nên chỉ so sánh hai cấu hình cụ thể.
 
 **8. RT-DETR-L có tốt hơn YOLOv8s không?**
 
@@ -173,7 +173,7 @@ F1 = 2PR/(P+R) cân bằng Precision và Recall. Nhóm chọn ngưỡng riêng c
 
 mAP tổng hợp nhiều điểm trên đường Precision–Recall. Recall trong bảng đo tại một ngưỡng confidence cụ thể của từng cấu hình. Hai đường có diện tích gần nhau vẫn có thể cho hai điểm vận hành khác nhau.
 
-**22. Thiếu ảnh nền thì tính Precision được không?**
+**22. Có thể tính Precision khi tất cả ảnh đều có capybara không?**
 
 Được. Ảnh có capybara vẫn có thể chứa khung dư hoặc khung khoanh nhầm nền. Điều chưa đo được là khả năng báo động giả trên ảnh hoàn toàn không có capybara. Có thể bổ sung tập âm độc lập và đo tỉ lệ ảnh âm bị báo nhầm ít nhất một lần.
 
@@ -193,7 +193,7 @@ Mô hình có thể phản ứng với đặc điểm giống dữ liệu huấn
 
 **26. YOLOv8s 100% không phát hiện gì trên 8 ảnh mới, có phải mô hình bị lỗi?**
 
-Ở ngưỡng 0,6025, không có khung nào được giữ trên 8 ảnh đó. Một số ảnh là đồ chơi nên không phát hiện có thể là phù hợp. Riêng ảnh đàn #5, điểm cao nhất khoảng 0,584, dưới ngưỡng. Không nên hạ ngưỡng ngay trên các ảnh demo rồi dùng kết quả đó để kết luận mô hình tốt hơn.
+Ở ngưỡng 0,6025, không có khung nào được giữ trên 8 ảnh đó. Một số ảnh là đồ chơi nên không phát hiện có thể là phù hợp. Riêng ảnh đàn #5, confidence cao nhất khoảng 0,584, dưới ngưỡng. Không nên hạ ngưỡng ngay trên các ảnh demo rồi dùng kết quả đó để kết luận mô hình tốt hơn.
 
 **27. Có thể dùng số box để đếm đàn hay xử lý video không?**
 

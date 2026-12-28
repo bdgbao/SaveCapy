@@ -11,14 +11,14 @@ Giải nén `capybara.zip` và `hydrochoerus_hydrochaeris.zip` ngay trong thư m
 | Huấn luyện 100% | 3.111 | 6.140 | 627 | 349 | 470 |
 | Huấn luyện 50% | 1.556 | 3.129 | 318 | 207 | 470 |
 | Huấn luyện 25% | 778 | 1.405 | 170 | 151 | 0 |
-| Xác thực | 134 | 256 | 134 | 127 | 0 |
+| Validation | 134 | 256 | 134 | 127 | 0 |
 | Kiểm thử | 134 | 265 | 134 | 122 | 0 |
 
 Nhóm dự án giữ các nhóm ảnh đã xác định, gộp ảnh có cùng phần tên trước hậu tố Roboflow và đưa toàn bộ ảnh của trạm đã nhận diện vào tập huấn luyện. Khi rà các nhóm còn lại bằng hệ số tương quan giữa ảnh xám thu nhỏ, có xét cả ảnh lật ngang, nhóm gộp thêm một cặp nhóm ở ngưỡng 0,95. Do thiếu mã trạm và mã phiên chụp, các khung hình cùng phiên nhưng khác nhau nhiều về hình ảnh vẫn có thể bị bỏ sót.
 
-Tập xác thực và tập kiểm thử mỗi tập chiếm khoảng 15% số tên ảnh gốc, mỗi tên chỉ giữ một ảnh. Khi có nhiều lựa chọn, nhóm ưu tiên ảnh thuộc tập xác thực hoặc kiểm thử của bản xuất ban đầu vì dữ liệu không ghi rõ từng ảnh đã qua tăng cường hay chưa.
+Tập validation và tập kiểm thử mỗi tập chiếm khoảng 15% số tên ảnh gốc, mỗi tên chỉ giữ một ảnh. Khi có nhiều lựa chọn, nhóm ưu tiên ảnh thuộc tập validation hoặc kiểm thử của bản xuất ban đầu vì dữ liệu không ghi rõ từng ảnh đã qua tăng cường hay chưa.
 
-Ba mức huấn luyện lồng nhau theo thứ tự 25% ⊂ 50% ⊂ 100%. Việc lấy mẫu giữ nguyên từng nhóm và dùng hạt giống ngẫu nhiên `42`. Cả ba mức dùng cùng tập xác thực và kiểm thử. Khi so sánh mức 25% với 50%, cần lưu ý rằng cả 470 ảnh của trạm bẫy ảnh chỉ bắt đầu xuất hiện ở mức 50%. Để đánh giá trên 912 ảnh độc lập, dùng [cấu hình đánh giá ngoài](hydrochoerus_hydrochaeris/external_eval.yaml) ở chế độ xác thực.
+Ba mức huấn luyện lồng nhau theo thứ tự 25% ⊂ 50% ⊂ 100%. Việc lấy mẫu giữ nguyên từng nhóm và dùng seed `42`. Cả ba mức dùng cùng tập validation và tập kiểm thử. Khi so sánh mức 25% với 50%, cần lưu ý rằng cả 470 ảnh của trạm bẫy ảnh chỉ bắt đầu xuất hiện ở mức 50%. Để đánh giá trên 912 ảnh độc lập, dùng [cấu hình đánh giá ngoài](hydrochoerus_hydrochaeris/external_eval.yaml) ở chế độ validation.
 
 **Phiên bản nhãn.** Kết quả chính dùng ZIP ở commit `b745b53`. Commit `6281d38` chỉ thay nhãn của ảnh test 16. [Bảng 13](../experiment/repeat/label16_comparison.csv) đối chiếu hai phiên bản với cùng checkpoint và ngưỡng. Trung vị diện tích khung theo giao thức seed 42 là 11,0% trên train 100%, 15,4% trên test và 19,9% trên bộ ngoài.
 
@@ -29,11 +29,11 @@ Bản xuất FCU Capybara v1 trên Roboflow có **4.525 ảnh JPEG và 8.920 khu
 | Tập ban đầu | Số ảnh | Khung lớp `capybara` (mã 1) | Khung lớp `15` (mã 0) | Tổng số khung | Tệp nhãn rỗng |
 |---|---:|---:|---:|---:|---:|
 | Huấn luyện | 3.950 | 6.907 | 881 | 7.788 | 3 |
-| Xác thực | 421 | 708 | 131 | 839 | 1 |
+| Validation | 421 | 708 | 131 | 839 | 1 |
 | Kiểm thử | 154 | 269 | 24 | 293 | 0 |
 | **Tổng** | **4.525** | **7.884** | **1.036** | **8.920** | **4** |
 
-Tất cả ảnh đều đọc được và có tệp nhãn tương ứng. Lần kiểm tra đầu phát hiện 145 cặp ảnh giống hệt từng byte trong tập huấn luyện. Khi đối chiếu tên tệp, hình dạng và vị trí khung bao cùng độ tương đồng của ảnh, có 132 ảnh xác thực và 40 ảnh kiểm thử nghi là biến thể của ảnh huấn luyện. Kiểm tra bằng mắt xác nhận có phiên bản ảnh xám nằm khác tập với ảnh màu và có các khung hình bẫy ảnh gần như giống nhau mang tên tệp khác nhau.
+Tất cả ảnh đều đọc được và có tệp nhãn tương ứng. Lần kiểm tra đầu phát hiện 145 cặp ảnh giống hệt từng byte trong tập huấn luyện. Khi đối chiếu tên tệp, hình dạng và vị trí khung bao cùng độ tương đồng của ảnh, có 132 ảnh trong tập validation và 40 ảnh kiểm thử nghi là biến thể của ảnh huấn luyện. Kiểm tra bằng mắt xác nhận có phiên bản ảnh xám nằm khác tập với ảnh màu và có các khung hình bẫy ảnh gần như giống nhau mang tên tệp khác nhau.
 
 ## Quá trình chuẩn bị dữ liệu
 
@@ -48,7 +48,7 @@ Bảng này mô tả các thư mục trong [tệp nén của bộ dữ liệu ch
 | Tập | Số ảnh | Tỷ lệ | Số khung bao chuột lang nước | Tệp nhãn rỗng |
 |---|---:|---:|---:|---:|
 | Huấn luyện | 3.091 | 70,6% | 6.091 | 0 |
-| Xác thực | 648 | 14,8% | 1.312 | 0 |
+| Validation | 648 | 14,8% | 1.312 | 0 |
 | Kiểm thử | 641 | 14,6% | 1.246 | 3 |
 | **Tổng** | **4.380** | **100%** | **8.649** | **3** |
 

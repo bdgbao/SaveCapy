@@ -23,7 +23,7 @@
 \begin{tikzpicture}
 \foreach \i/\t in {0/0,1/5,2/9,3/13}{
 \ifnum\i=0 \node[unit] (n0) at (0,0) {Conv $1\times1$};
-\else \node[unit] (n\i) at (3*\i,0) {MaxPool $5\times5$\\Vùng $\t\times\t$};\fi}
+\else \node[unit] (n\i) at (3*\i,0) {MaxPool $5\times5$\\RF $\t\times\t$};\fi}
 \draw[flow] (n0)--(n1);\draw[flow] (n1)--(n2);\draw[flow] (n2)--(n3);
 \node[fusion,minimum width=11cm] (cat) at (4.5,-1.5) {Nối bốn bản đồ theo kênh $\rightarrow$ Conv $1\times1$};
 \foreach \i in {0,1,2,3}{\draw[flow] (n\i.south)--(n\i.south |- cat.north);}
@@ -40,7 +40,7 @@
 \draw[flow] (f)--(mem);
 \node[unit] (q) at (10,-3.8) {Top 300\\khởi tạo query};
 \node[fusion] (dec) at (5.7,-3.8) {Decoder $\times 6$\\tinh chỉnh vị trí};
-\node[unit] (out) at (0,-3.8) {Bounding box\\và điểm lớp};
+\node[unit] (out) at (0,-3.8) {Bounding box\\và class score};
 \draw[flow] (mem)--(q);\draw[flow] (q)--(dec);\draw[flow] (dec)--(out);
 \draw[flow] (mem.south west) -- (dec.north east);
 \end{tikzpicture}}

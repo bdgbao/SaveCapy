@@ -26,9 +26,9 @@ $$
 \hat{Y} = \{(\hat{b}_i, \hat{s}_i)\}_{i=1}^{N}, \qquad \hat{b}_i = (x_1, y_1, x_2, y_2), \qquad \hat{s}_i \in [0, 1]
 $$
 
-Trong đó mỗi box bao một cá thể capybara, và điểm số là độ tin cậy của dự đoán. Chỉ có một lớp (capybara).
+Trong đó $\hat{b}_i$ là bounding box của một cá thể capybara và $\hat{s}_i$ là confidence tương ứng. Chỉ có một lớp (capybara).
 
-**Học có giám sát:** cho tập huấn luyện gồm các ảnh kèm box thật
+**Học có giám sát:** cho tập huấn luyện gồm các ảnh kèm bounding box chuẩn
 
 $$
 \mathcal{D} = \{(I_k, Y_k)\}_{k=1}^{K}
@@ -40,13 +40,13 @@ $$
 f_\theta : I \mapsto \hat{Y}
 $$
 
-**Dự đoán đúng:** một box dự đoán khớp với một box thật chưa được ghép khi
+**Dự đoán đúng:** một box dự đoán khớp với một bounding box chuẩn chưa được ghép khi
 
 $$
 \mathrm{IoU}(\hat{b}, b) = \frac{|\hat{b} \cap b|}{|\hat{b} \cup b|} \ge \tau
 $$
 
-Các dự đoán được ghép theo thứ tự độ tin cậy giảm dần, mỗi box thật chỉ được ghép một lần. Dự đoán không ghép được là false positive; box thật không được ghép là false negative.
+Các dự đoán được ghép theo thứ tự confidence giảm dần, mỗi bounding box chuẩn chỉ được ghép một lần. Dự đoán không ghép được là false positive; bounding box chuẩn không được ghép là false negative.
 
 **Đánh giá:** Precision, Recall, mAP@0.5, mAP@0.5:0.95 và tốc độ suy luận, so sánh giữa YOLOv8s và RT-DETR-L.
 

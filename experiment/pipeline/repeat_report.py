@@ -19,7 +19,7 @@ lines = ["# Huấn luyện và đánh giá lại hai mô hình", "",
          "| Mô hình | Train | Tập | Ngưỡng | P | R | F1 | mAP50 | mAP50–95 |","|---|---|---|---:|---:|---:|---:|---:|---:|"]
 history = []
 speed = ["", "## Thời gian", "",
-         "Train lấy thời gian tích lũy đến cuối epoch 10. Đo predict batch 1 trên 40 ảnh capybara đọc sẵn, 5 lượt xoay thứ tự, warmup 12 ảnh mỗi lượt, đồng bộ CUDA. Inference chỉ tính suy luận. Predict bao gồm cả tiền xử lý và hậu xử lý.", "",
+         "Train lấy thời gian tích lũy đến cuối epoch 10. Đo predict batch 1 trên 40 ảnh capybara đọc sẵn, 5 lượt xoay thứ tự, inference warmup trên 12 ảnh mỗi lượt, đồng bộ CUDA. Inference chỉ tính suy luận. Predict bao gồm cả tiền xử lý và hậu xử lý.", "",
          "| Mô hình | Train | Train (s) | Inference P50 (ms) | Inference P95 (ms) | Predict P50 (ms) |", "|---|---|---:|---:|---:|---:|"]
 for name in ("YOLOv8","RT-DETR"):
     for pct in ("25","50","100"):

@@ -109,7 +109,7 @@ experiment/.venv/Scripts/python.exe -m pip install numpy matplotlib
 experiment/.venv/Scripts/python.exe experiment/make_figures.py
 ```
 
-Để **huấn luyện lại**, làm theo [hướng dẫn thực nghiệm](experiment/README.md) trong bản sao riêng. Hướng dẫn bao gồm phiên bản nhãn ảnh #16, cài đặt CUDA, tải trọng số COCO, lệnh train, đánh giá và xuất lỗi. Chạy lại có thể thay đổi số liệu vì huấn luyện không hoàn toàn tất định.
+Để **huấn luyện lại**, làm theo [hướng dẫn thực nghiệm](experiment/README.md) trong bản sao riêng. Hướng dẫn bao gồm phiên bản nhãn ảnh #16, cài đặt CUDA, tải trọng số COCO, lệnh train, đánh giá và xuất lỗi. Chạy lại có thể thay đổi số liệu vì huấn luyện dùng cấu hình `deterministic=false`.
 
 ## Demo
 

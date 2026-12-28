@@ -2,9 +2,9 @@
 
 **Kết quả chính ở [lượt 2](repeat/RESULTS.md).** Bảng dưới lưu lượt đầu trước điều chỉnh warmup. Xem [đối chứng RT-DETR-L](RT-DETR/corrected/RESULTS.md) để so sánh hai lượt.
 
-Sáu lượt tinh chỉnh độc lập dùng seed 42. Mỗi checkpoint được chọn bằng tập xác thực nội bộ, sau đó đánh giá trên 134 ảnh kiểm thử và 912 ảnh ngoài.
+Sáu lượt tinh chỉnh độc lập dùng seed 42. Nhóm chọn từng checkpoint trên tập validation nội bộ rồi đánh giá trên 134 ảnh kiểm thử và 912 ảnh ngoài.
 
-Bảng dưới đây lưu phép đo ban đầu. P/R dùng ngưỡng F1 của từng tập đánh giá và tốc độ lấy từ một lượt chạy. Xem [kết quả kiểm tra lại](recheck/RESULTS.md) để lấy P/R tại ngưỡng validation, phân bố độ trễ và đối chứng learning rate.
+Bảng dưới đây lưu phép đo ban đầu. P/R dùng ngưỡng F1 của từng tập đánh giá và tốc độ lấy từ một lượt chạy. Xem [kết quả kiểm tra lại](recheck/RESULTS.md) để lấy P/R tại ngưỡng chọn trên tập validation, phân bố độ trễ và đối chứng tốc độ học của bias khi bắt đầu warmup.
 
 | Mô hình | Train | Tập đánh giá | Precision | Recall | mAP50 | mAP50–95 | Suy luận (ms/ảnh) |
 |---|---:|---|---:|---:|---:|---:|---:|

@@ -17,7 +17,7 @@ def table(headers, rows):
 
 
 def main():
-    lines = ["# Kiểm tra lại sáu checkpoint", "", "## Đối chứng learning rate", "",
+    lines = ["# Kiểm tra lại sáu checkpoint", "", "## Đối chứng tốc độ học của bias khi bắt đầu warmup", "",
              "RT-DETR-L, seed 42, 10 epoch, cùng trọng số COCO và cấu hình. Chỉ thay warmup_bias_lr từ 0.1 xuống 0.0001. Bảng lấy epoch đạt mAP50–95 cao nhất trên validation trong từng lượt. Mỗi cấu hình chỉ có một seed, deterministic=false.", ""]
     rows = []
     for pct in (25, 50):
@@ -39,7 +39,7 @@ def main():
                    [[r["model"],r["percent"],r["dataset"],format(float(r["threshold"]),".8g"),
                      r["tp"],r["fp"],r["fn"],*[format(float(r[k]),".3f") for k in ("precision","recall","f1")]] for r in rows])
     lines += ["## Thời gian chạy", "",
-              "Chọn 40 ảnh cách đều theo thứ tự test capybara, đọc sẵn vào RAM. Năm lượt cho mỗi checkpoint, xoay thứ tự mô hình giữa các lượt. Mỗi lượt khởi động bằng 12 ảnh trước khi đo. Cùng thiết bị CUDA 0, batch 1, FP32, imgsz 256. Wall đo từ đầu đến cuối lệnh predict, đồng bộ CUDA, loại thời gian đọc ảnh và nạp checkpoint. Mỗi phân vị tổng hợp 200 quan sát của một checkpoint. Đơn vị ms/ảnh.", ""]
+              "Chọn 40 ảnh cách đều theo thứ tự test capybara, đọc sẵn vào RAM. Năm lượt cho mỗi checkpoint, xoay thứ tự mô hình giữa các lượt. Trước mỗi lượt đo, nhóm chạy inference warmup trên 12 ảnh. Cùng thiết bị CUDA 0, batch 1, FP32, imgsz 256. Wall đo từ đầu đến cuối lệnh predict, đồng bộ CUDA, loại thời gian đọc ảnh và nạp checkpoint. Mỗi phân vị tổng hợp 200 quan sát của một checkpoint. Đơn vị ms/ảnh.", ""]
     rows = read(out / "latency.csv")
     assert len(rows) == 24
     lines += table(["Mô hình","Train (%)","Giai đoạn","P25","Trung vị","P75","P95"],
