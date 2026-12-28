@@ -25,6 +25,14 @@ flowchart LR
   E --> F[Lọc ngưỡng + NMS]
 ```
 
+**Đầu vào.** YOLOv8s nhận tensor RGB số thực theo thứ tự số ảnh, số kênh, chiều cao, chiều rộng. Giá trị pixel được chia cho 255 để đưa về [0, 1]. Với từng ảnh và `imgsz=256`, `predict()` đưa cạnh dài về 256 pixel, giữ tỉ lệ và thêm ít hàng hoặc cột nhất để hai chiều chia hết cho 32 (*minimum padding*).
+
+| Ảnh gốc (cao × rộng) | Sau đổi kích thước | Đệm | Tensor đầu vào |
+|---|---|---|---|
+| FCU 256 × 256 | 256 × 256 | Không | 1 × 3 × 256 × 256 |
+| Hydrochoerus 375 × 500 | 192 × 256 | Không | 1 × 3 × 192 × 256 |
+| Ví dụ 400 × 500 | 205 × 256 | 9 hàng trên, 10 hàng dưới | 1 × 3 × 224 × 256 |
+
 ### 2.2 Kiến trúc [1][8]
 - **Backbone:** các lớp Conv giảm mẫu xen kẽ khối C2f, kết thúc bằng SPPF.
 - **Neck:** upsample và nối đặc trưng theo chiều từ trên xuống, sau đó giảm mẫu và nối theo chiều từ dưới lên.
@@ -85,7 +93,10 @@ $$
 
 DFL được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia $T$.
 
-### 2.5 Hậu xử lý
+### 2.5 Đầu ra và hậu xử lý
+
+Với một ảnh 256 × 256, tensor sau giải mã có dạng 1 × 5 × 1.344. Mỗi cột chứa tâm, chiều rộng, chiều cao theo pixel trên ảnh đã tiền xử lý và confidence. Sau lọc và NMS, thư viện bỏ phần đệm nếu có, quy đổi về ảnh gốc và trả về `boxes.data` dạng N × 6. Mỗi hàng gồm (x1, y1, x2, y2, s, 0), trong đó s là confidence và 0 là mã lớp capybara.
+
 Trong thực nghiệm lượt 2 và demo, nhóm đặt NMS IoU 0,70 cho YOLOv8s, confidence ban đầu 0,001 và tối đa 300 khung. Ứng dụng lọc tiếp theo ngưỡng F1 của từng checkpoint. Các ảnh xếp hạng minh họa dùng confidence 0,25.
 
 ## 3. RT-DETR-L
@@ -99,6 +110,10 @@ flowchart LR
   D --> E[Transformer decoder 6 lớp]
   E --> F[Tập box và lớp, không NMS]
 ```
+
+**Đầu vào.** RT-DETR-L nhận tensor RGB số thực B × 3 × 256 × 256 với `imgsz=256`. B là số ảnh trong lô. Thư viện chia giá trị pixel cho 255 để đưa về [0, 1]. Khi gọi `predict()` cho từng ảnh, ảnh FCU 256 × 256 và ảnh Hydrochoerus 375 × 500 đều cho tensor 1 × 3 × 256 × 256. Thư viện đổi kích thước trực tiếp, không đệm, nên ảnh chữ nhật thay đổi tỉ lệ.
+
+**Đầu ra.** Mỗi ảnh có 300 ứng viên dạng (cx, cy, w, h, s, 0) với tọa độ và kích thước chuẩn hóa, confidence s và mã lớp 0. Thư viện lọc theo confidence, không dùng NMS. Kết quả `boxes.data` có N hàng dạng (x1, y1, x2, y2, s, 0) với tọa độ hai góc theo pixel trên ảnh gốc.
 
 ### 3.2 Kiến trúc [2]
 - **Backbone:** HGNetv2 cho bản L (paper còn có bản ResNet).
