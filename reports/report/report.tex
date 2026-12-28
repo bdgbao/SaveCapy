@@ -208,7 +208,7 @@ $$
 $$
 Giá trị này được lấy trung bình trên bốn cạnh, nhân trọng số $\hat{t}_j$ và chia cho $T$.
 
-\textbf{Đầu ra.} Khi xử lý từng ảnh, \texttt{predict()} tạo tensor RGB số thực với các chiều lần lượt là số ảnh, số kênh, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$. Với đầu vào $1\times3\times256\times256$, head của YOLOv8s sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara tại mỗi vị trí. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao tính bằng pixel trên ảnh đã thêm đệm, cùng điểm lớp sau sigmoid. Số cột phụ thuộc kích thước đầu vào.
+\textbf{Đầu ra.} Khi xử lý từng ảnh, \texttt{predict()} tạo tensor RGB số thực với các chiều lần lượt là số ảnh, số kênh, chiều cao và chiều rộng. Thư viện chia giá trị pixel cho 255 để đưa về $[0,1]$. Với đầu vào $1\times3\times256\times256$, head của YOLOv8s sinh 64 giá trị cho bốn phân phối khoảng cách và một logit lớp capybara tại mỗi vị trí. Sau giải mã, tensor có dạng $1\times5\times1\,344$. Mỗi cột $(c_x,c_y,w,h,s)$ chứa tọa độ tâm, chiều rộng và chiều cao tính bằng pixel trên ảnh đã thêm đệm, cùng confidence. Số cột phụ thuộc kích thước đầu vào.
 
 Ultralytics chuyển các khung sang dạng hai góc, lọc theo điểm và áp dụng NMS với ngưỡng IoU $0{,}7$. Thư viện giữ tối đa 300 khung, loại phần đệm và quy đổi tọa độ về ảnh gốc. Sau hậu xử lý, \texttt{boxes.data} có kích thước $N\times6$, với $N$ là số khung còn lại. Mỗi hàng $(x_1,y_1,x_2,y_2,s,0)$ gồm tọa độ hai góc trên ảnh gốc tính bằng pixel, điểm tin cậy $s$ và mã lớp capybara bằng 0.
 
