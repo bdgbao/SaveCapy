@@ -43,7 +43,7 @@ Tất cả ảnh đều đọc được và có tệp nhãn tương ứng. Lần
 
 ## Bộ dữ liệu chính sau xử lý, trước lần chia ngày 30/11
 
-Bảng này mô tả các thư mục trong [tệp nén của bộ dữ liệu chính đã xử lý](capybara.zip). Để chạy thực nghiệm, dùng các danh sách ảnh ở mục đầu tài liệu.
+Bảng này mô tả các thư mục trong [tệp nén của bộ dữ liệu chính đã xử lý](capybara.zip). [Kết quả kiểm tra ngày 28/11](dataset_check/README.md) minh họa trường hợp cùng một trạm bẫy ảnh xuất hiện ở nhiều tập. Để chạy thực nghiệm, dùng các danh sách ảnh ở mục đầu tài liệu.
 
 | Tập | Số ảnh | Tỷ lệ | Số khung bao chuột lang nước | Tệp nhãn rỗng |
 |---|---:|---:|---:|---:|

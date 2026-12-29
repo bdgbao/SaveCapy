@@ -1,6 +1,6 @@
 # Thực nghiệm
 
-[Đi tới số liệu chính thức, lượt 2](repeat/RESULTS.md) · [Đối chiếu với báo cáo](../docs/06_ket_qua_va_phan_tich.md)
+[Số liệu chính thức, lượt 2](repeat/RESULTS.md) · [Báo cáo, §4](../reports/report/report.pdf) · [Slide 15–23](../reports/slides/slides.pdf)
 
 | Phần | Slide | Nguồn dữ liệu |
 |---|---:|---|

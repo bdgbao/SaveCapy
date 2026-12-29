@@ -22,8 +22,8 @@ Trên FCU với toàn bộ dữ liệu train, **RT-DETR-L có nhiều hơn 30 TP
 ```text
 SaveCapy/
 ├── data/                         Hai bộ dữ liệu, ảnh demo và kết quả mẫu
+│   ├── dataset_check/             Minh chứng kiểm tra cách chia dữ liệu ban đầu
 │   └── protocol/                  Danh sách chia tập và YAML, seed 42
-├── docs/                         Tài liệu tham khảo, phương pháp, phân tích
 ├── experiment/
 │   ├── experiments/
 │   │   ├── 01_fcu/               Kiểm thử trên FCU
@@ -41,7 +41,7 @@ SaveCapy/
 │   └── make_figures.py            Bảy biểu đồ và hai bảng phân tích lỗi
 ├── reports/
 │   ├── report/                    LaTeX, hình và PDF báo cáo
-│   └── slides/                    LaTeX, hình và PDF thuyết trình
+│   └── slides/                    Slide, mã LaTeX, hình, kịch bản và hỏi đáp
 ├── demo/                          Ứng dụng Tkinter và trình cài checkpoint
 └── README.md
 ```
@@ -53,7 +53,7 @@ SaveCapy/
 
 Cả hai được tinh chỉnh từ trọng số COCO ở ba mức dữ liệu lồng nhau. Mỗi cấu hình chạy hai lượt với seed 42. YOLOv8s dùng `warmup_bias_lr=0.1`, RT-DETR-L dùng `0.0001`. Mỗi cấu hình dùng ngưỡng confidence tối đa hóa F1 trên validation, sau đó giữ nguyên khi đánh giá trên cả hai bộ test. Precision và Recall dùng IoU ≥ 0,50. mAP50–95 đánh giá cả độ khít của khung.
 
-[Kiến trúc hai mô hình](docs/03_phuong_phap.md) · [Thiết kế đánh giá](docs/05_dataset_va_do_do.md) · [Tài liệu tham khảo](docs/README.md)
+Xem [báo cáo](reports/report/report.pdf) để đối chiếu kiến trúc hai mô hình (§2), quy trình đánh giá (§3.6) và tài liệu tham khảo. [Hướng dẫn thực nghiệm](experiment/README.md) trình bày cách tái lập các kết quả ở §4. [Tài liệu thuyết trình](reports/README.md) gồm kịch bản, câu hỏi phản biện và hướng dẫn biên dịch.
 
 ## Dataset sử dụng
 

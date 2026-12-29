@@ -77,9 +77,9 @@ experiment/.venv/Scripts/python.exe demo/demo.py
 
 Ảnh dùng trực tiếp từ thư mục dự án
 
-- #632 · Bóng phản chiếu, sau khi giải nén [FCU](../data/capybara.zip) mở data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg
-- [#3 · Mèo thú bông](../data/demo_test/55dddc59-8ea1-4d4f-82c4-78c1e17a4178.jpg)
-- Nếu không mở được ứng dụng, dùng [lưới ảnh 632 đã lưu](../data/demo_results/grid_fcu_632.png) và nói rõ đây là kết quả lưu sẵn.
+- #632 · Bóng phản chiếu, sau khi giải nén [FCU](../../data/capybara.zip) mở data/capybara/train/images/632_jpg.rf.5c4b8b771693c5a9eb77c7c171d3a6b4.jpg
+- [#3 · Mèo thú bông](../../data/demo_test/55dddc59-8ea1-4d4f-82c4-78c1e17a4178.jpg)
+- Nếu không mở được ứng dụng, dùng [lưới ảnh 632 đã lưu](../../data/demo_results/grid_fcu_632.png) và nói rõ đây là kết quả lưu sẵn.
 
 ## 2. Câu hỏi phản biện
 
@@ -213,4 +213,4 @@ Số khung chỉ ước lượng số cá thể nhìn thấy trong một ảnh. 
 
 **Khi thiếu thời gian**, giữ ba ví dụ để giải thích xuyên suốt. Hai con đứng sát nhau minh họa ghép một–một. 224/257 và 224/265 phân biệt Precision với Recall. Ảnh #632 phân biệt confidence với IoU.
 
-**Nguồn đối chiếu** — [Slide](../reports/slides/slides.pdf) · [Báo cáo](../reports/report/report.tex) · [Chia tập](../data/protocol/manifest.json) · [Kết quả lượt 2](../experiment/repeat/metrics.csv) · [Lỗi theo khung](../experiment/repeat/capybara_box_errors.csv) · [Demo](../demo/detect_repeat.py) · [8 ảnh bổ sung](../data/demo_results/results.csv)
+**Nguồn đối chiếu** — [Slide](slides.pdf) · [Báo cáo](../report/report.tex) · [Chia tập](../../data/protocol/manifest.json) · [Kết quả lượt 2](../../experiment/repeat/metrics.csv) · [Lỗi theo khung](../../experiment/repeat/capybara_box_errors.csv) · [Demo](../../demo/detect_repeat.py) · [8 ảnh bổ sung](../../data/demo_results/results.csv)

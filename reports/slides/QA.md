@@ -1,8 +1,8 @@
 # Tự kiểm tra theo tiêu chí và chuẩn bị hỏi đáp
 
-Bản ôn tập theo [báo cáo](../reports/report/report.pdf) và [25 slide](../reports/slides/slides.pdf). Các con số trong cột thứ hai là trọng số tiêu chí, không phải điểm chấm.
+Bản ôn tập theo [báo cáo](../report/report.pdf) và [25 slide](slides.pdf). Các con số trong cột thứ hai là trọng số tiêu chí, không phải điểm chấm.
 
-Xem thêm [lời thoại và câu hỏi chi tiết](08_kich_ban_thuyet_trinh.md).
+Xem thêm [lời thoại và câu hỏi chi tiết](SPEAKER_NOTES.md).
 
 ## 1. Đối chiếu tiêu chí
 
@@ -58,6 +58,6 @@ Dùng kết quả chính của lượt 2, trừ khi câu hỏi yêu cầu đối
 
 ## 3. Trước khi trình bày
 
-- Cài đặt demo, cách chạy, cách bàn giao checkpoint (`README.md`).
-- Quy trình huấn luyện và đánh giá lượt 2 (`experiment/repeat/RESULTS.md`), SHA-256 của checkpoint trong `metrics.csv`.
+- [Cài đặt, chạy demo và bàn giao checkpoint](../../demo/README.md).
+- [Quy trình huấn luyện và đánh giá](../../experiment/README.md), [kết quả lượt 2](../../experiment/repeat/RESULTS.md) và [SHA-256 của checkpoint](../../experiment/repeat/metrics.csv).
 - Kiểm tra nguồn điện, bộ cài và lưới ảnh 632 lưu sẵn. Lượt 2 ghi nhận nguồn AC ở 188/188 mẫu khi train, nhiệt độ GPU tối đa 90 °C.
